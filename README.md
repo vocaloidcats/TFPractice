@@ -1,4 +1,4 @@
-# TFPractice 1.7.3
+# TFPractice 1.7.4
 
 Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots and a recoil trainer in one practice range.
 
@@ -48,9 +48,9 @@ Everything is in one place and always loaded, so you can walk everywhere. You st
 
 ## Moving bots
 
-Styles: strafing, dashing and jump pads. Turn on any combination; with more than one, each bot switches between them every few seconds. Only Light bots can dash, so with dashing on at least half of the bots are Light. Strafing and dashing bots also jump where a player would, for example at the end of a dash. You can also set their speed, number, distance, crouching, class and health (including unlimited), and give yourself unlimited health. Reloading can be off, normal, or custom: you set the time yourself, from 0.10 to 5 seconds, and the animation plays at the matching speed. The bow keeps its own time.
+Styles: strafing, dashing and jump pads. Turn on any combination; with more than one, each bot switches between them every few seconds. Only Light bots can dash, so with dashing on at least half of the bots are Light. Strafing and dashing bots also jump where a player would, for example at the end of a dash. You can also set their speed, number, distance, crouching, class and health (including unlimited), and give yourself unlimited health. Reloading can be off, normal, or custom: you set the time yourself, from 0.10 to 5 seconds, and the animation plays at the matching speed. The bow keeps its own time. **Commentators** under YOU mutes the voices that talk about your kills.
 
-Every weapon of the game is under WEAPON in the menu, melee too. With a melee weapon the bots stay close, unless Distance is on MEDIUM or FAR. Each swing counts as one shot in your accuracy.
+Every weapon of the game is under WEAPON in the menu, melee and the H+ Infuser too. The H+ Infuser has nothing to reload, so it never runs out. With a melee weapon the bots stay close, unless Distance is on MEDIUM or FAR. Each swing counts as one shot in your accuracy.
 
 ## Recoil trainer
 

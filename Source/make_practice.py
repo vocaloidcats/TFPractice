@@ -118,16 +118,16 @@ HOW=["Aim at the red dot at the end of the lane, hold fire and keep the crosshai
 def step(i,s): return row(f"HowLine{i}",[box(f"HowNumber{i}",text(f"HowDigit{i}","SA16","W100",str(i+1),"Center"),pad(9,7),"W10",slot=hs(0,pad(0,0,12,0))),text(f"How{i}","SO16","W75",s,slot=hs(1))],below(8))
 recoil=col("Page1",[*heading("Recoil","RECOIL TRAINER"," "),*[opt(i) for i in (6,7,8)],text("HowTitle","SA16","W50","HOW IT WORKS",slot=below(12,16)),*[step(i,s) for i,s in enumerate(HOW)],big("StartRecoil","GO TO THE LANE")])
 cols=[]
-def melee(i): return len(guns[i].split())>2
+def kind(i): return (guns[i].split()+["Gun"])[2]
 for c,(l,name) in enumerate(zip("LMH",("LIGHT","MEDIUM","HEAVY"))):
     mine=[i for i,g in enumerate(guns) if g.split()[1]==l]
-    cols.append(col(f"Column{c}",[text(f"Class{c}","SA16","W50",name,slot=below(12))]+[button(f"Gun{i}","",pad(14,9),below(5),"Left",style="SA16") for i in mine if not melee(i)]+[text(f"Melee{c}","SA16","W50","MELEE",slot=below(8,8))]+[button(f"Gun{i}","",pad(14,9),below(5),"Left",style="SA16") for i in mine if melee(i)],hs(1,pad(0,0,0 if c==2 else 14,0),"VAlign_Top")))
+    cols.append(col(f"Column{c}",[text(f"Class{c}","SA16","W50",name,slot=below(12))]+[button(f"Gun{i}","",pad(14,9),below(5),"Left",style="SA16") for i in mine if kind(i)=="Gun"]+[w for k in ("Gadget","Melee") if any(kind(i)==k for i in mine) for w in [text(f"{k}{c}","SA16","W50",k.upper(),slot=below(8,8))]+[button(f"Gun{i}","",pad(14,9),below(5),"Left",style="SA16") for i in mine if kind(i)==k]],hs(1,pad(0,0,0 if c==2 else 14,0),"VAlign_Top")))
 weapons=col("Page2",[*heading("Weapons","WEAPON","It also decides your class. F6 in the recoil trainer goes to the next gun."),row("Columns",cols)])
 STEPS=("- 0.5","- 0.05","+ 0.05","+ 0.5")
 def step_button(i): return button(f"Time{i}",STEPS[i],pad(4,12),hs(1,pad(0,0,0 if i==3 else 4,0),"VAlign_Fill"),style="SA16")
 time=box("TimeLine",row("TimeParts",[size("TimeWordsSize",col("TimeWords",[text("TimeName","SO20B","W100","Reload time"),text("TimeHint","SO16","W50","Hold a button to change it faster.",slot=below(0,8))]),340,slot=hs(0)),
     row("TimeButtons",[step_button(0),step_button(1),text("TimeValue","SA20","W100","","Center",hs(1)),step_button(2),step_button(3)],hs(1))]),pad(16,8,8,8),"W5",slot=below(6))
-you=col("Page3",[*heading("You","YOU"),opt(9),time,opt(10),opt(11),button("Reset","RESET ALL SETTINGS",pad(26,14),{"Padding":pad(0,16,0,0),"HorizontalAlignment":"HAlign_Left"})])
+you=col("Page3",[*heading("You","YOU"),opt(9),time,opt(10),opt(11),option(17,"Commentators","The voices that talk about your kills.",["ON","MUTED"]),button("Reset","RESET ALL SETTINGS",pad(26,14),{"Padding":pad(0,16,0,0),"HorizontalAlignment":"HAlign_Left"})])
 out("WBP_Menu",menu("PRACTICE RANGE",[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(2,"WEAPON"),(3,"YOU")],[bots,recoil,weapons,you]))
 if __name__=="__main__":
     finish("TFPractice"); print("made,",len(guns),"guns")

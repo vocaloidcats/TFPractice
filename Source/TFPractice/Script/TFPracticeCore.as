@@ -175,7 +175,7 @@ namespace TFPracticeCore
 
     // ---- Bodies ----
 
-    void Equip(AController Controller, EArchetypeSize Size, const FString&in Gun, const FString&in Spec)
+    void Equip(AController Controller, EArchetypeSize Size, const FString&in Gun, const FString&in Spec, bool bGadget = false)
     {
         ADiscoveryPlayerState Player = PlayerOf(Controller);
         if (Player == nullptr)
@@ -185,10 +185,15 @@ namespace TFPracticeCore
             Pack = ContestantPackUtils::CreateEmptyContestantPack(Size);
         Pack.SetArchetype(ContestantPackUtils::GetArchetypeAsset(Size));
         Pack.Deck = ContestantPackUtils::CreateEmptyDeck();
+        bool bGiven = false;
         for (FDeckSlot& Slot : Pack.Deck.LoadoutSlots)
         {
-            if (Slot.SlotItemTypes.Contains(EDiscoveryItemType::Weapon))
+            // There are several slots for gadgets, and one is enough.
+            if (!bGiven && Slot.SlotItemTypes.Contains(bGadget ? EDiscoveryItemType::Gadget : EDiscoveryItemType::Weapon))
+            {
                 Slot.ItemCard = TFPracticeGuns::Find(Gun);
+                bGiven = true;
+            }
             else if (Slot.SlotItemTypes.Contains(EDiscoveryItemType::Skill) && !Spec.IsEmpty())
                 Slot.ItemCard = TFPracticeGuns::Find(Spec);
         }
@@ -252,13 +257,14 @@ namespace TFPracticeCore
             FString Spec = "";
             if (Size == EArchetypeSize::Light)
                 Spec = Option(TFPracticeSets::Spec) == 0 ? "EvasiveDash" : (Option(TFPracticeSets::Spec) == 1 ? "GrappleHook" : "");
-            Equip(Player, Size, TFPracticeGuns::Parts(Gun)[0], Spec);
+            Equip(Player, Size, TFPracticeGuns::Parts(Gun)[0], Spec, TFPracticeGuns::IsGadget(Gun));
             if (Respawn(Player, Spot))
                 Now.bNeedsSpawn = false;
             return;
         }
         Now.Mode = PlaceOf(Body.GetActorLocation(), Now.Mode);
-        bool bInfinite = Option(TFPracticeSets::Reload) == 0;
+        // A gadget has nothing to reload with.
+        bool bInfinite = Option(TFPracticeSets::Reload) == 0 || TFPracticeGuns::IsGadget(Option(TFPracticeSets::Gun));
         if (Body.bInfiniteAmmo != bInfinite)
         {
             Body.bInfiniteAmmo = bInfinite;

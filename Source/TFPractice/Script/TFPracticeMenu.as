@@ -222,6 +222,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 for (int32 Choice = 0; Choice <= TFPracticeSets::Most(Index); Choice++)
                     AddButton("Pick" + Menu.Number(Index) + "_" + Menu.Number(Choice));
             }
+            for (int32 Index = 0; Index < 2; Index++)
+                AddButton("Pick" + Menu.Number(TFPracticeSets::Mute) + "_" + Menu.Number(Index));
             for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)
                 AddButton("Gun" + Menu.Number(Index));
             for (int32 Index = 0; Index < 4; Index++)
@@ -384,6 +386,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 Settings[String::Conv_StringToInt(Option)] = String::Conv_StringToInt(Index);
         }
         Changed();
+        TFPracticeVoices::Hush(Local);
     }
 
     private bool Over(const FString&in Name) const
@@ -452,6 +455,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         else
         {
             ShowOptions(9, 11);
+            ShowOptions(TFPracticeSets::Mute, TFPracticeSets::Mute);
             // 0.35 S, always with two digits.
             int32 Hundredths = Settings[TFPracticeSets::ReloadTime] * 5;
             FString Time = Menu.Number(Hundredths / 100) + "." + (Hundredths % 100 < 10 ? FString("0") : FString("")) + Menu.Number(Hundredths % 100) + " S";

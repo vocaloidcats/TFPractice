@@ -3,9 +3,9 @@
 
 namespace TFPracticeGuns
 {
-    // Asset name and class, then Melee if it is no gun. Only add at the end: the saved choice counts from the start.
-    const FString List = "Mac11 L,LMG_LewisGun_01 H,SilencedPistol L,Pistol_Beretta93R L,Sniper_01 L,SMG_MP5_01 L,BattleRifle_01 L,AssaultRifleLight_01 L,Shotgun_RemingtonModel1900 L,ShotgunPumpAction_01 L,Firearm_Bow_01 L,AssaultRifle_01 M,Revolver M,Launcher_01 M,SMG_Medium_01 M,BattleRifleLeverAction_01 M,AssaultRifle_SCAR M,BattleRifle_02 M,AssaultRifle_Famas_01 M,Shotgun_03 M,ShotgunBreakAction_02 M,AssaultRifleHeavy_01 H,RevolverHeavy_01 H,LMG H,PistolDual_01 H,Shotgun_KS23 H,Shotgun_02 H,Launcher_03 H,HMG_Minigun_01 H,Flamethrower H,Crossbow_01 M,ThrowingKnives_01 L,Sword_02 L Melee,Melee_FoxTacticalElementum L Melee,Melee_DualBlades M Melee,Melee_RiotShield M Melee,Sledgehammer H Melee,Polearm_01 H Melee";
-    const int32 Count = 38;
+    // Asset name and class, then Melee if it is no gun, or Gadget if it goes in a gadget slot. Only add at the end: the saved choice counts from the start.
+    const FString List = "Mac11 L,LMG_LewisGun_01 H,SilencedPistol L,Pistol_Beretta93R L,Sniper_01 L,SMG_MP5_01 L,BattleRifle_01 L,AssaultRifleLight_01 L,Shotgun_RemingtonModel1900 L,ShotgunPumpAction_01 L,Firearm_Bow_01 L,AssaultRifle_01 M,Revolver M,Launcher_01 M,SMG_Medium_01 M,BattleRifleLeverAction_01 M,AssaultRifle_SCAR M,BattleRifle_02 M,AssaultRifle_Famas_01 M,Shotgun_03 M,ShotgunBreakAction_02 M,AssaultRifleHeavy_01 H,RevolverHeavy_01 H,LMG H,PistolDual_01 H,Shotgun_KS23 H,Shotgun_02 H,Launcher_03 H,HMG_Minigun_01 H,Flamethrower H,Crossbow_01 M,ThrowingKnives_01 L,Sword_02 L Melee,Melee_FoxTacticalElementum L Melee,Melee_DualBlades M Melee,Melee_RiotShield M Melee,Sledgehammer H Melee,Polearm_01 H Melee,SMG_Friendly_01 L Gadget";
+    const int32 Count = 39;
 
     TArray<FString> Parts(int32 Gun)
     {
@@ -18,7 +18,18 @@ namespace TFPracticeGuns
 
     bool IsMelee(int32 Gun)
     {
-        return Parts(Gun).Num() > 2;
+        return IsKind(Gun, "Melee");
+    }
+
+    bool IsGadget(int32 Gun)
+    {
+        return IsKind(Gun, "Gadget");
+    }
+
+    bool IsKind(int32 Gun, const FString&in Kind)
+    {
+        TArray<FString> Cells = Parts(Gun);
+        return Cells.Num() > 2 && Cells[2] == Kind;
     }
 
     // The next one for the recoil trainer, where melee weapons have nothing to show.
@@ -84,7 +95,9 @@ namespace TFPracticeSets
     const int32 ReloadTime = 14;
     const int32 LeastTime = 2;
     const int32 MostTime = 100;
-    const int32 Count = 17;
+    // 0 = the commentators talk, 1 = they are muted.
+    const int32 Mute = 17;
+    const int32 Count = 18;
 
     // Name, then the choices. The number behind the name is the choice to start with.
     const FString Texts = "SPEED;1;SLOW|NORMAL|FAST|VERY FAST|CHANGING/HOW MANY BOTS;2;1|2|3|4|5|6/DISTANCE;0;ANY|CLOSE|MEDIUM|FAR/CROUCHING;0;OFF|ON/BOT HEALTH;0;NORMAL|DOUBLE|UNLIMITED/BOT CLASS;1;LIGHT|MEDIUM|HEAVY|RANDOM/START AT;1;5 M|10 M|15 M|20 M|30 M|50 M|75 M|100 M|125 M/RECOIL PATTERN;1;HIDDEN|SHOWN/MOVING DOT;1;OFF|ON/RELOADING;0;NEVER|NORMAL|CUSTOM/YOUR HEALTH;0;UNLIMITED|NORMAL/LIGHT CLASS ABILITY;0;DASH|GRAPPLE|NONE";
@@ -153,7 +166,7 @@ namespace TFPracticeSets
     {
         if (Option == ReloadTime)
             return MostTime;
-        if (Option == Strafing || Option == Dashing || Option == Pads)
+        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Mute)
             return 1;
         return Option == Gun ? TFPracticeGuns::Count - 1 : Choices(Option).Num() - 1;
     }
@@ -166,6 +179,7 @@ namespace TFPracticeSets
         Values.Add(0);
         Values.Add(1);
         Values.Add(7);
+        Values.Add(0);
         Values.Add(0);
         Values.Add(0);
         return Values;
@@ -195,7 +209,7 @@ namespace TFPracticeSets
         TArray<int32> Found = Defaults();
         for (int32 Option = 0; Option < FMath::Min(Count, Parts.Num()); Option++)
             Found[Option] = FMath::Clamp(String::Conv_StringToInt(Parts[Option]), Option == ReloadTime ? LeastTime : 0, Most(Option));
-        if (Parts.Num() < Count)
+        if (Parts.Num() <= Pads)
         {
             int32 Old = String::Conv_StringToInt(Parts[Strafing]);
             for (int32 Style = 0; Style < StyleCount; Style++)
