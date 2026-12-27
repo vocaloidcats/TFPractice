@@ -1,0 +1,78 @@
+# TFPractice 1.7.3
+
+Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots and a recoil trainer in one practice range.
+
+## Download and update
+
+**[Download the newest version](../../releases/latest)**: take the `TFPractice-....zip` file under Assets.
+
+To update, close the game and the server, delete the old `TFPractice` folder in `<game folder>\Discovery\Mods`, and copy
+in the new one. Do not copy over the old one: leftover files make the game reject the mod. Your settings are kept.
+To hear about new versions, choose Watch > Custom > Releases at the top of this page.
+
+## Install
+
+1. Close the game and any running server.
+2. Copy `Mods/TFPractice` into `<game folder>\Discovery\Mods\`. Do not change files inside it: the game rejects a changed mod.
+3. In the launcher, check that TFPractice is on in the Mods tab.
+
+## Start
+
+1. In the server settings, choose the preset **TFPractice (singleplayer)**, keep the server private, and start it.
+2. In the game, open the Servers tab and join your own server: `127.0.0.1` with the port the server shows.
+
+The server runs on your own PC and has room for one player. Close it when you are done.
+
+## Optional: your own sights (TFDuelsSights)
+
+Without it you only see your own sights on the class you last selected in the game. With it, every gun gets the sights, skins and charms from your own contestant of that class.
+
+1. Close the game and the server, and copy `Optional/TFDuelsSights` into `<game folder>\Discovery\Mods\`.
+2. **Before you start the server**, press **Trust** for TFDuelsSights in the launcher's Mods tab. The server does not start while the mod is on but not trusted.
+
+A trusted mod can do anything your user account can do. It needs this because contestants are account data. Read its one short script first: `Script/TFDuelsSights.as`. TFPractice works without it.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| F4 | Menu: all options, and the gun |
+| F2 | Go to the bots |
+| F3 | Go to the recoil lane |
+| F5 | Clear the numbers (bots) |
+| F6 | Next gun (recoil trainer) |
+
+## The range
+
+Everything is in one place and always loaded, so you can walk everywhere. You start in the hall. Straight ahead is the recoil lane, 135 m long, with the distance to the wall written on the floor, the walls and the gates. The opening on the right leads to the bots' arena, 64 by 48 m. F2 and F3 take you there from anywhere.
+
+## Moving bots
+
+Styles: strafing, dashing and jump pads. Turn on any combination; with more than one, each bot switches between them every few seconds. Only Light bots can dash, so with dashing on at least half of the bots are Light. Strafing and dashing bots also jump where a player would, for example at the end of a dash. You can also set their speed, number, distance, crouching, class and health (including unlimited), and give yourself unlimited health. Reloading can be off, normal, or custom: you set the time yourself, from 0.10 to 5 seconds, and the animation plays at the matching speed. The bow keeps its own time.
+
+Every weapon of the game is under WEAPON in the menu, melee too. With a melee weapon the bots stay close, unless Distance is on MEDIUM or FAR. Each swing counts as one shot in your accuracy.
+
+## Recoil trainer
+
+A panel on the right of the screen shows how much of the recoil you controlled in percent, your best, your average miss, and a drawing:
+
+- **Yellow dots**: the way your mouse has to move to hold the crosshair still. One dot per shot. The game takes back part of the sideways recoil when you pull against it, so the dots go less far to the side than the recoil itself.
+- **White dots**: where your mouse really was at each shot. The bigger one follows it live while you fire.
+- **Red dot (pace)**: waits at the start, leaves with your first shot, and runs along the yellow dots as fast as the gun fires. Follow it with your mouse. Turn it on or off with Moving dot in the menu.
+
+**Strafing changes the pattern.** When you move sideways, you have to turn the mouse to stay on the target, and the game takes that movement off the recoil to the other side. Players call this recoil smoothing. The yellow dots follow it live: strafe left or right and the drawing bends with you. What you have already fired keeps the speed it was fired at.
+
+On the wall there is only one red dot, to aim at. Hitting it plays the headshot sound. The game draws a sight's dot slightly above where bullets really go (about 10 cm at 30 m), so while you aim down sights, a bullet that lands that much too low still counts. Walk to any distance, or choose in the menu where F3 puts you, from 5 to 125 m. Beyond 50 m the dot grows so you can still see it.
+
+The last spray stays on the panel, also while you reload, until you click or fire again. Your control turns yellow when a spray was your best. Shotguns, bows and other guns without a recoil pattern show no panel.
+
+## Source
+
+`Source/TFPractice` and `Source/TFDuelsSights` are what the mods are built from. You do not need them to play. The scripts are
+AngelScript (`.as`). To build, close the game and the server and run this in the game folder, which has the mod kit in `Authoring`:
+
+    .\Authoring\Tools\Build-Mod.ps1 <path>\Source\TFPractice\mod.json -Install
+
+After building TFDuelsSights, copy its `capabilities.json` into the built mod folder; the build does not do that.
+
+The `make_` scripts and `ui` generate files in `Assets` and some of the scripts. Run them from the `Source` folder. `make_practice.py` also reads `TFDuels/Assets/TFDuels.json`, which is in the TFDuels repository.

@@ -1,0 +1,13 @@
+{
+ "kind": "staticMesh",
+ "package": "/TFPractice/Meshes/SM_Ground",
+ "source": "ground.glb",
+ "scale": 100.0,
+ "collision": "box",
+ "materials": [
+  {
+   "$object": "/TFPractice/Materials/M_Dark.M_Dark",
+   "class": "/Script/Engine.Material"
+  }
+ ]
+}

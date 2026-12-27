@@ -1,0 +1,7517 @@
+{
+ "kind": "level",
+ "package": "/TFPractice/Maps/TFPractice",
+ "worldSettings": {
+  "KillZ": -5000.0,
+  "DefaultGameMode": {
+   "$object": "/Game/Discovery/Core/Gamemodes/Development/BP_DiscoveryGameMode_Development.BP_DiscoveryGameMode_Development_C",
+   "class": "/Script/Engine.BlueprintGeneratedClass"
+  }
+ },
+ "actors": [
+  {
+   "name": "SkyDome",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Sky.SM_Sky",
+   "location": [
+    5000,
+    2000,
+    0
+   ],
+   "collisionProfile": "NoCollision",
+   "componentProperties": {
+    "CastShadow": false,
+    "bAffectDistanceFieldLighting": false,
+    "bAffectDynamicIndirectLighting": false
+   }
+  },
+  {
+   "name": "Spawn_1",
+   "class": "PlayerStart",
+   "location": [
+    -1700,
+    1400,
+    150
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Sun",
+   "class": "DirectionalLight",
+   "location": [
+    0,
+    0,
+    3000
+   ],
+   "rotation": [
+    -45,
+    35,
+    0
+   ],
+   "componentProperties": {
+    "Mobility": "Movable",
+    "Intensity": 8.0,
+    "bAtmosphereSunLight": true
+   }
+  },
+  {
+   "name": "Ambient",
+   "class": "SkyLight",
+   "location": [
+    0,
+    0,
+    1000
+   ],
+   "componentProperties": {
+    "Mobility": "Movable",
+    "bRealTimeCapture": true,
+    "bLowerHemisphereIsBlack": true,
+    "LowerHemisphereColor": {
+     "R": 0.45,
+     "G": 0.58,
+     "B": 0.8,
+     "A": 1.0
+    }
+   }
+  },
+  {
+   "name": "Exposure",
+   "class": "/Script/Engine.PostProcessVolume",
+   "rootComponentName": "BrushComponent0",
+   "rootComponentClass": "/Script/Engine.BrushComponent",
+   "properties": {
+    "bUnbound": true,
+    "bEnabled": true,
+    "BlendWeight": 1.0,
+    "Priority": 10.0,
+    "Settings": {
+     "bOverride_AutoExposureBias": true,
+     "AutoExposureBias": -0.8
+    }
+   }
+  },
+  {
+   "name": "Part_0",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    0,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_1",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    0,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_2",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    0,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_3",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_4",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    800,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_5",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    800,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_6",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_7",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1600,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_8",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1600,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_9",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_10",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2400,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_11",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2400,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_12",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3200,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_13",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3200,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_14",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3200,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_15",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4000,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_16",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4000,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_17",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4000,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_18",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_19",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4800,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_20",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4800,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_21",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_22",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5600,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_23",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5600,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_24",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_25",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6400,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_26",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6400,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_27",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    7200,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_28",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    7200,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_29",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    7200,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_30",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    8000,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_31",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    8000,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_32",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    8000,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_33",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    8800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_34",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    8800,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_35",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    8800,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_36",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    9600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_37",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    9600,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_38",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    9600,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_39",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    10400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_40",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    10400,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_41",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    10400,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_42",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    11200,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_43",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    11200,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_44",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    11200,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_45",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    12000,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_46",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    12000,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_47",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    12000,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_48",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    12800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_49",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    12800,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_50",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    12800,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_51",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Ground.SM_Ground",
+   "location": [
+    6800.0,
+    0.0,
+    -3
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    140.0,
+    28.0,
+    1
+   ]
+  },
+  {
+   "name": "Part_52",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -2400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_53",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -2400,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_54",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -2400,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_55",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -2400,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_56",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -2400,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_57",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -2400,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_58",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -1600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_59",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -1600,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_60",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -1600,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_61",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -1600,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_62",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -1600,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_63",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -1600,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_64",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_65",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -800,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_66",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -800,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_67",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -800,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_68",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -800,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_69",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    -800,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_70",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Ground.SM_Ground",
+   "location": [
+    -1200.0,
+    1200.0,
+    -3
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    28.0,
+    52.0,
+    1
+   ]
+  },
+  {
+   "name": "Part_71",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    440,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_72",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    440,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_73",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    440,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_74",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    440,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_75",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    440,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_76",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    440,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_77",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1240,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_78",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1240,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_79",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1240,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_80",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1240,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_81",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1240,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_82",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    1240,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_83",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2040,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_84",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2040,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_85",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2040,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_86",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2040,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_87",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2040,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_88",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2040,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_89",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2840,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_90",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2840,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_91",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2840,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_92",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2840,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_93",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2840,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_94",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    2840,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_95",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3640,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_96",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3640,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_97",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3640,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_98",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3640,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_99",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3640,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_100",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    3640,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_101",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4440,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_102",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4440,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_103",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4440,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_104",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4440,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_105",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4440,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_106",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    4440,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_107",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5240,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_108",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5240,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_109",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5240,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_110",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5240,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_111",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5240,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_112",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    5240,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_113",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6040,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_114",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6040,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_115",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6040,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_116",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6040,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_117",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6040,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_118",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Floor_x800y800_A.SM_PR_ModuleKit_01_Floor_x800y800_A",
+   "location": [
+    6040,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_119",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Ground.SM_Ground",
+   "location": [
+    3640.0,
+    4400.0,
+    -3
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    68.0,
+    52.0,
+    1
+   ]
+  },
+  {
+   "name": "Part_120",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    0,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_121",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_122",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    1600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_123",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    2400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_124",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    3200,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_125",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    4000,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_126",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    4800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_127",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    5600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_128",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_129",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    7200,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_130",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    8000,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_131",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    8800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_132",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    9600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_133",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    10400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_134",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    11200,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_135",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    12000,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_136",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    12800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_137",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -2400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_138",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -1600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_139",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -800,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_140",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    1600,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_141",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    2400,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_142",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    3200,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_143",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    4000,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_144",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    4800,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_145",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    5600,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_146",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6400,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_147",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    7200,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_148",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    8000,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_149",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    8800,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_150",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    9600,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_151",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    10400,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_152",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    11200,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_153",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    12000,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_154",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    12800,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_155",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    13600,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_156",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_C-90_z800_A.SM_PR_ModuleKit_01_WallCorner_C-90_z800_A",
+   "location": [
+    800,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_157",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_B.SM_PR_ModuleKit_01_Wall_x800z800_B",
+   "location": [
+    13600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_158",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_B.SM_PR_ModuleKit_01_Wall_x800z800_B",
+   "location": [
+    13600,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_159",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_B.SM_PR_ModuleKit_01_Wall_x800z800_B",
+   "location": [
+    13600,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_160",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallTop_x800z800_A.SM_PR_ModuleKit_01_WallTop_x800z800_A",
+   "location": [
+    13600,
+    -1200,
+    800
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_161",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallTop_x800z800_A.SM_PR_ModuleKit_01_WallTop_x800z800_A",
+   "location": [
+    13600,
+    -400,
+    800
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_162",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallTop_x800z800_A.SM_PR_ModuleKit_01_WallTop_x800z800_A",
+   "location": [
+    13600,
+    400,
+    800
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_163",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_B.SM_PR_ModuleKit_01_WallCorner_z800_B",
+   "location": [
+    13600,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_164",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCornerTop_z800_A.SM_PR_ModuleKit_01_WallCornerTop_z800_A",
+   "location": [
+    13600,
+    -1200,
+    800
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_165",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_B.SM_PR_ModuleKit_01_WallCorner_z800_B",
+   "location": [
+    13600,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_166",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCornerTop_z800_A.SM_PR_ModuleKit_01_WallCornerTop_z800_A",
+   "location": [
+    13600,
+    1200,
+    800
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_167",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -2400,
+    -400,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_168",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -2400,
+    400,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_169",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -2400,
+    1200,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_170",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -2400,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_171",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -2400,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_172",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -2400,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_173",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -1600,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_174",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    -800,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_175",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    0,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_176",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallEntrance_x800z800_A.SM_PR_ModuleKit_01_WallEntrance_x800z800_A",
+   "location": [
+    0,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_177",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    0,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_178",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_A.SM_PR_ModuleKit_01_WallCorner_z800_A",
+   "location": [
+    -2400,
+    -1200,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_179",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_A.SM_PR_ModuleKit_01_WallCorner_z800_A",
+   "location": [
+    -2400,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_180",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_A.SM_PR_ModuleKit_01_WallCorner_z800_A",
+   "location": [
+    0,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_181",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallEntrance_x800z800_A.SM_PR_ModuleKit_01_WallEntrance_x800z800_A",
+   "location": [
+    440,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_182",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    440,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_183",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    440,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_184",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    440,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_185",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    440,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_186",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    440,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_187",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6840,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_188",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6840,
+    2800,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_189",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6840,
+    3600,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_190",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6840,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_191",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6840,
+    5200,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_192",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6840,
+    6000,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_193",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    440,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_194",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    1240,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_195",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    2040,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_196",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    2840,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_197",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    3640,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_198",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    4440,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_199",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    5240,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_200",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6040,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_201",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    1240,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_202",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    2040,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_203",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    2840,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_204",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    3640,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_205",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    4440,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_206",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    5240,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_207",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6040,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_208",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Wall_x800z800_A.SM_PR_ModuleKit_01_Wall_x800z800_A",
+   "location": [
+    6840,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_209",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_A.SM_PR_ModuleKit_01_WallCorner_z800_A",
+   "location": [
+    6840,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_210",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_A.SM_PR_ModuleKit_01_WallCorner_z800_A",
+   "location": [
+    6840,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_211",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_A.SM_PR_ModuleKit_01_WallCorner_z800_A",
+   "location": [
+    440,
+    6800,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "name": "Part_212",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_WallCorner_z800_A.SM_PR_ModuleKit_01_WallCorner_z800_A",
+   "location": [
+    440,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_213",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    220,
+    2400.0,
+    -20
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.6,
+    8.0,
+    0.205
+   ]
+  },
+  {
+   "name": "Part_214",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    220,
+    2024.0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.56,
+    0.38,
+    3.95
+   ]
+  },
+  {
+   "name": "Part_215",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    220,
+    2049.0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.406,
+    0.88,
+    0.21
+   ]
+  },
+  {
+   "name": "Part_216",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    220,
+    2776.0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.56,
+    0.38,
+    3.95
+   ]
+  },
+  {
+   "name": "Part_217",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    220,
+    2751.0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.406,
+    0.88,
+    0.21
+   ]
+  },
+  {
+   "name": "Part_218",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    220,
+    2400.0,
+    352
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.56,
+    7.9,
+    0.43
+   ]
+  },
+  {
+   "name": "Part_219",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeBoard.SM_CubeBoard",
+   "location": [
+    13215,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    10.0,
+    5.6
+   ]
+  },
+  {
+   "name": "Part_220",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    13216,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    10.4,
+    0.2
+   ]
+  },
+  {
+   "name": "Part_221",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    13216,
+    0,
+    560
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    10.4,
+    0.2
+   ]
+  },
+  {
+   "name": "Part_222",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    13216,
+    -510,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    0.2,
+    5.8
+   ]
+  },
+  {
+   "name": "Part_223",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    13216,
+    510,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    0.2,
+    5.8
+   ]
+  },
+  {
+   "name": "Part_224",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    12700,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_225",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number5.SM_Number5",
+   "location": [
+    12820,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_226",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number5.SM_Number5",
+   "location": [
+    12820,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_227",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number5.SM_Number5",
+   "location": [
+    12700,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_228",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    12700,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_229",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number5.SM_Number5",
+   "location": [
+    12700,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_230",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    12700,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_231",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    12200,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_232",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number10.SM_Number10",
+   "location": [
+    12320,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_233",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number10.SM_Number10",
+   "location": [
+    12320,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_234",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number10.SM_Number10",
+   "location": [
+    12200,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_235",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    12200,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_236",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number10.SM_Number10",
+   "location": [
+    12200,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_237",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    12200,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_238",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    11700,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_239",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number15.SM_Number15",
+   "location": [
+    11820,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_240",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number15.SM_Number15",
+   "location": [
+    11820,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_241",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number15.SM_Number15",
+   "location": [
+    11700,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_242",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    11700,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_243",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number15.SM_Number15",
+   "location": [
+    11700,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_244",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    11700,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_245",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    11200,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_246",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number20.SM_Number20",
+   "location": [
+    11320,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_247",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number20.SM_Number20",
+   "location": [
+    11320,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_248",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number20.SM_Number20",
+   "location": [
+    11200,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_249",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    11200,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_250",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number20.SM_Number20",
+   "location": [
+    11200,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_251",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    11200,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_252",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    10700,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.12,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_253",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number25.SM_Number25",
+   "location": [
+    10820,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_254",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number25.SM_Number25",
+   "location": [
+    10820,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_255",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number25.SM_Number25",
+   "location": [
+    10700,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_256",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    10700,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_257",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number25.SM_Number25",
+   "location": [
+    10700,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_258",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    10700,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_259",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    10200,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_260",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number30.SM_Number30",
+   "location": [
+    10320,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_261",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number30.SM_Number30",
+   "location": [
+    10320,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_262",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number30.SM_Number30",
+   "location": [
+    10200,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_263",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    10200,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_264",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number30.SM_Number30",
+   "location": [
+    10200,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_265",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    10200,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_266",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    9200,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_267",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number40.SM_Number40",
+   "location": [
+    9320,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_268",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number40.SM_Number40",
+   "location": [
+    9320,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_269",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number40.SM_Number40",
+   "location": [
+    9200,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_270",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    9200,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_271",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number40.SM_Number40",
+   "location": [
+    9200,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_272",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    9200,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_273",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    8200,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.12,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_274",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number50.SM_Number50",
+   "location": [
+    8320,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_275",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number50.SM_Number50",
+   "location": [
+    8320,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_276",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number50.SM_Number50",
+   "location": [
+    8200,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_277",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    8200,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_278",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number50.SM_Number50",
+   "location": [
+    8200,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_279",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    8200,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_280",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    7200,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_281",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number60.SM_Number60",
+   "location": [
+    7320,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_282",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number60.SM_Number60",
+   "location": [
+    7320,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_283",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number60.SM_Number60",
+   "location": [
+    7200,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_284",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    7200,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_285",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number60.SM_Number60",
+   "location": [
+    7200,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_286",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    7200,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_287",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    5700,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.12,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_288",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number75.SM_Number75",
+   "location": [
+    5820,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_289",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number75.SM_Number75",
+   "location": [
+    5820,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_290",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number75.SM_Number75",
+   "location": [
+    5700,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_291",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    5700,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_292",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number75.SM_Number75",
+   "location": [
+    5700,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_293",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    5700,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_294",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    3200,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.12,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_295",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number100.SM_Number100",
+   "location": [
+    3320,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_296",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number100.SM_Number100",
+   "location": [
+    3320,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_297",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number100.SM_Number100",
+   "location": [
+    3200,
+    -1392,
+    230
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_298",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    3200,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_299",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number100.SM_Number100",
+   "location": [
+    3200,
+    1392,
+    230
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_300",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    3200,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_301",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    700,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.12,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_302",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number125.SM_Number125",
+   "location": [
+    820,
+    -900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_303",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number125.SM_Number125",
+   "location": [
+    820,
+    900,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_304",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    700,
+    -1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_305",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    700,
+    1388,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.06,
+    1.5
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_306",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    9700,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_307",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    9700,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_308",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    8700,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_309",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    8700,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_310",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    7700,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_311",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    7700,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_312",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    6700,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_313",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    6700,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_314",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    6200,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_315",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    6200,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_316",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    5200,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_317",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    5200,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_318",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    4700,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_319",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    4700,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_320",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    4200,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_321",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    4200,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_322",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    3700,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_323",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    3700,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_324",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    2700,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_325",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    2700,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_326",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    2200,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_327",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    2200,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_328",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    1700,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_329",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    1700,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_330",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    1200,
+    -1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_331",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+   "location": [
+    1200,
+    1120,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.05,
+    1.6,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_332",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    3200,
+    -1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_333",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    3200,
+    1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_334",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    3200,
+    0,
+    600
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    26.6,
+    0.3
+   ]
+  },
+  {
+   "name": "Part_335",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    3186,
+    0,
+    400
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.08,
+    4.2,
+    2.0
+   ]
+  },
+  {
+   "name": "Part_336",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number100.SM_Number100",
+   "location": [
+    3181,
+    0,
+    500
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    0.95,
+    0.95,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_337",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    5700,
+    -1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_338",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    5700,
+    1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_339",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    5700,
+    0,
+    600
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    26.6,
+    0.3
+   ]
+  },
+  {
+   "name": "Part_340",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    5686,
+    0,
+    400
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.08,
+    4.2,
+    2.0
+   ]
+  },
+  {
+   "name": "Part_341",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number75.SM_Number75",
+   "location": [
+    5681,
+    0,
+    500
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    0.95,
+    0.95,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_342",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    8200,
+    -1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_343",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    8200,
+    1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_344",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    8200,
+    0,
+    600
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    26.6,
+    0.3
+   ]
+  },
+  {
+   "name": "Part_345",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    8186,
+    0,
+    400
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.08,
+    4.2,
+    2.0
+   ]
+  },
+  {
+   "name": "Part_346",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number50.SM_Number50",
+   "location": [
+    8181,
+    0,
+    500
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    0.95,
+    0.95,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_347",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    10700,
+    -1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_348",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    10700,
+    1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_349",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    10700,
+    0,
+    600
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    26.6,
+    0.3
+   ]
+  },
+  {
+   "name": "Part_350",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    10686,
+    0,
+    400
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.08,
+    4.2,
+    2.0
+   ]
+  },
+  {
+   "name": "Part_351",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Number25.SM_Number25",
+   "location": [
+    10681,
+    0,
+    500
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    0.95,
+    0.95,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_352",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_HOLTOW.SM_PR_Sponsors_01_HOLTOW",
+   "location": [
+    1200,
+    -1397,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_353",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_VOLPE.SM_PR_Sponsors_01_VOLPE",
+   "location": [
+    1200,
+    1397,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_354",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ISEULT.SM_PR_Sponsors_01_ISEULT",
+   "location": [
+    2800,
+    -1397,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_355",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ALFAACTA.SM_PR_Sponsors_01_ALFAACTA",
+   "location": [
+    2800,
+    1397,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_356",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_DISSUN.SM_PR_Sponsors_01_DISSUN",
+   "location": [
+    4400,
+    -1397,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_357",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ENGIMO.SM_PR_Sponsors_01_ENGIMO",
+   "location": [
+    4400,
+    1397,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_358",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_IVADA.SM_PR_Sponsors_01_IVADA",
+   "location": [
+    6000,
+    -1397,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_359",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_VAIIYA.SM_PR_Sponsors_01_VAIIYA",
+   "location": [
+    6000,
+    1397,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_360",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_COMETA.SM_PR_Sponsors_01_COMETA",
+   "location": [
+    7600,
+    -1397,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_361",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_OZPUSE.SM_PR_Sponsors_01_OZPUSE",
+   "location": [
+    7600,
+    1397,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_362",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_HOLTOW.SM_PR_Sponsors_01_HOLTOW",
+   "location": [
+    9200,
+    -1397,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_363",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_VOLPE.SM_PR_Sponsors_01_VOLPE",
+   "location": [
+    9200,
+    1397,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_364",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ISEULT.SM_PR_Sponsors_01_ISEULT",
+   "location": [
+    10800,
+    -1397,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_365",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ALFAACTA.SM_PR_Sponsors_01_ALFAACTA",
+   "location": [
+    10800,
+    1397,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_366",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_DISSUN.SM_PR_Sponsors_01_DISSUN",
+   "location": [
+    12400,
+    -1397,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_367",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ENGIMO.SM_PR_Sponsors_01_ENGIMO",
+   "location": [
+    12400,
+    1397,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_368",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    0,
+    -1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_369",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    0,
+    1330,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    6.3
+   ]
+  },
+  {
+   "name": "Part_370",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    0,
+    0,
+    600
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    26.6,
+    0.3
+   ]
+  },
+  {
+   "name": "Part_371",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+   "location": [
+    -14,
+    0,
+    390
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.08,
+    8.2,
+    2.2
+   ]
+  },
+  {
+   "name": "Part_372",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Board0.SM_Board0",
+   "location": [
+    -19,
+    0,
+    500
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_373",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Board1.SM_Board1",
+   "location": [
+    192,
+    2400.0,
+    500
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    0.95,
+    0.95,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_374",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Board2.SM_Board2",
+   "location": [
+    192,
+    1690,
+    300
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    0.68,
+    0.68,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_375",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_Board3.SM_Board3",
+   "location": [
+    800,
+    -1392,
+    300
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_376",
+   "class": "StaticMeshActor",
+   "mesh": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+   "location": [
+    0,
+    0,
+    -9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.16,
+    24.0,
+    0.1
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_377",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_VAIIYA.SM_PR_Sponsors_01_VAIIYA",
+   "location": [
+    -2597,
+    -800,
+    520
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_378",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ISEULT.SM_PR_Sponsors_01_ISEULT",
+   "location": [
+    -2597,
+    800,
+    520
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_379",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_OZPUSE.SM_PR_Sponsors_01_OZPUSE",
+   "location": [
+    -2597,
+    1600,
+    520
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_380",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_DISSUN.SM_PR_Sponsors_01_DISSUN",
+   "location": [
+    -2597,
+    3200,
+    520
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_381",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_VOLPE.SM_PR_Sponsors_01_VOLPE",
+   "location": [
+    -2000,
+    3797,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_382",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_IVADA.SM_PR_Sponsors_01_IVADA",
+   "location": [
+    -1200,
+    3797,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_383",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ALFAACTA.SM_PR_Sponsors_01_ALFAACTA",
+   "location": [
+    -400,
+    3797,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_384",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    -2380,
+    -1180,
+    0
+   ],
+   "rotation": [
+    0,
+    40,
+    0
+   ]
+  },
+  {
+   "name": "Part_385",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    -2360,
+    -1180,
+    125
+   ],
+   "rotation": [
+    0,
+    65,
+    0
+   ]
+  },
+  {
+   "name": "Part_386",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    -2190,
+    -1240,
+    0
+   ],
+   "rotation": [
+    0,
+    13.333333333333334,
+    0
+   ]
+  },
+  {
+   "name": "Part_387",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    -2380,
+    3580,
+    0
+   ],
+   "rotation": [
+    0,
+    -40,
+    0
+   ]
+  },
+  {
+   "name": "Part_388",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    -2360,
+    3580,
+    125
+   ],
+   "rotation": [
+    0,
+    -15,
+    0
+   ]
+  },
+  {
+   "name": "Part_389",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    -2190,
+    3640,
+    0
+   ],
+   "rotation": [
+    0,
+    -13.333333333333334,
+    0
+   ]
+  },
+  {
+   "name": "Part_390",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_BarrierConcrete_01/SM_ATK_BarrierConcrete_01.SM_ATK_BarrierConcrete_01",
+   "location": [
+    -2330,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_391",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_BarrierConcrete_01/SM_ATK_BarrierConcrete_01.SM_ATK_BarrierConcrete_01",
+   "location": [
+    -2330,
+    2000,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_392",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    320,
+    6920,
+    0
+   ],
+   "rotation": [
+    0,
+    12,
+    0
+   ]
+  },
+  {
+   "name": "Part_393",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    490,
+    6930,
+    0
+   ],
+   "rotation": [
+    0,
+    -9,
+    0
+   ]
+  },
+  {
+   "name": "Part_394",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    350,
+    6910,
+    125
+   ],
+   "rotation": [
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "name": "Part_395",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    6960,
+    1880,
+    0
+   ],
+   "rotation": [
+    0,
+    -12,
+    0
+   ]
+  },
+  {
+   "name": "Part_396",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    6790,
+    1870,
+    0
+   ],
+   "rotation": [
+    0,
+    -9,
+    0
+   ]
+  },
+  {
+   "name": "Part_397",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    6930,
+    1890,
+    125
+   ],
+   "rotation": [
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "name": "Part_398",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    6960,
+    6920,
+    0
+   ],
+   "rotation": [
+    0,
+    -12,
+    0
+   ]
+  },
+  {
+   "name": "Part_399",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    6790,
+    6930,
+    0
+   ],
+   "rotation": [
+    0,
+    -9,
+    0
+   ]
+  },
+  {
+   "name": "Part_400",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_Box_01/SM_ATK_Box_01_A.SM_ATK_Box_01_A",
+   "location": [
+    6930,
+    6910,
+    125
+   ],
+   "rotation": [
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "name": "Part_401",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_BarrierConcrete_01/SM_ATK_BarrierConcrete_01.SM_ATK_BarrierConcrete_01",
+   "location": [
+    2040,
+    1960,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_402",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_BarrierConcrete_01/SM_ATK_BarrierConcrete_01.SM_ATK_BarrierConcrete_01",
+   "location": [
+    2040,
+    6840,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_403",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_BarrierConcrete_01/SM_ATK_BarrierConcrete_01.SM_ATK_BarrierConcrete_01",
+   "location": [
+    5240,
+    1960,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_404",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Environment/Props/ArenaToolKit/ATK_BarrierConcrete_01/SM_ATK_BarrierConcrete_01.SM_ATK_BarrierConcrete_01",
+   "location": [
+    5240,
+    6840,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_405",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Platform_x400y400_A.SM_PR_ModuleKit_01_Platform_x400y400_A",
+   "location": [
+    6820,
+    4400,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Part_406",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Ramp_y200_A.SM_PR_ModuleKit_01_Ramp_y200_A",
+   "location": [
+    6820,
+    4824,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "Part_407",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_Ramp_y200_A.SM_PR_ModuleKit_01_Ramp_y200_A",
+   "location": [
+    6820,
+    3976,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "Part_408",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_HOLTOW.SM_PR_Sponsors_01_HOLTOW",
+   "location": [
+    1640,
+    1803,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_409",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_DISSUN.SM_PR_Sponsors_01_DISSUN",
+   "location": [
+    1640,
+    6997,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_410",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ISEULT.SM_PR_Sponsors_01_ISEULT",
+   "location": [
+    3240,
+    1803,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_411",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_IVADA.SM_PR_Sponsors_01_IVADA",
+   "location": [
+    3240,
+    6997,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_412",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_DISSUN.SM_PR_Sponsors_01_DISSUN",
+   "location": [
+    4840,
+    1803,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_413",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_COMETA.SM_PR_Sponsors_01_COMETA",
+   "location": [
+    4840,
+    6997,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_414",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_IVADA.SM_PR_Sponsors_01_IVADA",
+   "location": [
+    6440,
+    1803,
+    520
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_415",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_HOLTOW.SM_PR_Sponsors_01_HOLTOW",
+   "location": [
+    6440,
+    6997,
+    520
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_416",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_HOLTOW.SM_PR_Sponsors_01_HOLTOW",
+   "location": [
+    7037,
+    2400,
+    520
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_417",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_ISEULT.SM_PR_Sponsors_01_ISEULT",
+   "location": [
+    7037,
+    4000,
+    520
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_418",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_COMETA.SM_PR_Sponsors_01_COMETA",
+   "location": [
+    243,
+    4000,
+    520
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_419",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_OZPUSE.SM_PR_Sponsors_01_OZPUSE",
+   "location": [
+    7037,
+    4800,
+    520
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_420",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_HOLTOW.SM_PR_Sponsors_01_HOLTOW",
+   "location": [
+    243,
+    5600,
+    520
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  },
+  {
+   "name": "Part_421",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_Sponsors_01/SM_PR_Sponsors_01_VOLPE.SM_PR_Sponsors_01_VOLPE",
+   "location": [
+    7037,
+    6400,
+    520
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "scale": [
+    6,
+    6,
+    6
+   ],
+   "collisionProfile": "NoCollision"
+  }
+ ]
+}

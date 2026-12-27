@@ -1,0 +1,17 @@
+{
+ "kind": "material",
+ "package": "/TFPractice/Materials/M_Yellow",
+ "domain": "surface",
+ "shadingModel": "defaultLit",
+ "blendMode": "opaque",
+ "twoSided": false,
+ "shader": "M_Yellow.hlsl",
+ "vectors": {
+  "Tint": [
+   0.93,
+   0.5,
+   0.024,
+   1
+  ]
+ }
+}

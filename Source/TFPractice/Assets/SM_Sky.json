@@ -1,0 +1,13 @@
+{
+  "kind": "staticMesh",
+  "package": "/TFPractice/Meshes/SM_Sky",
+  "source": "sky.glb",
+  "scale": 100.0,
+  "collision": "none",
+  "materials": [
+    {
+      "$object": "/TFPractice/Materials/M_Sky.M_Sky",
+      "class": "/Script/Engine.Material"
+    }
+  ]
+}

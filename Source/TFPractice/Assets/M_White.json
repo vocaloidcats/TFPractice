@@ -1,0 +1,17 @@
+{
+ "kind": "material",
+ "package": "/TFPractice/Materials/M_White",
+ "domain": "surface",
+ "shadingModel": "defaultLit",
+ "blendMode": "opaque",
+ "twoSided": false,
+ "shader": "M_White.hlsl",
+ "vectors": {
+  "Tint": [
+   0.78,
+   0.79,
+   0.8,
+   1
+  ]
+ }
+}

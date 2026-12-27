@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "id": "TFDuelsSights",
+  "version": "1.1.1",
+  "description": "Gives players the sights, skins and charms from their own contestant of the class they are playing.",
+  "target": "discovery-12.01-1439418",
+  "side": "server",
+  "mounts": [],
+  "assets": [],
+  "scripts": [
+    "Script/TFDuelsSights.as"
+  ],
+  "containers": [],
+  "files": [
+    {
+      "path": "Script/TFDuelsSights.as",
+      "bytes": 4797,
+      "sha256": "d1bb379cae0bb46745d12dc9839e92b4630ed30b3c346e7b97d279ca74255702"
+    }
+  ]
+}

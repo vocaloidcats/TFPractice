@@ -1,0 +1,17 @@
+{
+ "kind": "material",
+ "package": "/TFPractice/Materials/M_Board",
+ "domain": "surface",
+ "shadingModel": "defaultLit",
+ "blendMode": "opaque",
+ "twoSided": false,
+ "shader": "M_Board.hlsl",
+ "vectors": {
+  "Tint": [
+   0.42,
+   0.43,
+   0.45,
+   1
+  ]
+ }
+}

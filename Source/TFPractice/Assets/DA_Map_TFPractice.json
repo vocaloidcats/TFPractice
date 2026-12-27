@@ -1,0 +1,13 @@
+{
+  "kind": "dataAsset",
+  "package": "/TFPractice/DA_Map_TFPractice",
+  "class": "/Script/Angelscript.DiscoveryMapDataAsset",
+  "properties": {
+    "Level": { "$object": "/TFPractice/Maps/TFPractice.TFPractice" },
+    "DevelopmentAvailability": "UserFacing",
+    "DisplayName": { "$text": "Practice Range" }
+  },
+  "assetRegistryTags": {
+    "Level": "/TFPractice/Maps/TFPractice.TFPractice"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "material",
+  "package": "/TFPractice/Materials/M_Sky",
+  "domain": "surface",
+  "shadingModel": "unlit",
+  "blendMode": "opaque",
+  "twoSided": true,
+  "shader": "M_Sky.hlsl",
+  "scalars": { "Brightness": 1.0, "CloudSpeed": 1.0 },
+  "vectors": { "SunDirection": [-0.5792, -0.4056, 0.7071, 0.0] }
+}

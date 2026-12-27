@@ -1,0 +1,20 @@
+{
+ "kind": "material",
+ "package": "/TFPractice/Materials/M_Red",
+ "domain": "surface",
+ "shadingModel": "unlit",
+ "blendMode": "opaque",
+ "twoSided": true,
+ "shader": "M_Red.hlsl",
+ "scalars": {
+  "Brightness": 1.6
+ },
+ "vectors": {
+  "DotColor": [
+   1,
+   0.06,
+   0.03,
+   1
+  ]
+ }
+}

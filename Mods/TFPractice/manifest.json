@@ -1,0 +1,432 @@
+{
+  "formatVersion": 1,
+  "id": "TFPractice",
+  "version": "1.7.3",
+  "description": "Singleplayer practice range: movement bots and a recoil trainer for every gun.",
+  "target": "discovery-12.01-1439418",
+  "mounts": [
+    {
+      "root": "/TFPractice/",
+      "contentPath": "../../../Discovery/Plugins/Mods/TFPractice/Content/"
+    }
+  ],
+  "assets": [
+    {
+      "package": "/TFPractice/DA_GameMode_TFPractice",
+      "objectPath": "/TFPractice/DA_GameMode_TFPractice.DA_GameMode_TFPractice",
+      "class": "/Script/Angelscript.DiscoveryGameModeDataAsset",
+      "kind": "dataAsset",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/DA_Map_TFPractice",
+      "objectPath": "/TFPractice/DA_Map_TFPractice.DA_Map_TFPractice",
+      "class": "/Script/Angelscript.DiscoveryMapDataAsset",
+      "kind": "dataAsset",
+      "override": false,
+      "tags": {
+        "Level": "/TFPractice/Maps/TFPractice.TFPractice"
+      }
+    },
+    {
+      "package": "/TFPractice/Maps/TFPractice",
+      "objectPath": "/TFPractice/Maps/TFPractice.TFPractice",
+      "class": "/Script/Engine.World",
+      "kind": "level",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Materials/M_Board",
+      "objectPath": "/TFPractice/Materials/M_Board.M_Board",
+      "class": "/Script/Engine.Material",
+      "kind": "material",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Materials/M_Boards",
+      "objectPath": "/TFPractice/Materials/M_Boards.M_Boards",
+      "class": "/Script/Engine.Material",
+      "kind": "material",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Materials/M_Dark",
+      "objectPath": "/TFPractice/Materials/M_Dark.M_Dark",
+      "class": "/Script/Engine.Material",
+      "kind": "material",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Materials/M_Numbers",
+      "objectPath": "/TFPractice/Materials/M_Numbers.M_Numbers",
+      "class": "/Script/Engine.Material",
+      "kind": "material",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Materials/M_Red",
+      "objectPath": "/TFPractice/Materials/M_Red.M_Red",
+      "class": "/Script/Engine.Material",
+      "kind": "material",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Materials/M_Sky",
+      "objectPath": "/TFPractice/Materials/M_Sky.M_Sky",
+      "class": "/Script/Engine.Material",
+      "kind": "material",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Materials/M_White",
+      "objectPath": "/TFPractice/Materials/M_White.M_White",
+      "class": "/Script/Engine.Material",
+      "kind": "material",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Materials/M_Yellow",
+      "objectPath": "/TFPractice/Materials/M_Yellow.M_Yellow",
+      "class": "/Script/Engine.Material",
+      "kind": "material",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Board0",
+      "objectPath": "/TFPractice/Meshes/SM_Board0.SM_Board0",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Board1",
+      "objectPath": "/TFPractice/Meshes/SM_Board1.SM_Board1",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Board2",
+      "objectPath": "/TFPractice/Meshes/SM_Board2.SM_Board2",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Board3",
+      "objectPath": "/TFPractice/Meshes/SM_Board3.SM_Board3",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_CubeBoard",
+      "objectPath": "/TFPractice/Meshes/SM_CubeBoard.SM_CubeBoard",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_CubeDark",
+      "objectPath": "/TFPractice/Meshes/SM_CubeDark.SM_CubeDark",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_CubeWhite",
+      "objectPath": "/TFPractice/Meshes/SM_CubeWhite.SM_CubeWhite",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_CubeYellow",
+      "objectPath": "/TFPractice/Meshes/SM_CubeYellow.SM_CubeYellow",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_DotRed",
+      "objectPath": "/TFPractice/Meshes/SM_DotRed.SM_DotRed",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Ground",
+      "objectPath": "/TFPractice/Meshes/SM_Ground.SM_Ground",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number10",
+      "objectPath": "/TFPractice/Meshes/SM_Number10.SM_Number10",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number100",
+      "objectPath": "/TFPractice/Meshes/SM_Number100.SM_Number100",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number125",
+      "objectPath": "/TFPractice/Meshes/SM_Number125.SM_Number125",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number15",
+      "objectPath": "/TFPractice/Meshes/SM_Number15.SM_Number15",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number20",
+      "objectPath": "/TFPractice/Meshes/SM_Number20.SM_Number20",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number25",
+      "objectPath": "/TFPractice/Meshes/SM_Number25.SM_Number25",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number30",
+      "objectPath": "/TFPractice/Meshes/SM_Number30.SM_Number30",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number40",
+      "objectPath": "/TFPractice/Meshes/SM_Number40.SM_Number40",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number5",
+      "objectPath": "/TFPractice/Meshes/SM_Number5.SM_Number5",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number50",
+      "objectPath": "/TFPractice/Meshes/SM_Number50.SM_Number50",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number60",
+      "objectPath": "/TFPractice/Meshes/SM_Number60.SM_Number60",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Number75",
+      "objectPath": "/TFPractice/Meshes/SM_Number75.SM_Number75",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Sky",
+      "objectPath": "/TFPractice/Meshes/SM_Sky.SM_Sky",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Textures/T_Boards",
+      "objectPath": "/TFPractice/Textures/T_Boards.T_Boards",
+      "class": "/Script/Engine.Texture2D",
+      "kind": "texture",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Textures/T_Numbers",
+      "objectPath": "/TFPractice/Textures/T_Numbers.T_Numbers",
+      "class": "/Script/Engine.Texture2D",
+      "kind": "texture",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/WBP_Facts",
+      "objectPath": "/TFPractice/WBP_Facts.WBP_Facts_C",
+      "class": "/Script/UMG.WidgetBlueprintGeneratedClass",
+      "kind": "widget",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/WBP_Keys",
+      "objectPath": "/TFPractice/WBP_Keys.WBP_Keys_C",
+      "class": "/Script/UMG.WidgetBlueprintGeneratedClass",
+      "kind": "widget",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/WBP_Menu",
+      "objectPath": "/TFPractice/WBP_Menu.WBP_Menu_C",
+      "class": "/Script/UMG.WidgetBlueprintGeneratedClass",
+      "kind": "widget",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/WBP_Recoil",
+      "objectPath": "/TFPractice/WBP_Recoil.WBP_Recoil_C",
+      "class": "/Script/UMG.WidgetBlueprintGeneratedClass",
+      "kind": "widget",
+      "override": false
+    }
+  ],
+  "scripts": [
+    "Script/TFPracticeBars.as",
+    "Script/TFPracticeBots.as",
+    "Script/TFPracticeCore.as",
+    "Script/TFPracticeDestruction.as",
+    "Script/TFPracticeGameMode.as",
+    "Script/TFPracticeGuns.as",
+    "Script/TFPracticeHud.as",
+    "Script/TFPracticeKit.as",
+    "Script/TFPracticeLooks.as",
+    "Script/TFPracticeMap.as",
+    "Script/TFPracticeMatch.as",
+    "Script/TFPracticeMenu.as",
+    "Script/TFPracticeRecoil.as",
+    "Script/TFPracticeReload.as",
+    "Script/TFPracticeReticle.as",
+    "Script/TFPracticeSpawnFx.as",
+    "Script/TFPracticeTrainer.as"
+  ],
+  "matchPresets": "match_presets.json",
+  "containers": [
+    {
+      "toc": "Content/Paks/TFPractice_P.utoc",
+      "encoding": "EmbarkUE",
+      "signed": false
+    }
+  ],
+  "files": [
+    {
+      "path": "Content/Paks/TFPractice_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "Content/Paks/TFPractice_P.ucas",
+      "bytes": 34356007,
+      "sha256": "1215eefa1690949b06fec33d5459c60bba4d7049d0f828d5ce797fd289ba5c8e"
+    },
+    {
+      "path": "Content/Paks/TFPractice_P.utoc",
+      "bytes": 10384,
+      "sha256": "66b9af61b1eb97f782bbaffdc7551f518328b0b5c23052fd6183bf8a4d8c8c85"
+    },
+    {
+      "path": "Script/TFPracticeBars.as",
+      "bytes": 942,
+      "sha256": "a90cbfc2158839792c414c75818fb5fdff728fdd634b4983ed72007badbc72d2"
+    },
+    {
+      "path": "Script/TFPracticeBots.as",
+      "bytes": 26781,
+      "sha256": "a2f598024afe09a1d95ce55dcee72dab677eb7af81f4eca93d95f55c4b59ffc5"
+    },
+    {
+      "path": "Script/TFPracticeCore.as",
+      "bytes": 22340,
+      "sha256": "91c73ac8ede840bb13ae8c439e55831bbc9b341a4ddb5358b9725d29af5bbc46"
+    },
+    {
+      "path": "Script/TFPracticeDestruction.as",
+      "bytes": 1209,
+      "sha256": "5a7e30b271a3d59a3b072f404fc102838c0af0b12ccfdd511a2369dd9704278e"
+    },
+    {
+      "path": "Script/TFPracticeGameMode.as",
+      "bytes": 1191,
+      "sha256": "bcd8fbf69f93dfb0f47fa0af32aeb3cfb58afa6e0fdffea4e9ac54477a92b392"
+    },
+    {
+      "path": "Script/TFPracticeGuns.as",
+      "bytes": 7650,
+      "sha256": "c4396173181d72cddf99c7ad23ebbee0ff89c0217def7a32619acff7f59579a7"
+    },
+    {
+      "path": "Script/TFPracticeHud.as",
+      "bytes": 2568,
+      "sha256": "3e2491145ef2986165822a9cd584f3692adce3b087c09a258d1de5f00d3f287f"
+    },
+    {
+      "path": "Script/TFPracticeKit.as",
+      "bytes": 7815,
+      "sha256": "3410c9d7f656fb33cba7a6072182361add27c2ce2c831f28831e3f8768b6f20c"
+    },
+    {
+      "path": "Script/TFPracticeLooks.as",
+      "bytes": 12602,
+      "sha256": "fde4d39f39c96cf590e9ff2ca89458d6d5e891364f30bf3ce9d8ab15104d15ca"
+    },
+    {
+      "path": "Script/TFPracticeMap.as",
+      "bytes": 1252,
+      "sha256": "1a52c7208d5397418a2d6253dc77784649fb352371ea94e70882caaf60944351"
+    },
+    {
+      "path": "Script/TFPracticeMatch.as",
+      "bytes": 637,
+      "sha256": "141cf679d1d7dade930a2aa5ad01667ee4fc458f458b70b4ecf375d3ed843107"
+    },
+    {
+      "path": "Script/TFPracticeMenu.as",
+      "bytes": 19312,
+      "sha256": "3f2f34aff6c8cc6413daaa1aef4a512cba7225f2be05037cb034f59d54dd0ea4"
+    },
+    {
+      "path": "Script/TFPracticeRecoil.as",
+      "bytes": 3192,
+      "sha256": "ec2402fa74479e9869df6dfb18fdcaa5b68aec3e4440c1175becaf091f9dee78"
+    },
+    {
+      "path": "Script/TFPracticeReload.as",
+      "bytes": 12958,
+      "sha256": "6563038cbb15834343db32d93489a37fc254f9a3a1dfdf8736c4ebac17f430cd"
+    },
+    {
+      "path": "Script/TFPracticeReticle.as",
+      "bytes": 1014,
+      "sha256": "307dfecaafc91d4d6abb1064777f4cde0285530ecd74fda0bdef537c1e9a71ef"
+    },
+    {
+      "path": "Script/TFPracticeSpawnFx.as",
+      "bytes": 1187,
+      "sha256": "9a39da6d5a80f277d41e96b3991fb17fd2f4a04c63dcc712682746832675264c"
+    },
+    {
+      "path": "Script/TFPracticeTrainer.as",
+      "bytes": 31379,
+      "sha256": "e1d7a1d1de48917ae0997e2f64d45cb4b4d1ef48dbe1aa411f52b7aad91f1d90"
+    },
+    {
+      "path": "match_presets.json",
+      "bytes": 419,
+      "sha256": "410c03fd19dcbc8e6e06280c0f9914c89ee81676597f8c149d130838595d756d"
+    }
+  ]
+}

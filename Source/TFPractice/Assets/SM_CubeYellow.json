@@ -1,0 +1,13 @@
+{
+ "kind": "staticMesh",
+ "package": "/TFPractice/Meshes/SM_CubeYellow",
+ "source": "cube.glb",
+ "scale": 100.0,
+ "collision": "box",
+ "materials": [
+  {
+   "$object": "/TFPractice/Materials/M_Yellow.M_Yellow",
+   "class": "/Script/Engine.Material"
+  }
+ ]
+}

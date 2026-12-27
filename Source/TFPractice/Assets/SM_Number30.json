@@ -1,0 +1,13 @@
+{
+ "kind": "staticMesh",
+ "package": "/TFPractice/Meshes/SM_Number30",
+ "source": "number30.glb",
+ "scale": 100.0,
+ "collision": "none",
+ "materials": [
+  {
+   "$object": "/TFPractice/Materials/M_Numbers.M_Numbers",
+   "class": "/Script/Engine.Material"
+  }
+ ]
+}

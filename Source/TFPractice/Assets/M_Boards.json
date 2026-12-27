@@ -1,0 +1,12 @@
+{
+ "kind": "material",
+ "package": "/TFPractice/Materials/M_Boards",
+ "domain": "surface",
+ "shadingModel": "defaultLit",
+ "blendMode": "opaque",
+ "twoSided": true,
+ "shader": "M_Boards.hlsl",
+ "textures": {
+  "Boards": "/TFPractice/Textures/T_Boards.T_Boards"
+ }
+}

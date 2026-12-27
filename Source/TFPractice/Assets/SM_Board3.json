@@ -1,0 +1,13 @@
+{
+ "kind": "staticMesh",
+ "package": "/TFPractice/Meshes/SM_Board3",
+ "source": "board3.glb",
+ "scale": 100.0,
+ "collision": "none",
+ "materials": [
+  {
+   "$object": "/TFPractice/Materials/M_Boards.M_Boards",
+   "class": "/Script/Engine.Material"
+  }
+ ]
+}

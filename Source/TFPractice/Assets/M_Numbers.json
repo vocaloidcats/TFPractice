@@ -1,0 +1,13 @@
+{
+ "kind": "material",
+ "package": "/TFPractice/Materials/M_Numbers",
+ "domain": "surface",
+ "shadingModel": "defaultLit",
+ "blendMode": "masked",
+ "twoSided": true,
+ "shader": "M_Numbers.hlsl",
+ "opacityMaskClipValue": 0.4,
+ "textures": {
+  "Numbers": "/TFPractice/Textures/T_Numbers.T_Numbers"
+ }
+}

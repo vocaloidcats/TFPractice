@@ -1,0 +1,13 @@
+{
+ "kind": "staticMesh",
+ "package": "/TFPractice/Meshes/SM_CubeBoard",
+ "source": "cube.glb",
+ "scale": 100.0,
+ "collision": "box",
+ "materials": [
+  {
+   "$object": "/TFPractice/Materials/M_Board.M_Board",
+   "class": "/Script/Engine.Material"
+  }
+ ]
+}

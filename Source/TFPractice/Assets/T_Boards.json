@@ -1,0 +1,7 @@
+{
+ "kind": "texture",
+ "package": "/TFPractice/Textures/T_Boards",
+ "source": "T_Boards.png",
+ "srgb": true,
+ "generateMips": true
+}

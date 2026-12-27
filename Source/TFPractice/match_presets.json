@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "maps": [ "TFPractice" ],
+  "gameModes": [ "Development" ],
+  "presets": [
+    {
+      "id": "tfpractice",
+      "label": "TFPractice (singleplayer)",
+      "scenarioName": "Development",
+      "gameMode": "Development",
+      "map": "TFPractice",
+      "maxSquads": 16,
+      "maxSquadSize": 1,
+      "fillWithBots": false,
+      "maxPlayers": 1
+    }
+  ]
+}

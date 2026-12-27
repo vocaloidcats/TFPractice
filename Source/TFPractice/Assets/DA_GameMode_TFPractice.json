@@ -1,0 +1,12 @@
+{
+  "kind": "dataAsset",
+  "package": "/TFPractice/DA_GameMode_TFPractice",
+  "class": "/Script/Angelscript.DiscoveryGameModeDataAsset",
+  "properties": {
+    "ScenarioNames": [ "Development" ],
+    "GameModeClass": { "$class": "/Game/Discovery/Core/Gamemodes/Development/BP_DiscoveryGameMode_Development.BP_DiscoveryGameMode_Development_C" },
+    "DevelopmentAvailability": "UserFacing",
+    "MapPool": "AllMaps",
+    "bUsesGameShows": false
+  }
+}

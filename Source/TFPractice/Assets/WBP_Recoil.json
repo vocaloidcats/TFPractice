@@ -1,0 +1,4093 @@
+{
+ "kind": "widget",
+ "package": "/TFPractice/WBP_Recoil",
+ "parentClass": "/Script/Angelscript.TFPracticeWidget",
+ "root": {
+  "name": "RootCanvas",
+  "class": "/Script/UMG.CanvasPanel",
+  "children": [
+   {
+    "name": "RecoilSize",
+    "class": "/Script/UMG.SizeBox",
+    "slot": {
+     "properties": {
+      "bAutoSize": true,
+      "LayoutData": {
+       "Offsets": {
+        "Left": -68,
+        "Top": 0,
+        "Right": 0,
+        "Bottom": 0
+       },
+       "Anchors": {
+        "Minimum": {
+         "X": 1,
+         "Y": 0.44
+        },
+        "Maximum": {
+         "X": 1,
+         "Y": 0.44
+        }
+       },
+       "Alignment": {
+        "X": 1,
+        "Y": 0.5
+       }
+      }
+     }
+    },
+    "properties": {
+     "WidthOverride": 356,
+     "bOverride_WidthOverride": true
+    },
+    "children": [
+     {
+      "name": "Recoil",
+      "class": "/Script/UMG.Overlay",
+      "children": [
+       {
+        "name": "RecoilBack",
+        "class": "/Script/Angelscript.EmbarkImageWidget",
+        "slot": {
+         "properties": {
+          "HorizontalAlignment": "HAlign_Fill",
+          "VerticalAlignment": "VAlign_Fill"
+         }
+        }
+       },
+       {
+        "name": "RecoilList",
+        "class": "/Script/UMG.VerticalBox",
+        "children": [
+         {
+          "name": "RecoilTop",
+          "class": "/Script/UMG.HorizontalBox",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 0,
+             "Right": 0,
+             "Bottom": 14
+            }
+           }
+          },
+          "children": [
+           {
+            "name": "RecoilGun",
+            "class": "/Script/Angelscript.EmbarkTextBlock",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Fill",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "Text": {
+              "$text": ""
+             },
+             "TextJustification": "Left",
+             "TextOverflowPolicy": "Ellipsis"
+            }
+           },
+           {
+            "name": "RecoilWall",
+            "class": "/Script/Angelscript.EmbarkTextBlock",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "Text": {
+              "$text": ""
+             },
+             "TextJustification": "Right",
+             "TextOverflowPolicy": "Ellipsis"
+            }
+           }
+          ]
+         },
+         {
+          "name": "Scores",
+          "class": "/Script/UMG.HorizontalBox",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 0,
+             "Right": 0,
+             "Bottom": 6
+            }
+           }
+          },
+          "children": [
+           {
+            "name": "Score0",
+            "class": "/Script/UMG.Overlay",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Fill",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 5,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "children": [
+             {
+              "name": "Score0Back",
+              "class": "/Script/Angelscript.EmbarkImageWidget",
+              "slot": {
+               "properties": {
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Fill"
+               }
+              }
+             },
+             {
+              "name": "ScoreBox0",
+              "class": "/Script/UMG.VerticalBox",
+              "children": [
+               {
+                "name": "ScoreValue0",
+                "class": "/Script/Angelscript.EmbarkTextBlock",
+                "slot": {
+                 "properties": {
+                  "Padding": {
+                   "Left": 0,
+                   "Top": 0,
+                   "Right": 0,
+                   "Bottom": 9
+                  }
+                 }
+                },
+                "properties": {
+                 "Text": {
+                  "$text": ""
+                 },
+                 "TextJustification": "Left",
+                 "TextOverflowPolicy": "Ellipsis"
+                }
+               },
+               {
+                "name": "ScoreName0",
+                "class": "/Script/Angelscript.EmbarkTextBlock",
+                "properties": {
+                 "Text": {
+                  "$text": ""
+                 },
+                 "TextJustification": "Left",
+                 "TextOverflowPolicy": "Ellipsis"
+                }
+               }
+              ],
+              "slot": {
+               "properties": {
+                "Padding": {
+                 "Left": 12,
+                 "Top": 12,
+                 "Right": 8,
+                 "Bottom": 11
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              }
+             }
+            ]
+           },
+           {
+            "name": "Score1",
+            "class": "/Script/UMG.Overlay",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Fill",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 5,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "children": [
+             {
+              "name": "Score1Back",
+              "class": "/Script/Angelscript.EmbarkImageWidget",
+              "slot": {
+               "properties": {
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Fill"
+               }
+              }
+             },
+             {
+              "name": "ScoreBox1",
+              "class": "/Script/UMG.VerticalBox",
+              "children": [
+               {
+                "name": "ScoreValue1",
+                "class": "/Script/Angelscript.EmbarkTextBlock",
+                "slot": {
+                 "properties": {
+                  "Padding": {
+                   "Left": 0,
+                   "Top": 0,
+                   "Right": 0,
+                   "Bottom": 9
+                  }
+                 }
+                },
+                "properties": {
+                 "Text": {
+                  "$text": ""
+                 },
+                 "TextJustification": "Left",
+                 "TextOverflowPolicy": "Ellipsis"
+                }
+               },
+               {
+                "name": "ScoreName1",
+                "class": "/Script/Angelscript.EmbarkTextBlock",
+                "properties": {
+                 "Text": {
+                  "$text": ""
+                 },
+                 "TextJustification": "Left",
+                 "TextOverflowPolicy": "Ellipsis"
+                }
+               }
+              ],
+              "slot": {
+               "properties": {
+                "Padding": {
+                 "Left": 12,
+                 "Top": 12,
+                 "Right": 8,
+                 "Bottom": 11
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              }
+             }
+            ]
+           },
+           {
+            "name": "Score2",
+            "class": "/Script/UMG.Overlay",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Fill",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "children": [
+             {
+              "name": "Score2Back",
+              "class": "/Script/Angelscript.EmbarkImageWidget",
+              "slot": {
+               "properties": {
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Fill"
+               }
+              }
+             },
+             {
+              "name": "ScoreBox2",
+              "class": "/Script/UMG.VerticalBox",
+              "children": [
+               {
+                "name": "ScoreValue2",
+                "class": "/Script/Angelscript.EmbarkTextBlock",
+                "slot": {
+                 "properties": {
+                  "Padding": {
+                   "Left": 0,
+                   "Top": 0,
+                   "Right": 0,
+                   "Bottom": 9
+                  }
+                 }
+                },
+                "properties": {
+                 "Text": {
+                  "$text": ""
+                 },
+                 "TextJustification": "Left",
+                 "TextOverflowPolicy": "Ellipsis"
+                }
+               },
+               {
+                "name": "ScoreName2",
+                "class": "/Script/Angelscript.EmbarkTextBlock",
+                "properties": {
+                 "Text": {
+                  "$text": ""
+                 },
+                 "TextJustification": "Left",
+                 "TextOverflowPolicy": "Ellipsis"
+                }
+               }
+              ],
+              "slot": {
+               "properties": {
+                "Padding": {
+                 "Left": 12,
+                 "Top": 12,
+                 "Right": 8,
+                 "Bottom": 11
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "PlotBox",
+          "class": "/Script/UMG.Overlay",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 0,
+             "Right": 0,
+             "Bottom": 12
+            }
+           }
+          },
+          "children": [
+           {
+            "name": "PlotBoxBack",
+            "class": "/Script/Angelscript.EmbarkImageWidget",
+            "slot": {
+             "properties": {
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Fill"
+             }
+            }
+           },
+           {
+            "name": "PlotSize",
+            "class": "/Script/UMG.SizeBox",
+            "properties": {
+             "WidthOverride": 300,
+             "bOverride_WidthOverride": true,
+             "HeightOverride": 360,
+             "bOverride_HeightOverride": true
+            },
+            "children": [
+             {
+              "name": "Plot",
+              "class": "/Script/UMG.CanvasPanel",
+              "children": [
+               {
+                "name": "AxisDown",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 150,
+                    "Top": 0,
+                    "Right": 1,
+                    "Bottom": 360
+                   },
+                   "Alignment": {
+                    "X": 0,
+                    "Y": 0
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "AxisSide",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 22,
+                    "Right": 300,
+                    "Bottom": 1
+                   },
+                   "Alignment": {
+                    "X": 0,
+                    "Y": 0
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot0",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot1",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot2",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot3",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot4",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot5",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot6",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot7",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot8",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot9",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot10",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot11",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot12",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot13",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot14",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot15",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot16",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot17",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot18",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot19",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot20",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot21",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot22",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot23",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot24",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot25",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot26",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot27",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot28",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot29",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot30",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot31",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot32",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot33",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot34",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot35",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot36",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot37",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot38",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot39",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot40",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot41",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot42",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot43",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot44",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot45",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot46",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot47",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot48",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot49",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot50",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot51",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot52",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot53",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot54",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot55",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot56",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot57",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot58",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot59",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot60",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot61",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot62",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot63",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot64",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot65",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot66",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot67",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot68",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot69",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot70",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot71",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot72",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot73",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot74",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot75",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot76",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot77",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot78",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Shot79",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 7,
+                    "Bottom": 7
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live0",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live1",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live2",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live3",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live4",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live5",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live6",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live7",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live8",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live9",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live10",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live11",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live12",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live13",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live14",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live15",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live16",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live17",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live18",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live19",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live20",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live21",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live22",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live23",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live24",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live25",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live26",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live27",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live28",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live29",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live30",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live31",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live32",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live33",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live34",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live35",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live36",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live37",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live38",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live39",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live40",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live41",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live42",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live43",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live44",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live45",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live46",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live47",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live48",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live49",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live50",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live51",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live52",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live53",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live54",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live55",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live56",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live57",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live58",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live59",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live60",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live61",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live62",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live63",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live64",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live65",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live66",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live67",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live68",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live69",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live70",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live71",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live72",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live73",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live74",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live75",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live76",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live77",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live78",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Live79",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 5,
+                    "Bottom": 5
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "Guide",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 15,
+                    "Bottom": 15
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "name": "LiveDot",
+                "class": "/Script/Angelscript.EmbarkImageWidget",
+                "slot": {
+                 "properties": {
+                  "LayoutData": {
+                   "Offsets": {
+                    "Left": 0,
+                    "Top": 0,
+                    "Right": 10,
+                    "Bottom": 10
+                   },
+                   "Alignment": {
+                    "X": 0.5,
+                    "Y": 0.5
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            ],
+            "slot": {
+             "properties": {
+              "Padding": {
+               "Left": 10,
+               "Top": 10,
+               "Right": 10,
+               "Bottom": 10
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "name": "Legend",
+          "class": "/Script/UMG.HorizontalBox",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 0,
+             "Right": 0,
+             "Bottom": 14
+            }
+           }
+          },
+          "children": [
+           {
+            "name": "LegendPull",
+            "class": "/Script/UMG.HorizontalBox",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Fill",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "children": [
+             {
+              "name": "LegendPullDotSize",
+              "class": "/Script/UMG.SizeBox",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 7,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "WidthOverride": 10,
+               "bOverride_WidthOverride": true,
+               "HeightOverride": 10,
+               "bOverride_HeightOverride": true
+              },
+              "children": [
+               {
+                "name": "LegendPullDot",
+                "class": "/Script/Angelscript.EmbarkImageWidget"
+               }
+              ]
+             },
+             {
+              "name": "LegendPullText",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Left",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ]
+           },
+           {
+            "name": "LegendYou",
+            "class": "/Script/UMG.HorizontalBox",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Fill",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "children": [
+             {
+              "name": "LegendYouDotSize",
+              "class": "/Script/UMG.SizeBox",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 7,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "WidthOverride": 10,
+               "bOverride_WidthOverride": true,
+               "HeightOverride": 10,
+               "bOverride_HeightOverride": true
+              },
+              "children": [
+               {
+                "name": "LegendYouDot",
+                "class": "/Script/Angelscript.EmbarkImageWidget"
+               }
+              ]
+             },
+             {
+              "name": "LegendYouText",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Left",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ]
+           },
+           {
+            "name": "LegendPace",
+            "class": "/Script/UMG.HorizontalBox",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "children": [
+             {
+              "name": "LegendPaceDotSize",
+              "class": "/Script/UMG.SizeBox",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 7,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "WidthOverride": 10,
+               "bOverride_WidthOverride": true,
+               "HeightOverride": 10,
+               "bOverride_HeightOverride": true
+              },
+              "children": [
+               {
+                "name": "LegendPaceDot",
+                "class": "/Script/Angelscript.EmbarkImageWidget"
+               }
+              ]
+             },
+             {
+              "name": "LegendPaceText",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Left",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "RecoilRuleSize",
+          "class": "/Script/UMG.SizeBox",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 0,
+             "Right": 0,
+             "Bottom": 12
+            }
+           }
+          },
+          "properties": {
+           "HeightOverride": 1,
+           "bOverride_HeightOverride": true
+          },
+          "children": [
+           {
+            "name": "RecoilRule",
+            "class": "/Script/Angelscript.EmbarkImageWidget"
+           }
+          ]
+         },
+         {
+          "name": "RecoilEnd",
+          "class": "/Script/UMG.HorizontalBox",
+          "children": [
+           {
+            "name": "RecoilHint",
+            "class": "/Script/Angelscript.EmbarkTextBlock",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Fill",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "Text": {
+              "$text": ""
+             },
+             "TextJustification": "Left",
+             "TextOverflowPolicy": "Ellipsis"
+            }
+           },
+           {
+            "name": "RecoilShots",
+            "class": "/Script/Angelscript.EmbarkTextBlock",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "Text": {
+              "$text": ""
+             },
+             "TextJustification": "Right",
+             "TextOverflowPolicy": "Ellipsis"
+            }
+           }
+          ]
+         }
+        ],
+        "slot": {
+         "properties": {
+          "Padding": {
+           "Left": 18,
+           "Top": 18,
+           "Right": 18,
+           "Bottom": 16
+          },
+          "HorizontalAlignment": "HAlign_Fill",
+          "VerticalAlignment": "VAlign_Center"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

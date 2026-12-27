@@ -1,0 +1,7 @@
+{
+ "kind": "texture",
+ "package": "/TFPractice/Textures/T_Numbers",
+ "source": "T_Numbers.png",
+ "srgb": true,
+ "generateMips": true
+}

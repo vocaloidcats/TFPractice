@@ -1,0 +1,515 @@
+// The player's own screen: the keys in the top left corner, the numbers against the bots on the
+// right and the menu (F4). Layouts: Assets/WBP_Keys, WBP_Facts and WBP_Menu, made by
+// make_practice.py. What the buttons look like is in TFPracticeKit.as.
+
+class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
+{
+    private ATFPracticeLink Link;
+    private float NextLook = 0.0f;
+    private UTFPracticeWidget Keys;
+    private FString KeysShown = "none";
+    private UTFPracticeWidget Facts;
+    private FString FactsShown = "none";
+    private UTFPracticeWidget Menu;
+    private bool bOpen = false;
+    private bool bRedraw = false;
+    private float MenuTime = 0.0f;
+    private const float FadeTime = 0.18f;
+    // Opens by itself once, when the player first stands in the range.
+    private bool bWelcomed = false;
+    private float Standing = 0.0f;
+    // 0 = bots, 1 = recoil, 2 = weapon, 3 = you
+    private int32 Page = 0;
+    private TArray<FString> ButtonNames;
+    private TArray<UButton> Buttons;
+    private int32 Held = -1;
+    // Until a held - or + counts again.
+    private float Again = 0.0f;
+    private int32 Hovered = -1;
+    private int32 ModeShown = -1;
+    private TArray<int32> Settings;
+    // The player tried to turn the last bot style off.
+    private bool bLastStyle = false;
+    private bool bSend = true;
+    private bool bSave = false;
+    private float SendIn = 0.0f;
+
+    UFUNCTION(BlueprintOverride, NotBlueprintCallable)
+    bool ShouldCreateSubsystem(UObject SubsystemOuter) const
+    {
+        UWorld World = Cast<UWorld>(SubsystemOuter);
+        return World != nullptr && World.IsGameWorld() && World.GetNetMode() != ENetMode::NM_DedicatedServer;
+    }
+
+    private UTFPracticeWidget Make(const FString&in Name, APlayerController Local, int32 Layer)
+    {
+        UClass Found = FSoftClassPath("/TFPractice/" + Name + "." + Name + "_C").TryLoadClass();
+        UTFPracticeWidget Made = Found == nullptr ? nullptr : Cast<UTFPracticeWidget>(WidgetBlueprint::CreateWidget(Found, Local));
+        if (Made != nullptr)
+        {
+            Made.Dress(Name);
+            Made.AddToViewport(Layer);
+        }
+        return Made;
+    }
+
+    private void LookUp(APlayerController Local, float DeltaTime)
+    {
+        NextLook -= DeltaTime;
+        if (NextLook > 0.0f || System::IsValid(Link))
+            return;
+        NextLook = 0.5f;
+        TArray<ATFPracticeLink> Links;
+        GetAllActorsOfClass(Links);
+        for (ATFPracticeLink Entry : Links)
+        {
+            if (Entry.GetOwner() == Local)
+            {
+                Link = Entry;
+                bSend = true;
+                SendIn = 0.0f;
+            }
+        }
+    }
+
+    // ---- Settings ----
+
+    private void Changed()
+    {
+        bRedraw = true;
+        bSend = true;
+        bSave = true;
+        // Several clicks in a row go up together.
+        SendIn = 0.35f;
+        Share();
+    }
+
+    private void Share()
+    {
+        TFPracticeTrainer::State().Settings = Settings;
+        UTFPracticeTrainerSubsystem Trainer = UTFPracticeTrainerSubsystem::Get();
+        if (Trainer != nullptr)
+            Trainer.Redraw();
+    }
+
+    private void SendSettings()
+    {
+        bSend = false;
+        FString Now = TFPracticeSets::Write(Settings);
+        Link.ServerSettings(Now);
+        if (bSave)
+            RD_ModStorage::WriteText("settings.txt", Now);
+        bSave = false;
+    }
+
+    private void UpdateSettings(float DeltaTime)
+    {
+        if (Settings.Num() == 0)
+        {
+            Settings = TFPracticeSets::Defaults();
+            FString Text;
+            if (RD_ModStorage::ReadText("settings.txt", Text))
+                TFPracticeSets::Read(Text, Settings);
+            Share();
+        }
+        SendIn -= DeltaTime;
+        if (bSend && SendIn <= 0.0f)
+            SendSettings();
+    }
+
+    private void Start(int32 Mode)
+    {
+        // The settings have to be there first.
+        SendSettings();
+        Link.ServerMode(Mode);
+    }
+
+    // ---- Corner and numbers ----
+
+    private void UpdateKeys(APlayerController Local)
+    {
+        FString Head = Link.Mode == 0 ? "PRACTICE RANGE" : (Link.Mode == 1 ? "BOTS: " + TFPracticeSets::StyleTitle(Settings) : "RECOIL TRAINER");
+        FString Text = "F4|Menu\n";
+        Text += "F2|To the bots\nF3|To the recoil lane";
+        if (Link.Mode == 1)
+            Text += "\nF5|Clear the numbers";
+        else if (Link.Mode == 2)
+            Text += "\nF6|Next weapon";
+        FString Gun = TFPracticeGuns::NameOf(Settings[TFPracticeSets::Gun]);
+        FString Shown = Head + "\n" + Text + "\n" + Gun;
+        if (Shown == KeysShown)
+            return;
+        if (!System::IsValid(Keys))
+            Keys = Make("WBP_Keys", Local, 80);
+        if (!System::IsValid(Keys))
+            return;
+        KeysShown = Shown;
+        Keys.Put("KeysHead", Head);
+        TArray<FString> Lines;
+        Text.ParseIntoArray(Lines, "\n", true);
+        for (int32 Index = 0; Index < 6; Index++)
+        {
+            FString Row = Keys.Number(Index);
+            Keys.ShowPart("KeyLine" + Row, Index < Lines.Num());
+            FString Name;
+            FString Meaning;
+            if (Index >= Lines.Num() || !Lines[Index].Split("|", Name, Meaning))
+                continue;
+            Keys.Put("Key" + Row, Name);
+            Keys.Put("Meaning" + Row, Meaning);
+        }
+        Keys.Put("KeysGun", Gun);
+    }
+
+    // Only against the bots. The recoil trainer has a panel of its own.
+    private void UpdateFacts(APlayerController Local)
+    {
+        FString Shown = Link.Mode == 1 ? Link.Stats : FString("");
+        if (Shown == FactsShown)
+            return;
+        TArray<FString> Cells;
+        Shown.ParseIntoArray(Cells, "\t", true);
+        if (!Shown.IsEmpty() && Cells.Num() < 5)
+            return;
+        if (!System::IsValid(Facts))
+            Facts = Make("WBP_Facts", Local, 80);
+        if (!System::IsValid(Facts))
+            return;
+        FactsShown = Shown;
+        Facts.ShowPart("FactsSize", !Shown.IsEmpty());
+        if (Shown.IsEmpty())
+            return;
+        int32 Shots = String::Conv_StringToInt(Cells[0]);
+        int32 Hits = String::Conv_StringToInt(Cells[1]);
+        int32 Heads = String::Conv_StringToInt(Cells[2]);
+        Facts.Put("FactsMain", Facts.Number(Shots == 0 ? -1 : FMath::RoundToInt(100.0 * float64(Hits) / float64(Shots)), "%"));
+        Facts.Put("FactValue0", Cells[1] + " / " + Cells[0]);
+        Facts.Put("FactValue1", Facts.Number(Hits == 0 ? -1 : FMath::Min(100, FMath::RoundToInt(100.0 * float64(Heads) / float64(Hits))), "%"));
+        Facts.Put("FactValue2", Cells[3]);
+        Facts.Put("FactValue3", Cells[4]);
+    }
+
+    // ---- Menu ----
+
+    private void AddButton(const FString&in Name)
+    {
+        UButton Found = Cast<UButton>(Menu.FindWidget(FName(Name + "Click")));
+        if (Found == nullptr)
+        {
+            Error("[TFPractice] The menu has no button " + Name);
+            return;
+        }
+        ButtonNames.Add(Name);
+        Buttons.Add(Found);
+    }
+
+    private void Open(APlayerController Local)
+    {
+        if (!System::IsValid(Menu))
+        {
+            Menu = Make("WBP_Menu", Local, 110);
+            if (!System::IsValid(Menu))
+                return;
+            ButtonNames.Empty();
+            Buttons.Empty();
+            for (int32 Index = 0; Index < 4; Index++)
+                AddButton("Tab" + Menu.Number(Index));
+            AddButton("Close");
+            for (int32 Index = 0; Index < TFPracticeSets::StyleCount; Index++)
+                AddButton("Style" + Menu.Number(Index));
+            for (int32 Index = 0; Index < TFPracticeSets::Lines; Index++)
+            {
+                for (int32 Choice = 0; Choice <= TFPracticeSets::Most(Index); Choice++)
+                    AddButton("Pick" + Menu.Number(Index) + "_" + Menu.Number(Choice));
+            }
+            for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)
+                AddButton("Gun" + Menu.Number(Index));
+            for (int32 Index = 0; Index < 4; Index++)
+                AddButton("Time" + Menu.Number(Index));
+            AddButton("StartBots");
+            AddButton("StartRecoil");
+            AddButton("Reset");
+        }
+        bOpen = true;
+        bRedraw = true;
+        Held = -1;
+        Hovered = -1;
+        MenuTime = 0.0f;
+        Menu.Fade(0.0);
+        Menu.ShowArea("MenuRoot", true);
+        TakeInput(Local);
+    }
+
+    private void Close(APlayerController Local)
+    {
+        bOpen = false;
+        if (System::IsValid(Menu))
+            Menu.ShowArea("MenuRoot", false);
+        // Whatever is still to be sent goes now.
+        SendIn = 0.0f;
+        ADiscoveryPlayerController Player = Cast<ADiscoveryPlayerController>(Local);
+        if (Player != nullptr && Player.LookMoveInputComponent != nullptr)
+            Player.LookMoveInputComponent.UnlockLooking(this);
+        // The game's own menu or chat may have taken over meanwhile.
+        ADiscoveryHUD Hud = Cast<ADiscoveryHUD>(Local.GetHUD());
+        if (Hud != nullptr && Hud.ScreenRouter != nullptr && Hud.ScreenRouter.GetCurrentMenuPath().IsValid())
+            return;
+        EmbarkWidget::SetInputMode_GameOnly_WithoutForceFocus(Local, true);
+        Local.SetbShowMouseCursor(false);
+    }
+
+    private void TakeInput(APlayerController Local)
+    {
+        Widget::SetInputMode_GameAndUIEx(Local, Cast<UWidget>(nullptr), EMouseLockMode::DoNotLock, false, true);
+        Local.SetbShowMouseCursor(true);
+        ADiscoveryPlayerController Player = Cast<ADiscoveryPlayerController>(Local);
+        if (Player != nullptr && Player.LookMoveInputComponent != nullptr)
+            Player.LookMoveInputComponent.LockLooking(this);
+    }
+
+    private void UpdateMenu(APlayerController Local, float DeltaTime)
+    {
+        if (!bOpen || !System::IsValid(Menu))
+            return;
+        if (MenuTime < FadeTime)
+        {
+            MenuTime += DeltaTime;
+            Menu.Fade(float64(MenuTime / FadeTime));
+        }
+        // The game hides the cursor again when the player gets a new body.
+        if (!Local.GetbShowMouseCursor())
+            TakeInput(Local);
+        int32 Pressed = -1;
+        int32 Over = -1;
+        for (int32 Index = 0; Index < Buttons.Num(); Index++)
+        {
+            if (Buttons[Index].IsPressed())
+                Pressed = Index;
+            if (Buttons[Index].IsHovered())
+                Over = Index;
+        }
+        if (Over != Hovered)
+        {
+            Hovered = Over;
+            if (Over >= 0)
+                TFPracticeKit::Hovered();
+            bRedraw = true;
+        }
+        if (Pressed >= 0 && Pressed != Held)
+        {
+            TFPracticeKit::Pressed(ButtonNames[Pressed] == "Close");
+            Click(Local, ButtonNames[Pressed]);
+            Again = 0.4f;
+        }
+        else if (Pressed >= 0 && After(ButtonNames[Pressed], "Time") >= 0)
+        {
+            Again -= DeltaTime;
+            if (Again <= 0.0f)
+            {
+                Again = 0.07f;
+                Click(Local, ButtonNames[Pressed]);
+            }
+        }
+        Held = Pressed;
+        if (!bOpen || (!bRedraw && Link.Mode == ModeShown))
+            return;
+        bRedraw = false;
+        ModeShown = Link.Mode;
+        Draw();
+    }
+
+    // The number at the end of a button's name, if it starts with this. Otherwise -1.
+    private int32 After(const FString&in Name, const FString&in Start) const
+    {
+        return Name.StartsWith(Start) && Name.Len() <= Start.Len() + 2 ? String::Conv_StringToInt(Name.RightChop(Start.Len())) : -1;
+    }
+
+    private void Click(APlayerController Local, const FString&in Name)
+    {
+        if (Name == "Close")
+        {
+            Close(Local);
+            return;
+        }
+        if (Name == "StartBots" || Name == "StartRecoil")
+        {
+            int32 Mode = Name == "StartBots" ? 1 : 2;
+            Start(Mode);
+            Close(Local);
+            return;
+        }
+        if (After(Name, "Tab") >= 0)
+        {
+            Page = After(Name, "Tab");
+            bRedraw = true;
+            return;
+        }
+        bLastStyle = false;
+        if (Name == "Reset")
+        {
+            int32 Gun = Settings[TFPracticeSets::Gun];
+            Settings = TFPracticeSets::Defaults();
+            Settings[TFPracticeSets::Gun] = Gun;
+        }
+        else if (After(Name, "Style") >= 0)
+        {
+            int32 Option = TFPracticeSets::StyleOption(After(Name, "Style"));
+            Settings[Option] = 1 - Settings[Option];
+            if (TFPracticeSets::StyleBits(Settings) == 0)
+            {
+                Settings[Option] = 1;
+                bLastStyle = true;
+                bRedraw = true;
+                return;
+            }
+        }
+        else if (After(Name, "Time") >= 0)
+        {
+            TArray<int32> Steps;
+            Steps.Add(-10);
+            Steps.Add(-1);
+            Steps.Add(1);
+            Steps.Add(10);
+            int32 Time = Settings[TFPracticeSets::ReloadTime] + Steps[After(Name, "Time")];
+            Settings[TFPracticeSets::ReloadTime] = FMath::Clamp(Time, TFPracticeSets::LeastTime, TFPracticeSets::MostTime);
+            Settings[TFPracticeSets::Reload] = 2;
+        }
+        else if (After(Name, "Gun") >= 0)
+            Settings[TFPracticeSets::Gun] = After(Name, "Gun");
+        else if (Name.StartsWith("Pick"))
+        {
+            FString Option;
+            FString Index;
+            if (Name.RightChop(4).Split("_", Option, Index))
+                Settings[String::Conv_StringToInt(Option)] = String::Conv_StringToInt(Index);
+        }
+        Changed();
+    }
+
+    private bool Over(const FString&in Name) const
+    {
+        return Hovered >= 0 && ButtonNames[Hovered] == Name;
+    }
+
+    private void ShowChoice(const FString&in Name, bool bOn)
+    {
+        Menu.ShowChoice(Name, bOn, Over(Name));
+    }
+
+    private void ShowOptions(int32 First, int32 Last)
+    {
+        for (int32 Option = First; Option <= Last; Option++)
+        {
+            for (int32 Index = 0; Index <= TFPracticeSets::Most(Option); Index++)
+                ShowChoice("Pick" + Menu.Number(Option) + "_" + Menu.Number(Index), Settings[Option] == Index);
+        }
+    }
+
+    private void Draw()
+    {
+        for (int32 Index = 0; Index < 4; Index++)
+        {
+            FString Tab = "Tab" + Menu.Number(Index);
+            Menu.ShowTab(Tab, Page == Index, Over(Tab));
+            Menu.ShowArea("Page" + Menu.Number(Index), Page == Index);
+        }
+        Menu.ShowPlain("Close", Over("Close"));
+        if (Page == 0)
+        {
+            for (int32 Index = 0; Index < TFPracticeSets::StyleCount; Index++)
+                ShowChoice("Style" + Menu.Number(Index), Settings[TFPracticeSets::StyleOption(Index)] == 1);
+            int32 Styles = TFPracticeSets::StyleBits(Settings);
+            FString Note = "Each bot switches between these every few seconds.";
+            if (bLastStyle)
+                Note = "At least one has to stay on.";
+            else if (Styles == 1)
+                Note = "Left and right at a changing rhythm, with a jump now and then.";
+            else if (Styles == 2)
+                Note = "Strafes and dashes, often with a jump at the end. These bots are always Light.";
+            else if (Styles == 4)
+                Note = "They run from jump pad to jump pad. You can use the pads too.";
+            else if (Settings[TFPracticeSets::Dashing] == 1 && Settings[TFPracticeSets::BotClass] != 0)
+                Note += " Only Light bots can dash, so at least half of them are Light.";
+            Menu.Put("StyleNote", Note);
+            ShowOptions(0, 5);
+            Menu.ShowMain("StartBots", "GO TO THE BOTS", Over("StartBots"));
+        }
+        else if (Page == 1)
+        {
+            Menu.Put("RecoilNote", "Weapon: " + TFPracticeGuns::NameOf(Settings[TFPracticeSets::Gun]) + ". Pick another one under WEAPON, or press F6 in the trainer.");
+            ShowOptions(6, 8);
+            Menu.ShowMain("StartRecoil", "GO TO THE LANE", Over("StartRecoil"));
+        }
+        else if (Page == 2)
+        {
+            for (int32 Gun = 0; Gun < TFPracticeGuns::Count; Gun++)
+            {
+                FString Name = "Gun" + Menu.Number(Gun);
+                Menu.Put(Name + "Text", TFPracticeGuns::NameOf(Gun).ToUpper());
+                ShowChoice(Name, Settings[TFPracticeSets::Gun] == Gun);
+            }
+        }
+        else
+        {
+            ShowOptions(9, 11);
+            // 0.35 S, always with two digits.
+            int32 Hundredths = Settings[TFPracticeSets::ReloadTime] * 5;
+            FString Time = Menu.Number(Hundredths / 100) + "." + (Hundredths % 100 < 10 ? FString("0") : FString("")) + Menu.Number(Hundredths % 100) + " S";
+            Menu.Put("TimeValue", Time, Settings[TFPracticeSets::Reload] == 2 ? "Y100" : "W50");
+            for (int32 Index = 0; Index < 4; Index++)
+                Menu.ShowPlain("Time" + Menu.Number(Index), Over("Time" + Menu.Number(Index)));
+            Menu.ShowPlain("Reset", Over("Reset"));
+        }
+    }
+
+    UFUNCTION(BlueprintOverride, NotBlueprintCallable)
+    void Tick(float DeltaTime)
+    {
+        APlayerController Local = Gameplay::GetPlayerController(0);
+        if (!System::IsValid(Local) || !TFPracticeCore::IsHere(Local.GetWorld()))
+            return;
+        LookUp(Local, DeltaTime);
+        TFPracticeTrainer::State().Mode = System::IsValid(Link) ? Link.Mode : 0;
+        if (!System::IsValid(Link))
+        {
+            if (bOpen)
+                Close(Local);
+            return;
+        }
+        UpdateSettings(DeltaTime);
+        if (!bWelcomed && Cast<ADiscoveryCharacter>(Local.GetControlledPawn()) != nullptr)
+        {
+            Standing += DeltaTime;
+            if (Standing > 1.5f)
+            {
+                bWelcomed = true;
+                if (Link.Mode == 0 && !bOpen)
+                    Open(Local);
+            }
+        }
+        if (Local.WasInputKeyJustPressed(EKeys::F4))
+        {
+            bWelcomed = true;
+            if (bOpen)
+                Close(Local);
+            else
+                Open(Local);
+        }
+        else if (bOpen && Local.WasInputKeyJustPressed(EKeys::Escape))
+            Close(Local);
+        if (Local.WasInputKeyJustPressed(EKeys::F2))
+            Start(1);
+        else if (Local.WasInputKeyJustPressed(EKeys::F3))
+            Start(2);
+        else if (Link.Mode == 1 && Local.WasInputKeyJustPressed(EKeys::F5))
+            Link.ServerClear();
+        else if (Link.Mode == 2 && Local.WasInputKeyJustPressed(EKeys::F6))
+        {
+            Settings[TFPracticeSets::Gun] = TFPracticeGuns::After(Settings[TFPracticeSets::Gun]);
+            Changed();
+        }
+        UpdateKeys(Local);
+        UpdateFacts(Local);
+        UpdateMenu(Local, DeltaTime);
+    }
+}
