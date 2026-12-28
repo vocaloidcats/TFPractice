@@ -222,8 +222,11 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 for (int32 Choice = 0; Choice <= TFPracticeSets::Most(Index); Choice++)
                     AddButton("Pick" + Menu.Number(Index) + "_" + Menu.Number(Choice));
             }
-            for (int32 Index = 0; Index < 2; Index++)
-                AddButton("Pick" + Menu.Number(TFPracticeSets::Mute) + "_" + Menu.Number(Index));
+            for (int32 Option = TFPracticeSets::Mute; Option <= TFPracticeSets::Slow; Option++)
+            {
+                for (int32 Choice = 0; Choice <= TFPracticeSets::Most(Option); Choice++)
+                    AddButton("Pick" + Menu.Number(Option) + "_" + Menu.Number(Choice));
+            }
             for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)
                 AddButton("Gun" + Menu.Number(Index));
             for (int32 Index = 0; Index < 4; Index++)
@@ -441,6 +444,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         {
             Menu.Put("RecoilNote", "Weapon: " + TFPracticeGuns::NameOf(Settings[TFPracticeSets::Gun]) + ". Pick another one under WEAPON, or press F6 in the trainer.");
             ShowOptions(6, 8);
+            ShowOptions(TFPracticeSets::Target, TFPracticeSets::Slow);
             Menu.ShowMain("StartRecoil", "GO TO THE LANE", Over("StartRecoil"));
         }
         else if (Page == 2)
@@ -474,6 +478,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             return;
         LookUp(Local, DeltaTime);
         TFPracticeTrainer::State().Mode = System::IsValid(Link) ? Link.Mode : 0;
+        TFPracticeTrainer::State().Dummy = System::IsValid(Link) ? Link.Target : nullptr;
         if (!System::IsValid(Link))
         {
             if (bOpen)

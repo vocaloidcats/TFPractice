@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "TFPractice",
-  "version": "1.7.4",
+  "version": "1.8.0",
   "description": "Singleplayer practice range: movement bots and a recoil trainer for every gun.",
   "target": "discovery-12.01-1439418",
   "mounts": [
@@ -311,7 +311,9 @@
     "Script/TFPracticeRecoil.as",
     "Script/TFPracticeReload.as",
     "Script/TFPracticeReticle.as",
+    "Script/TFPracticeSlow.as",
     "Script/TFPracticeSpawnFx.as",
+    "Script/TFPracticeTarget.as",
     "Script/TFPracticeTrainer.as",
     "Script/TFPracticeVoices.as"
   ],
@@ -331,13 +333,13 @@
     },
     {
       "path": "Content/Paks/TFPractice_P.ucas",
-      "bytes": 34363051,
-      "sha256": "aa1a03eaaeaf33aeffdc9612784a8c928f464486c4891a74f124ed9eaa443589"
+      "bytes": 34376471,
+      "sha256": "95efc50ff0922e6597ddeb438ae905da00ce143a744030eadaed33a495fcf4ec"
     },
     {
       "path": "Content/Paks/TFPractice_P.utoc",
-      "bytes": 10384,
-      "sha256": "47d0835984805ac116a0d591fe7e6ba9725f339786e3436dc738e06cd5b486d3"
+      "bytes": 10400,
+      "sha256": "b8c3402db1bf24078441888cb5844954cf7872cce282450d90674d5abb76d52a"
     },
     {
       "path": "Script/TFPracticeBars.as",
@@ -346,13 +348,13 @@
     },
     {
       "path": "Script/TFPracticeBots.as",
-      "bytes": 26781,
-      "sha256": "a2f598024afe09a1d95ce55dcee72dab677eb7af81f4eca93d95f55c4b59ffc5"
+      "bytes": 26961,
+      "sha256": "d1ef651f5116d057902d7c64d07650d0e352884de3e665d53ecaf47acba59a94"
     },
     {
       "path": "Script/TFPracticeCore.as",
-      "bytes": 22713,
-      "sha256": "0beeacdddd6f1ae694a38057a44e3ea85c8f0b715fb6904521066559aa800578"
+      "bytes": 22998,
+      "sha256": "a47d64d56ed69edd443325a3067df1393a76551221beea4ceac995f7dea3c1c7"
     },
     {
       "path": "Script/TFPracticeDestruction.as",
@@ -366,8 +368,8 @@
     },
     {
       "path": "Script/TFPracticeGuns.as",
-      "bytes": 8075,
-      "sha256": "8723cbab55e6bddd1200fc6626be6298ceb98e4ad7f8815124b2ff94a8655cf1"
+      "bytes": 8569,
+      "sha256": "751adb41e6dde902b9ea7a5abc276404e27096036fd93c659c416b231e8821b7"
     },
     {
       "path": "Script/TFPracticeHud.as",
@@ -381,8 +383,8 @@
     },
     {
       "path": "Script/TFPracticeLooks.as",
-      "bytes": 12900,
-      "sha256": "94a8bbfebb9a5001fabb9e41fd92a89b5524d1c6cecdc38a970f2fcbecedebee"
+      "bytes": 13472,
+      "sha256": "4b56a23193ccecfbc3a676c89e07173baff501b0d25e912c3cef0ececad3172d"
     },
     {
       "path": "Script/TFPracticeMap.as",
@@ -396,13 +398,13 @@
     },
     {
       "path": "Script/TFPracticeMenu.as",
-      "bytes": 19576,
-      "sha256": "45a3771f657d38b204a1ca62db2908e44dc9f4db90bb473d2981d18c15350c7e"
+      "bytes": 19892,
+      "sha256": "e36ccc9a5509bb886a75c8b5c88592a1ce989f9e3d0d15773530d0b340253c04"
     },
     {
       "path": "Script/TFPracticeRecoil.as",
-      "bytes": 3192,
-      "sha256": "ec2402fa74479e9869df6dfb18fdcaa5b68aec3e4440c1175becaf091f9dee78"
+      "bytes": 3390,
+      "sha256": "1bc9f9958c35ce7265ea99fa54c6b2597c55fc80bdeff28633247ed25b15796c"
     },
     {
       "path": "Script/TFPracticeReload.as",
@@ -415,14 +417,24 @@
       "sha256": "307dfecaafc91d4d6abb1064777f4cde0285530ecd74fda0bdef537c1e9a71ef"
     },
     {
+      "path": "Script/TFPracticeSlow.as",
+      "bytes": 3114,
+      "sha256": "9e7272b1b00585ab2f150628abcf493fb0d11c9dd71fb8fffe65adc3132fc825"
+    },
+    {
       "path": "Script/TFPracticeSpawnFx.as",
       "bytes": 1187,
       "sha256": "9a39da6d5a80f277d41e96b3991fb17fd2f4a04c63dcc712682746832675264c"
     },
     {
+      "path": "Script/TFPracticeTarget.as",
+      "bytes": 3564,
+      "sha256": "b61bad17db1302dae6f4f94620ae37a26aeb08a00432c9f94c3b604091097008"
+    },
+    {
       "path": "Script/TFPracticeTrainer.as",
-      "bytes": 31379,
-      "sha256": "e1d7a1d1de48917ae0997e2f64d45cb4b4d1ef48dbe1aa411f52b7aad91f1d90"
+      "bytes": 32574,
+      "sha256": "fc107bbbe3fbc120dee996e86051908b816a9731e733cd20d519426c0e7fd081"
     },
     {
       "path": "Script/TFPracticeVoices.as",

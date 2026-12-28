@@ -26,9 +26,11 @@ namespace TFPracticeRecoil
         return Ammo == nullptr ? 0 : Ammo.GetMaxAmmoInClip();
     }
 
-    // Longest time between two shots that still counts as holding fire.
-    float64 LongestPause(AItem Gun)
+    // Seconds from one shot, or one burst, to the next. 0 if unknown.
+    float64 PeriodOf(AItem Gun)
     {
+        if (Gun == nullptr)
+            return 0.0;
         TOptional<FName> Name;
         TOptional<EArchetypeSize> Size;
         UItemPropertiesDataAsset Properties = Gun.GetItemProperties(Name, Size);
@@ -39,7 +41,13 @@ namespace TFPracticeRecoil
         UWeaponItemPropertiesDataAsset Older = Cast<UWeaponItemPropertiesDataAsset>(Properties);
         if (Older != nullptr)
             Period = Older.PrimaryFiringProperties.GetFirePeriod();
-        return FMath::Max(0.35, Period * 1.5);
+        return Period;
+    }
+
+    // Longest time between two shots that still counts as holding fire.
+    float64 LongestPause(AItem Gun)
+    {
+        return FMath::Max(0.35, PeriodOf(Gun) * 1.5);
     }
 
     // Once per shot. Recoil only matters on the shooter's own computer.

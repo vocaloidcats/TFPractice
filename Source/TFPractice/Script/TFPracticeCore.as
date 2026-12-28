@@ -10,6 +10,9 @@ class ATFPracticeLink : AActor
     // Shots, hits, headshots, kills, damage, separated by tabs.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     FString Stats;
+    // The bot in the recoil lane, if the player wants one.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    APawn Target;
 
     default
     {
@@ -54,6 +57,9 @@ class UTFPracticeCoreState : UObject
     TArray<FTFPracticeBot> Bots;
     float64 NextBot = 0.0;
     TArray<TWeakObjectPtr<AActor>> Pads;
+    // The bot in the recoil lane, see TFPracticeTarget.as.
+    TWeakObjectPtr<AController> Target;
+    bool bTargetNeedsSpawn = true;
     int32 Shots = 0;
     int32 Hits = 0;
     // When the last melee swing that hit a bot began.
@@ -118,7 +124,7 @@ namespace TFPracticeCore
         if (Mode == 1)
             return FVector(900.0, 4400.0, 120.0);
         if (Mode == 2)
-            return FVector(TargetX - TFPracticeSets::WallDistance(Option(TFPracticeSets::Wall)), 0.0, 120.0);
+            return FVector((Option(TFPracticeSets::Target) == 1 ? TFPracticeTarget::Spot().X : TargetX) - TFPracticeSets::WallDistance(Option(TFPracticeSets::Wall)), 0.0, 120.0);
         return FVector(-1700.0, 1400.0, 120.0);
     }
 
@@ -298,8 +304,10 @@ namespace TFPracticeCore
         Stats.Append(Now.Kills);
         Stats += "\t";
         Stats.Append(FMath::RoundToInt(Now.Damage));
-        if (Link.Mode == Now.Mode && Link.Stats == Stats)
+        APawn Target = BodyOf(Now.Target.Get());
+        if (Link.Mode == Now.Mode && Link.Stats == Stats && Link.Target == Target)
             return;
+        Link.Target = Target;
         Link.Mode = Now.Mode;
         Link.Stats = Stats;
         Link.ForceNetUpdate();
@@ -316,6 +324,7 @@ namespace TFPracticeCore
             Now.Link = nullptr;
             Now.Bots.Empty();
             Now.Pads.Empty();
+            Now.Target = nullptr;
             Now.NextBot = 0.0;
         }
         AController Found = nullptr;
@@ -337,7 +346,9 @@ namespace TFPracticeCore
             Now.Settings = TFPracticeSets::Defaults();
             ClearStats();
         }
+        TFPracticeTarget::Update(GameState);
         TFPracticeBots::Update(GameState);
+        TFPracticeSlow::Update_Server();
         if (Found == nullptr)
             return;
         UpdatePlayer();
@@ -383,11 +394,18 @@ namespace TFPracticeCore
             return;
         if (System::IsServer())
         {
-            if (Shooter.GetController() != nullptr && Shooter.GetController() == State().Player.Get() && State().Mode == 1)
+            if (Shooter.GetController() == nullptr || Shooter.GetController() != State().Player.Get())
+                return;
+            if (State().Mode == 1)
                 State().Shots += RequestParams.OriginAndDirections.Directions.Num();
+            else
+                TFPracticeSlow::Fired(Shooter);
         }
         else if (Shooter.IsLocallyControlled())
+        {
             TFPracticeTrainer::AddShot(RequestParams.OriginAndDirections);
+            TFPracticeSlow::Fired(Shooter);
+        }
     }
 
     // On the shooter's own PC, for every bullet that lands.
@@ -450,7 +468,7 @@ namespace TFPracticeCore
         UTFPracticeCoreState Now = State();
         AController Attacker = InstigatorUtilities::GetController(DamageTaken.InstigatorData);
         float64 Damage = float64(DamageTaken.GetActualDamage());
-        if (Attacker == nullptr || Attacker != Now.Player.Get() || Victim.GetController() == Attacker || Damage <= 0.0)
+        if (Attacker == nullptr || Attacker != Now.Player.Get() || Victim.GetController() == Attacker || TFPracticeTarget::IsTarget(Victim.GetController()) || Damage <= 0.0)
             return;
         Now.Damage += Damage;
         if (DamageTaken.AffectedBoneName == n"Head")
@@ -474,7 +492,7 @@ namespace TFPracticeCore
         if (Victim.GetController() == State().Player.Get())
             return Option(TFPracticeSets::OwnHealth) != 0;
         // Unlimited health: it shows and counts, but never kills. The next tick heals it.
-        if (Option(TFPracticeSets::BotHealth) == 2)
+        if (Option(TFPracticeSets::BotHealth) == 2 || TFPracticeTarget::IsTarget(Victim.GetController()))
             DamageTaken.TotalDamageDealt = FMath::Min(DamageTaken.TotalDamageDealt, FMath::Max(0.0f, __instance.GetHealth() - 1.0f));
         return true;
     }

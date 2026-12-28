@@ -1,4 +1,4 @@
-# TFPractice 1.7.4
+# TFPractice 1.8.0
 
 Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots and a recoil trainer in one practice range.
 
@@ -56,13 +56,20 @@ Every weapon of the game is under WEAPON in the menu, melee and the H+ Infuser t
 
 A panel on the right of the screen shows how much of the recoil you controlled in percent, your best, your average miss, and a drawing:
 
-- **Yellow dots**: the way your mouse has to move to hold the crosshair still. One dot per shot. The game takes back part of the sideways recoil when you pull against it, so the dots go less far to the side than the recoil itself.
-- **White dots**: where your mouse really was at each shot. The bigger one follows it live while you fire.
-- **Red dot (pace)**: waits at the start, leaves with your first shot, and runs along the yellow dots as fast as the gun fires. Follow it with your mouse. Turn it on or off with Moving dot in the menu.
+- **Yellow dots**: the way your aim has to move to hold the crosshair still. One dot per shot. The game takes back part of the sideways recoil when you pull against it, so the dots go less far to the side than the recoil itself.
+- **White dots**: where your aim really was at each shot. The bigger one follows it live while you fire.
+- **Red dot (pace)**: waits at the start, leaves with your first shot, and runs along the yellow dots as fast as the gun fires. Follow it with your aim. Turn it on or off with Moving dot in the menu.
 
-**Strafing changes the pattern.** When you move sideways, you have to turn the mouse to stay on the target, and the game takes that movement off the recoil to the other side. Players call this recoil smoothing. The yellow dots follow it live: strafe left or right and the drawing bends with you. What you have already fired keeps the speed it was fired at.
+**Strafing changes the pattern.** When you move sideways, you have to turn to stay on the target, and the game takes that movement off the recoil to the other side. Players call this recoil smoothing. The yellow dots follow it live: strafe left or right and the drawing bends with you. What you have already fired keeps the speed it was fired at.
 
-On the wall there is only one red dot, to aim at. Hitting it plays the headshot sound. The game draws a sight's dot slightly above where bullets really go (about 10 cm at 30 m), so while you aim down sights, a bullet that lands that much too low still counts. Walk to any distance, or choose in the menu where F3 puts you, from 5 to 125 m. Beyond 50 m the dot grows so you can still see it.
+**Target** in the menu chooses what you aim at:
+
+- **Red dot**: one dot on the wall. Hitting it plays the headshot sound.
+- **Bot head**: a bot that stands still in front of the wall and never dies. Aim at its head. The panel works the same way. The game gives controllers aim assist on it, as on any enemy, if aim assist is on in the game's settings.
+
+**Bullet time** slows the game down to 75%, 50% or 25% while you fire in the lane, so you can feel every kick. Time runs normally again when you stop. With a mouse, pull as far as always, you just have more time for it. With a controller, tilt the stick as far as always.
+
+With the red dot: the game draws a sight's dot slightly above where bullets really go (about 10 cm at 30 m), so while you aim down sights, a bullet that lands that much too low still counts. Walk to any distance, or choose in the menu where F3 puts you, from 5 to 125 m. Beyond 50 m the dot grows so you can still see it.
 
 The last spray stays on the panel, also while you reload, until you click or fire again. Your control turns yellow when a spray was your best. Shotguns, bows and other guns without a recoil pattern show no panel.
 

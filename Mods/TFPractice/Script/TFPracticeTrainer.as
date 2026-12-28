@@ -14,6 +14,9 @@ class UTFPracticeTrainerState : UObject
     // Everything the player's mouse has turned the view so far, right and up in degrees. The
     // recoil is not in it.
     FVector2D Mouse;
+    // Where the target is: the red dot, or the head of the bot.
+    FVector Target = FVector(TFPracticeCore::TargetX, 0.0, TFPracticeCore::TargetZ);
+    TWeakObjectPtr<APawn> Dummy;
     // Where the red dot is from the player's eyes, right and up in degrees. Changes while strafing.
     FVector2D Bearing;
     // How far away it is, in cm.
@@ -41,6 +44,13 @@ namespace TFPracticeTrainer
     UTFPracticeTrainerState State()
     {
         return Cast<UTFPracticeTrainerState>(UTFPracticeTrainerState.GetDefaultObject());
+    }
+
+    // Aiming at a bot's head instead of the red dot.
+    bool UsesBot()
+    {
+        UTFPracticeTrainerState Now = State();
+        return Now.Settings.Num() >= TFPracticeSets::Count && Now.Settings[TFPracticeSets::Target] == 1;
     }
 
     void AddShot(const FBallisticOriginAndDirections&in Shot)
@@ -77,6 +87,9 @@ namespace TFPracticeTrainer
         float64 Time = Gameplay::GetTimeSeconds();
         if (Now.Mode != 2 || Now.Settings.Num() < TFPracticeSets::Count || FMath::Abs(Time - Now.LastSound) < 0.01)
             return;
+        // The bot makes the game's own sounds.
+        if (UsesBot())
+            return;
         FVector Off = Spot - FVector(TFPracticeCore::TargetX, 0.0, TFPracticeCore::TargetZ);
         if (!OnDot(Off, TFPracticeCore::TargetRadius(Now.Away), Now.SightAbove))
             return;
@@ -105,7 +118,7 @@ namespace TFPracticeTrainer
         FVector Eyes;
         FRotator Look;
         Shooter.GetActorEyesViewPoint(Eyes, Look);
-        FVector Way = FVector(TFPracticeCore::TargetX, 0.0, TFPracticeCore::TargetZ) - Eyes;
+        FVector Way = Now.Target - Eyes;
         Now.Away = FMath::Max(100.0, Way.X);
         if (Way.X > 100.0)
             Now.Bearing = AnglesOf(Way);
@@ -301,6 +314,7 @@ class UTFPracticeTrainerSubsystem : UScriptWorldSubsystem
     private TArray<float64> Turns;
     private float64 NextPull = 0.0;
     private FString BestGun;
+    private int32 BestKind = -1;
 
     UFUNCTION(BlueprintOverride, NotBlueprintCallable)
     bool ShouldCreateSubsystem(UObject SubsystemOuter) const
@@ -362,7 +376,7 @@ class UTFPracticeTrainerSubsystem : UScriptWorldSubsystem
         FString Far = Panel.Number(FMath::RoundToInt(Now.Away / 100.0), " m");
         // As good as never before, once the spray is over.
         bool bRecord = !bBurst && Now.Bursts > 0 && Now.Control >= 0 && Now.Control >= Now.Best;
-        FString Hint = "Hold fire on the red dot.";
+        FString Hint = TFPracticeTrainer::UsesBot() ? "Hold fire on the bot's head." : "Hold fire on the red dot.";
         if (Now.Bursts > 0)
             Hint = Panel.Number(Now.Bursts) + (Now.Bursts == 1 ? " spray" : " sprays");
         FString Bullets = Panel.Number(Now.Shots) + " / " + Panel.Number(Now.Length) + " shots";
@@ -485,6 +499,24 @@ class UTFPracticeTrainerSubsystem : UScriptWorldSubsystem
         PutDot("LiveDot", OnPanel(Now.Mouse - PullFrom - (Now.Bearing - Marks[0])));
     }
 
+    // Where the bot's head is. It moves a little while the bot breathes or gets hit, and that must
+    // not look like strafing, so follow it slowly.
+    private void FindTarget(float64 DeltaTime)
+    {
+        UTFPracticeTrainerState Now = TFPracticeTrainer::State();
+        FVector Spot(WallX, 0.0, TFPracticeCore::TargetZ);
+        if (TFPracticeTrainer::UsesBot())
+        {
+            Spot.X = TFPracticeTarget::Spot().X;
+            ADiscoveryCharacter Bot = Cast<ADiscoveryCharacter>(Now.Dummy.Get());
+            if (Bot != nullptr && Bot.Mesh != nullptr)
+                // The bone is at the bottom of the head.
+                Spot = Bot.Mesh.GetSocketLocation(n"Head") + FVector(0.0, 0.0, 8.0);
+        }
+        FVector Off = Spot - Now.Target;
+        Now.Target = Off.Size() > 30.0 ? Spot : Now.Target + Off * FMath::Clamp(DeltaTime / 0.5, 0.0, 1.0);
+    }
+
     // The red dot on the wall is the only thing in the world itself.
     private void PutMark()
     {
@@ -498,6 +530,7 @@ class UTFPracticeTrainerSubsystem : UScriptWorldSubsystem
             Mark.StaticMeshComponent.SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Mark.StaticMeshComponent.SetCastShadow(false);
         }
+        Mark.SetActorHiddenInGame(TFPracticeTrainer::UsesBot());
         Mark.SetActorLocation(FVector(WallX - 1.0, 0.0, TFPracticeCore::TargetZ));
         // The mesh is 1 m across.
         float64 Across = TFPracticeCore::TargetRadius(TFPracticeTrainer::State().Away) * 0.02;
@@ -524,7 +557,7 @@ class UTFPracticeTrainerSubsystem : UScriptWorldSubsystem
             return;
         }
         Now.Control = FMath::RoundToInt(FMath::Clamp(1.0 - Off / Untouched, 0.0, 1.0) * 100.0);
-        Now.Miss = FMath::RoundToInt(FMath::DegreesToRadians(Off / float64(Counted)) * (WallX - EyeX));
+        Now.Miss = FMath::RoundToInt(FMath::DegreesToRadians(Off / float64(Counted)) * FMath::Max(0.0, Now.Target.X - EyeX));
     }
 
     private void EndBurst()
@@ -605,6 +638,8 @@ class UTFPracticeTrainerSubsystem : UScriptWorldSubsystem
         if (!System::IsValid(Local) || !TFPracticeCore::IsHere(Local.GetWorld()))
             return;
         UTFPracticeTrainerState Now = TFPracticeTrainer::State();
+        TFPracticeSlow::Update_Client(Local);
+        FindTarget(float64(DeltaTime));
         PutMark();
         MeasureTurn(float64(DeltaTime));
         ADiscoveryCharacter Body = Cast<ADiscoveryCharacter>(Local.GetControlledPawn());
@@ -692,6 +727,14 @@ class UTFPracticeTrainerSubsystem : UScriptWorldSubsystem
                 Now.Best = -1;
                 Now.Bursts = 0;
             }
+        }
+        // Another target or another speed is another exercise.
+        int32 Kind = Now.Settings[TFPracticeSets::Target] * 10 + Now.Settings[TFPracticeSets::Slow];
+        if (Kind != BestKind)
+        {
+            BestKind = Kind;
+            Now.Best = -1;
+            Now.Bursts = 0;
         }
         EyeX = Local.PlayerCameraManager.GetCameraLocation().X;
         if (!bDrawn)

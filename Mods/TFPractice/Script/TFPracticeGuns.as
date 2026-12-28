@@ -97,7 +97,11 @@ namespace TFPracticeSets
     const int32 MostTime = 100;
     // 0 = the commentators talk, 1 = they are muted.
     const int32 Mute = 17;
-    const int32 Count = 18;
+    // What to aim at in the recoil trainer: 0 = the red dot, 1 = the head of a bot.
+    const int32 Target = 18;
+    // Bullet time in the recoil trainer: 0 = off, then 75, 50 and 25 % of the normal speed.
+    const int32 Slow = 19;
+    const int32 Count = 20;
 
     // Name, then the choices. The number behind the name is the choice to start with.
     const FString Texts = "SPEED;1;SLOW|NORMAL|FAST|VERY FAST|CHANGING/HOW MANY BOTS;2;1|2|3|4|5|6/DISTANCE;0;ANY|CLOSE|MEDIUM|FAR/CROUCHING;0;OFF|ON/BOT HEALTH;0;NORMAL|DOUBLE|UNLIMITED/BOT CLASS;1;LIGHT|MEDIUM|HEAVY|RANDOM/START AT;1;5 M|10 M|15 M|20 M|30 M|50 M|75 M|100 M|125 M/RECOIL PATTERN;1;HIDDEN|SHOWN/MOVING DOT;1;OFF|ON/RELOADING;0;NEVER|NORMAL|CUSTOM/YOUR HEALTH;0;UNLIMITED|NORMAL/LIGHT CLASS ABILITY;0;DASH|GRAPPLE|NONE";
@@ -157,6 +161,12 @@ namespace TFPracticeSets
         return 100.0 * float64(String::Conv_StringToInt(Metres));
     }
 
+    // How fast time runs while the player fires.
+    float64 SlowSpeed(int32 Choice)
+    {
+        return 1.0 - 0.25 * float64(Choice);
+    }
+
     float64 Seconds(int32 Steps)
     {
         return 0.05 * float64(Steps);
@@ -166,8 +176,10 @@ namespace TFPracticeSets
     {
         if (Option == ReloadTime)
             return MostTime;
-        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Mute)
+        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Mute || Option == Target)
             return 1;
+        if (Option == Slow)
+            return 3;
         return Option == Gun ? TFPracticeGuns::Count - 1 : Choices(Option).Num() - 1;
     }
 
@@ -179,6 +191,8 @@ namespace TFPracticeSets
         Values.Add(0);
         Values.Add(1);
         Values.Add(7);
+        Values.Add(0);
+        Values.Add(0);
         Values.Add(0);
         Values.Add(0);
         Values.Add(0);

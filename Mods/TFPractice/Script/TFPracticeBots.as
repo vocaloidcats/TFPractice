@@ -161,7 +161,12 @@ namespace TFPracticeBots
         UAIBotSpawnerComponent Spawner = AIBotSpawnUtils::Get_Server();
         if (State.Bots.Num() >= Wanted || Spawner == nullptr || Spawner.SpawnRequests.Num() > 0 || (Now < State.NextBot && State.NextBot - Now < 2.0))
             return;
-        State.NextBot = Now + 0.5;
+        Ask(GameState, BotName, TFPracticeCore::Arena + FVector(1500.0, float64(State.Bots.Num() * 300) - 750.0, 120.0), Now);
+    }
+
+    void Ask(ADiscoveryGameState GameState, const FString&in Name, const FVector&in Spot, float64 Now)
+    {
+        TFPracticeCore::State().NextBot = Now + 0.5;
         TArray<AEmbarkSquad> Squads = SquadUtilities::CreateNewDiscoverySquads(1);
         if (Squads.Num() == 0)
             return;
@@ -173,11 +178,11 @@ namespace TFPracticeBots
         Entry.Squad = Squads[0];
         Entry.SquadSpawnStrategy = EBotSpawningSquadStrategy::Specified;
         Entry.OverallSpawnStrategy = EBotSpawningOverallStrategy::Explicit;
-        Entry.SpawnLocation = TFPracticeCore::Arena + FVector(1500.0, float64(State.Bots.Num() * 300) - 750.0, 120.0);
+        Entry.SpawnLocation = Spot;
         Entry.SpawnRotation = FRotator(0.0, 180.0, 0.0);
         Entry.OverridenRespawnStrategy = EBotRespawnStrategy::NoRespawn;
         Entry.bRespawnOnDeath = false;
-        Entry.DesiredName = BotName;
+        Entry.DesiredName = Name;
         Entry.bRequiresNavigationSublevel = false;
         Entry.bRunBehavior = false;
         Entry.MovementType = EAIMovementBotType::None;

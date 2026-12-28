@@ -101,7 +101,7 @@ def bar(name,x,y,w,h): return image(name,"W10","0",slot={"LayoutData":{"Offsets"
 plot=[bar("AxisDown",150,0,1,360),bar("AxisSide",0,22,300,1)]+[spot(f"Shot{i}",7,"Y100") for i in range(80)]+[spot(f"Live{i}",5,"W100") for i in range(80)]+[spot("Guide",15,"R100"),spot("LiveDot",10,"W100")]
 draw=box("PlotBox",size("PlotSize",node("Plot",C,plot),300,360),pad(10),"K50",slot=below(12))
 def key(name,color,s,slot): return row(name,[size(name+"DotSize",image(name+"Dot",color,"R"),10,10,hs(0,pad(0,0,7,0))),text(name+"Text","SO16","W100",s,slot=hs(0))],slot)
-legend=row("Legend",[key("LegendPull","Y100","Ideal pull",hs(1)),key("LegendYou","W100","Your mouse",hs(1)),key("LegendPace","R100","Pace",hs(0))],below(14))
+legend=row("Legend",[key("LegendPull","Y100","Ideal pull",hs(1)),key("LegendYou","W100","Your aim",hs(1)),key("LegendPace","R100","Pace",hs(0))],below(14))
 def tile(i,name): return box(f"Score{i}",col(f"ScoreBox{i}",[text(f"ScoreValue{i}","SA32","W100","-",slot=below(9)),text(f"ScoreName{i}","SO16","W75",name)]),pad(12,12,8,11),"W10",slot=hs(1,pad(0,0,0 if i==2 else 5,0)))
 r=box("Recoil",col("RecoilList",[row("RecoilTop",[text("RecoilGun","SA24","W100",slot=hs(1)),text("RecoilWall","SO16","W75","","Right",hs(0))],below(14)),
     row("Scores",[tile(0,"Control"),tile(1,"Best"),tile(2,"Avg. miss")],below(6)),draw,legend,rule("RecoilRule","W10",1,below(12)),
@@ -114,9 +114,9 @@ def opt(i): return option(i,texts[i][0].capitalize(),HINTS[i],texts[i][2].split(
 def big(name,s): return button(name,s,pad(26,17),below(0,16),kind="main",style="SA24")
 bots=col("Page0",[*heading("Bots","MOVING BOTS","Turn on one or more. They do not shoot back, and changes count at once."),
     row("Styles",[button(f"Style{i}",s,pad(8,16),hs(1,pad(0,0,0 if i==len(styles)-1 else 6,0))) for i,s in enumerate(styles)],below(12)),text("StyleNote","SO16","W75",slot=below(18)),*[opt(i) for i in range(6)],big("StartBots","GO TO THE BOTS")])
-HOW=["Aim at the red dot at the end of the lane, hold fire and keep the crosshair on it.","Yellow is the way your mouse has to move, white is the way it really moves. One dot is one shot.","Aiming and strafing both change the pattern. The drawing follows while you do it."]
+HOW=["Aim at the target at the end of the lane, hold fire and keep the crosshair on it.","Yellow is the way your aim has to move, white is the way it really moves. One dot is one shot.","Aiming and strafing both change the pattern. The drawing follows while you do it."]
 def step(i,s): return row(f"HowLine{i}",[box(f"HowNumber{i}",text(f"HowDigit{i}","SA16","W100",str(i+1),"Center"),pad(9,7),"W10",slot=hs(0,pad(0,0,12,0))),text(f"How{i}","SO16","W75",s,slot=hs(1))],below(8))
-recoil=col("Page1",[*heading("Recoil","RECOIL TRAINER"," "),*[opt(i) for i in (6,7,8)],text("HowTitle","SA16","W50","HOW IT WORKS",slot=below(12,16)),*[step(i,s) for i,s in enumerate(HOW)],big("StartRecoil","GO TO THE LANE")])
+recoil=col("Page1",[*heading("Recoil","RECOIL TRAINER"," "),option(18,"Target","The bot gives controllers aim assist.",["RED DOT","BOT HEAD"]),option(19,"Bullet time","Slows time down while you fire.",["OFF","75%","50%","25%"]),*[opt(i) for i in (6,7,8)],text("HowTitle","SA16","W50","HOW IT WORKS",slot=below(12,16)),*[step(i,s) for i,s in enumerate(HOW)],big("StartRecoil","GO TO THE LANE")])
 cols=[]
 def kind(i): return (guns[i].split()+["Gun"])[2]
 for c,(l,name) in enumerate(zip("LMH",("LIGHT","MEDIUM","HEAVY"))):

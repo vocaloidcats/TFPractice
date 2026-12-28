@@ -69,8 +69,8 @@ def heading(name,s,note="",b=16):
 def table(name,wide,p,style="SO16B",color="W100",back=None,slot=None):
     cells=[text(f"{name}Cell{c}",style,color,"","Left" if c==0 else "Right",hs(w)) for c,w in enumerate(wide)]
     return box(name,row(name+"Line",cells),p,back or "-",slot=slot)
-def menu(title,tabs,pages,top=92,least=700):
-    head=row("Top",[text("MenuTitle","SA32","W100",title,slot=hs(1)),button("Close","CLOSE",pad(14,10),hs(0,pad(0,0,10,0)),style="SA16"),cap("CloseKey","F4",hs(0))],below(20))
+def menu(title,tabs,pages,top=92,least=700,extra=()):
+    head=row("Top",[text("MenuTitle","SA32","W100",title,slot=hs(1)),*extra,button("Close","CLOSE",pad(14,10),hs(0,pad(0,0,10,0)),style="SA16"),cap("CloseKey","F4",hs(0))],below(20))
     line=row("Tabs",[tab(f"Tab{i}",s,hs(0,pad(0,0,34,0))) for i,s in tabs])
     body=box("Menu",col("MenuList",[head,line,rule("TabsRule","W25",1,below(26)),*pages]),pad(36,28,36,32),"K90",v="VAlign_Top")
     win=size("MenuSize",body,1120,slot=at(.5,0,0,top,.5,0),minh=least)
