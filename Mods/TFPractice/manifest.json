@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "TFPractice",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Singleplayer practice range: movement bots and a recoil trainer for every gun.",
   "target": "discovery-12.01-1439418",
   "mounts": [
@@ -302,6 +302,7 @@
     "Script/TFPracticeDestruction.as",
     "Script/TFPracticeGameMode.as",
     "Script/TFPracticeGuns.as",
+    "Script/TFPracticeHitreg.as",
     "Script/TFPracticeHud.as",
     "Script/TFPracticeKit.as",
     "Script/TFPracticeLooks.as",
@@ -353,8 +354,8 @@
     },
     {
       "path": "Script/TFPracticeCore.as",
-      "bytes": 22998,
-      "sha256": "a47d64d56ed69edd443325a3067df1393a76551221beea4ceac995f7dea3c1c7"
+      "bytes": 23103,
+      "sha256": "ed5fa57fa0df2042887d83d31d8b1c1383c947946db25ae505719cf373b975f2"
     },
     {
       "path": "Script/TFPracticeDestruction.as",
@@ -370,6 +371,11 @@
       "path": "Script/TFPracticeGuns.as",
       "bytes": 8569,
       "sha256": "751adb41e6dde902b9ea7a5abc276404e27096036fd93c659c416b231e8821b7"
+    },
+    {
+      "path": "Script/TFPracticeHitreg.as",
+      "bytes": 8673,
+      "sha256": "957862146c68576e7c6fc3e64fcd80b2a90750f2405bcd5fcdf178ac9cc66b6a"
     },
     {
       "path": "Script/TFPracticeHud.as",

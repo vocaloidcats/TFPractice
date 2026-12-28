@@ -1,4 +1,4 @@
-# TFPractice 1.8.0
+# TFPractice 1.8.1
 
 Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots and a recoil trainer in one practice range.
 
@@ -72,6 +72,10 @@ A panel on the right of the screen shows how much of the recoil you controlled i
 With the red dot: the game draws a sight's dot slightly above where bullets really go (about 10 cm at 30 m), so while you aim down sights, a bullet that lands that much too low still counts. Walk to any distance, or choose in the menu where F3 puts you, from 5 to 125 m. Beyond 50 m the dot grows so you can still see it.
 
 The last spray stays on the panel, also while you reload, until you click or fire again. Your control turns yellow when a spray was your best. Shotguns, bows and other guns without a recoil pattern show no panel.
+
+## Hits
+
+A shot counts if you saw it hit on your screen. If hits still seem to go missing, look in `rd-server.log` (in `<game folder>\Discovery\Binaries\Win64`) for lines starting with `[TFPractice] Bullet hits` and send that file along. It starts over with every new server, so copy it before you start the next one.
 
 ## Source
 

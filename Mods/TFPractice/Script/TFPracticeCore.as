@@ -349,6 +349,7 @@ namespace TFPracticeCore
         TFPracticeTarget::Update(GameState);
         TFPracticeBots::Update(GameState);
         TFPracticeSlow::Update_Server();
+        TFPracticeHitreg::Report();
         if (Found == nullptr)
             return;
         UpdatePlayer();
@@ -424,7 +425,10 @@ namespace TFPracticeCore
             return;
         UTFPracticeCoreState Now = State();
         if (Shooter.GetController() != nullptr && Shooter.GetController() == Now.Player.Get())
+        {
             Now.Hits = FMath::Min(Now.Hits + 1, Now.Shots);
+            TFPracticeHitreg::State().Counted++;
+        }
     }
 
     // A melee swing counts as one shot, and as one hit if it reaches a bot. The kick that comes
