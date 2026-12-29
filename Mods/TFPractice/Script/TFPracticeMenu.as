@@ -18,8 +18,10 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
     // Opens by itself once, when the player first stands in the range.
     private bool bWelcomed = false;
     private float Standing = 0.0f;
-    // 0 = bots, 1 = recoil, 2 = weapon, 3 = you
+    // 0 = bots, 1 = recoil, 2 = weapon, 3 = you, 4 = scenarios
     private int32 Page = 0;
+    // The scenario F7 goes to from elsewhere: the last one.
+    private int32 Track = TFPracticeTracks::HighGround;
     private TArray<FString> ButtonNames;
     private TArray<UButton> Buttons;
     private int32 Held = -1;
@@ -128,12 +130,18 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
 
     private void UpdateKeys(APlayerController Local)
     {
+        bool bTrack = TFPracticeTracks::IsTrack(Link.Mode);
         FString Head = Link.Mode == 0 ? "PRACTICE RANGE" : (Link.Mode == 1 ? "BOTS: " + TFPracticeSets::StyleTitle(Settings) : "RECOIL TRAINER");
+        if (bTrack)
+            Head = TFPracticeTracks::NameOf(Link.Mode);
         FString Text = "F4|Menu\n";
-        Text += "F2|To the bots\nF3|To the recoil lane";
+        Text += "F2|To the bots\nF3|To the recoil lane\nF7|";
+        Text += bTrack ? "Next scenario" : "To the scenarios";
         if (Link.Mode == 1)
             Text += "\nF5|Clear the numbers";
-        else if (Link.Mode == 2)
+        else if (bTrack)
+            Text += "\nF5|Start over";
+        if (Link.Mode >= 2)
             Text += "\nF6|Next weapon";
         FString Gun = TFPracticeGuns::NameOf(Settings[TFPracticeSets::Gun]);
         FString Shown = Head + "\n" + Text + "\n" + Gun;
@@ -212,17 +220,19 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 return;
             ButtonNames.Empty();
             Buttons.Empty();
-            for (int32 Index = 0; Index < 4; Index++)
+            for (int32 Index = 0; Index < 5; Index++)
                 AddButton("Tab" + Menu.Number(Index));
             AddButton("Close");
             for (int32 Index = 0; Index < TFPracticeSets::StyleCount; Index++)
                 AddButton("Style" + Menu.Number(Index));
+            for (int32 Index = 0; Index < TFPracticeRamps::Count; Index++)
+                AddButton("Ramp" + Menu.Number(Index));
             for (int32 Index = 0; Index < TFPracticeSets::Lines; Index++)
             {
                 for (int32 Choice = 0; Choice <= TFPracticeSets::Most(Index); Choice++)
                     AddButton("Pick" + Menu.Number(Index) + "_" + Menu.Number(Choice));
             }
-            for (int32 Option = TFPracticeSets::Mute; Option <= TFPracticeSets::Slow; Option++)
+            for (int32 Option = TFPracticeSets::Mute; Option <= TFPracticeSets::Kick; Option++)
             {
                 for (int32 Choice = 0; Choice <= TFPracticeSets::Most(Option); Choice++)
                     AddButton("Pick" + Menu.Number(Option) + "_" + Menu.Number(Choice));
@@ -233,6 +243,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 AddButton("Time" + Menu.Number(Index));
             AddButton("StartBots");
             AddButton("StartRecoil");
+            for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
+                AddButton("StartTrack" + Menu.Number(Index));
             AddButton("Reset");
         }
         bOpen = true;
@@ -336,6 +348,13 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Close(Local);
             return;
         }
+        if (Name.StartsWith("StartTrack"))
+        {
+            Track = TFPracticeTracks::HighGround + After(Name, "StartTrack");
+            Start(Track);
+            Close(Local);
+            return;
+        }
         if (Name == "StartBots" || Name == "StartRecoil")
         {
             int32 Mode = Name == "StartBots" ? 1 : 2;
@@ -367,6 +386,11 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 bRedraw = true;
                 return;
             }
+        }
+        else if (After(Name, "Ramp") >= 0)
+        {
+            int32 Option = TFPracticeSets::Ramps + After(Name, "Ramp");
+            Settings[Option] = 1 - Settings[Option];
         }
         else if (After(Name, "Time") >= 0)
         {
@@ -413,7 +437,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
 
     private void Draw()
     {
-        for (int32 Index = 0; Index < 4; Index++)
+        for (int32 Index = 0; Index < 5; Index++)
         {
             FString Tab = "Tab" + Menu.Number(Index);
             Menu.ShowTab(Tab, Page == Index, Over(Tab));
@@ -437,6 +461,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             else if (Settings[TFPracticeSets::Dashing] == 1 && Settings[TFPracticeSets::BotClass] != 0)
                 Note += " Only Light bots can dash, so at least half of them are Light.";
             Menu.Put("StyleNote", Note);
+            for (int32 Index = 0; Index < TFPracticeRamps::Count; Index++)
+                ShowChoice("Ramp" + Menu.Number(Index), Settings[TFPracticeSets::Ramps + Index] == 1);
             ShowOptions(0, 5);
             Menu.ShowMain("StartBots", "GO TO THE BOTS", Over("StartBots"));
         }
@@ -454,6 +480,16 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 FString Name = "Gun" + Menu.Number(Gun);
                 Menu.Put(Name + "Text", TFPracticeGuns::NameOf(Gun).ToUpper());
                 ShowChoice(Name, Settings[TFPracticeSets::Gun] == Gun);
+            }
+        }
+        else if (Page == 4)
+        {
+            ShowOptions(TFPracticeSets::Kick, TFPracticeSets::Kick);
+            for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
+            {
+                FString Row = Menu.Number(Index);
+                Menu.Put("TrackBest" + Row, Menu.Number(TFPracticeScore::BestOf(TFPracticeTracks::HighGround + Index, Settings[TFPracticeSets::Kick] == 1)));
+                Menu.ShowMain("StartTrack" + Row, "PLAY", Over("StartTrack" + Row));
             }
         }
         else
@@ -477,6 +513,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         if (!System::IsValid(Local) || !TFPracticeCore::IsHere(Local.GetWorld()))
             return;
         LookUp(Local, DeltaTime);
+        TFPracticeRamps::ShowBlocks(TFPracticeTrainer::State().Settings);
         TFPracticeTrainer::State().Mode = System::IsValid(Link) ? Link.Mode : 0;
         TFPracticeTrainer::State().Dummy = System::IsValid(Link) ? Link.Target : nullptr;
         if (!System::IsValid(Link))
@@ -512,7 +549,19 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Start(2);
         else if (Link.Mode == 1 && Local.WasInputKeyJustPressed(EKeys::F5))
             Link.ServerClear();
-        else if (Link.Mode == 2 && Local.WasInputKeyJustPressed(EKeys::F6))
+        else if (Local.WasInputKeyJustPressed(EKeys::F7))
+        {
+            if (TFPracticeTracks::IsTrack(Link.Mode))
+                Track = Link.Mode == TFPracticeTracks::Under ? TFPracticeTracks::HighGround : Link.Mode + 1;
+            Start(Track);
+        }
+        else if (TFPracticeTracks::IsTrack(Link.Mode) && Local.WasInputKeyJustPressed(EKeys::F5))
+        {
+            UTFPracticeScoreSubsystem Score = UTFPracticeScoreSubsystem::Get();
+            if (Score != nullptr)
+                Score.Again();
+        }
+        else if (Link.Mode >= 2 && Local.WasInputKeyJustPressed(EKeys::F6))
         {
             Settings[TFPracticeSets::Gun] = TFPracticeGuns::After(Settings[TFPracticeSets::Gun]);
             Changed();

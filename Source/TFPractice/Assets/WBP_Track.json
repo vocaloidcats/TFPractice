@@ -1,0 +1,570 @@
+{
+ "kind": "widget",
+ "package": "/TFPractice/WBP_Track",
+ "parentClass": "/Script/Angelscript.TFPracticeWidget",
+ "root": {
+  "name": "RootCanvas",
+  "class": "/Script/UMG.CanvasPanel",
+  "children": [
+   {
+    "name": "TrackSize",
+    "class": "/Script/UMG.SizeBox",
+    "slot": {
+     "properties": {
+      "bAutoSize": true,
+      "LayoutData": {
+       "Offsets": {
+        "Left": -68,
+        "Top": 0,
+        "Right": 0,
+        "Bottom": 0
+       },
+       "Anchors": {
+        "Minimum": {
+         "X": 1,
+         "Y": 0.44
+        },
+        "Maximum": {
+         "X": 1,
+         "Y": 0.44
+        }
+       },
+       "Alignment": {
+        "X": 1,
+        "Y": 0.5
+       }
+      }
+     }
+    },
+    "properties": {
+     "WidthOverride": 280,
+     "bOverride_WidthOverride": true
+    },
+    "children": [
+     {
+      "name": "Track",
+      "class": "/Script/UMG.Overlay",
+      "children": [
+       {
+        "name": "TrackBack",
+        "class": "/Script/Angelscript.EmbarkImageWidget",
+        "slot": {
+         "properties": {
+          "HorizontalAlignment": "HAlign_Fill",
+          "VerticalAlignment": "VAlign_Fill"
+         }
+        }
+       },
+       {
+        "name": "TrackList",
+        "class": "/Script/UMG.VerticalBox",
+        "children": [
+         {
+          "name": "TrackTitle",
+          "class": "/Script/Angelscript.EmbarkTextBlock",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 0,
+             "Right": 0,
+             "Bottom": 14
+            }
+           }
+          },
+          "properties": {
+           "Text": {
+            "$text": ""
+           },
+           "TextJustification": "Left",
+           "TextOverflowPolicy": "Ellipsis"
+          }
+         },
+         {
+          "name": "TrackBig",
+          "class": "/Script/UMG.HorizontalBox",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 0,
+             "Right": 0,
+             "Bottom": 12
+            }
+           }
+          },
+          "children": [
+           {
+            "name": "TrackPoints",
+            "class": "/Script/Angelscript.EmbarkTextBlock",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Bottom"
+             }
+            },
+            "properties": {
+             "Text": {
+              "$text": ""
+             },
+             "TextJustification": "Left",
+             "TextOverflowPolicy": "Ellipsis"
+            }
+           },
+           {
+            "name": "TrackPointsName",
+            "class": "/Script/Angelscript.EmbarkTextBlock",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Fill",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 10,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 2
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Bottom"
+             }
+            },
+            "properties": {
+             "Text": {
+              "$text": ""
+             },
+             "TextJustification": "Left",
+             "TextOverflowPolicy": "Ellipsis"
+            }
+           }
+          ]
+         },
+         {
+          "name": "TrackRuleSize",
+          "class": "/Script/UMG.SizeBox",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 0,
+             "Right": 0,
+             "Bottom": 5
+            }
+           }
+          },
+          "properties": {
+           "HeightOverride": 1,
+           "bOverride_HeightOverride": true
+          },
+          "children": [
+           {
+            "name": "TrackRule",
+            "class": "/Script/Angelscript.EmbarkImageWidget"
+           }
+          ]
+         },
+         {
+          "name": "Track0",
+          "class": "/Script/UMG.Overlay",
+          "children": [
+           {
+            "name": "Track0Back",
+            "class": "/Script/Angelscript.EmbarkImageWidget",
+            "slot": {
+             "properties": {
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Fill"
+             }
+            }
+           },
+           {
+            "name": "TrackLine0",
+            "class": "/Script/UMG.HorizontalBox",
+            "children": [
+             {
+              "name": "TrackName0",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Fill",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Left",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             },
+             {
+              "name": "TrackValue0",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Right",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ],
+            "slot": {
+             "properties": {
+              "Padding": {
+               "Left": 0,
+               "Top": 9,
+               "Right": 0,
+               "Bottom": 9
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "name": "Track1",
+          "class": "/Script/UMG.Overlay",
+          "children": [
+           {
+            "name": "Track1Back",
+            "class": "/Script/Angelscript.EmbarkImageWidget",
+            "slot": {
+             "properties": {
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Fill"
+             }
+            }
+           },
+           {
+            "name": "TrackLine1",
+            "class": "/Script/UMG.HorizontalBox",
+            "children": [
+             {
+              "name": "TrackName1",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Fill",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Left",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             },
+             {
+              "name": "TrackValue1",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Right",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ],
+            "slot": {
+             "properties": {
+              "Padding": {
+               "Left": 0,
+               "Top": 9,
+               "Right": 0,
+               "Bottom": 9
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "name": "Track2",
+          "class": "/Script/UMG.Overlay",
+          "children": [
+           {
+            "name": "Track2Back",
+            "class": "/Script/Angelscript.EmbarkImageWidget",
+            "slot": {
+             "properties": {
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Fill"
+             }
+            }
+           },
+           {
+            "name": "TrackLine2",
+            "class": "/Script/UMG.HorizontalBox",
+            "children": [
+             {
+              "name": "TrackName2",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Fill",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Left",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             },
+             {
+              "name": "TrackValue2",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Right",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ],
+            "slot": {
+             "properties": {
+              "Padding": {
+               "Left": 0,
+               "Top": 9,
+               "Right": 0,
+               "Bottom": 9
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "name": "Track3",
+          "class": "/Script/UMG.Overlay",
+          "children": [
+           {
+            "name": "Track3Back",
+            "class": "/Script/Angelscript.EmbarkImageWidget",
+            "slot": {
+             "properties": {
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Fill"
+             }
+            }
+           },
+           {
+            "name": "TrackLine3",
+            "class": "/Script/UMG.HorizontalBox",
+            "children": [
+             {
+              "name": "TrackName3",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Fill",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Left",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             },
+             {
+              "name": "TrackValue3",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "slot": {
+               "properties": {
+                "Size": {
+                 "SizeRule": "Automatic",
+                 "Value": 1
+                },
+                "Padding": {
+                 "Left": 0,
+                 "Top": 0,
+                 "Right": 0,
+                 "Bottom": 0
+                },
+                "HorizontalAlignment": "HAlign_Fill",
+                "VerticalAlignment": "VAlign_Center"
+               }
+              },
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Right",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ],
+            "slot": {
+             "properties": {
+              "Padding": {
+               "Left": 0,
+               "Top": 9,
+               "Right": 0,
+               "Bottom": 9
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "name": "TrackHint",
+          "class": "/Script/Angelscript.EmbarkTextBlock",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 8,
+             "Right": 0,
+             "Bottom": 8
+            }
+           }
+          },
+          "properties": {
+           "Text": {
+            "$text": ""
+           },
+           "TextJustification": "Left",
+           "TextOverflowPolicy": "Ellipsis"
+          }
+         }
+        ],
+        "slot": {
+         "properties": {
+          "Padding": {
+           "Left": 20,
+           "Top": 18,
+           "Right": 20,
+           "Bottom": 10
+          },
+          "HorizontalAlignment": "HAlign_Fill",
+          "VerticalAlignment": "VAlign_Center"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

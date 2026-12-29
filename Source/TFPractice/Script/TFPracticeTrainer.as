@@ -93,13 +93,19 @@ namespace TFPracticeTrainer
         FVector Off = Spot - FVector(TFPracticeCore::TargetX, 0.0, TFPracticeCore::TargetZ);
         if (!OnDot(Off, TFPracticeCore::TargetRadius(Now.Away), Now.SightAbove))
             return;
+        Now.LastSound = Time;
+        PlayHit();
+    }
+
+    // The sound of a headshot.
+    void PlayHit()
+    {
         FHitFeedbackQuery Query;
         Query.TargetActorTag = GameplayTags::HitFeedback_Player;
         Query.DamageSeverity = EDamageSeverity::Critical;
         TOptional<FHitFeedbackFX> Found = HitFeedbackUtils::GetHitFeedbackForQuery(Query);
         if (!Found.IsSet() || Found.GetValue().SoundCue == nullptr)
             return;
-        Now.LastSound = Time;
         EmbarkFXDirector::CueUISound(Found.GetValue().SoundCue, 1.0f, 0.0f, false);
     }
 

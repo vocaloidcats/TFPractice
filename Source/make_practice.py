@@ -94,6 +94,12 @@ def fact(i): return box(f"Fact{i}",row(f"FactLine{i}",[text(f"FactName{i}","SO16
 f=box("Facts",col("FactsList",[text("FactsTitle","SA16","W50","YOUR AIM",slot=below(14)),row("FactsBig",[text("FactsMain","SA48","W100",slot=hs(0,v="VAlign_Bottom")),text("FactsMainName","SO16","W75","accuracy",slot=hs(1,pad(10,0,0,2),"VAlign_Bottom"))],below(12)),rule("FactsRule","W25",1,below(5)),*[fact(i) for i in range(4)]]),pad(20,18,20,10),"K50")
 f=size("FactsSize",f,280,slot=at(1,.44,-EDGE,0,1,.5)); out("WBP_Facts",[f])
 
+# Right side: the scenarios.
+def line(i,name): return box(f"Track{i}",row(f"TrackLine{i}",[text(f"TrackName{i}","SO16","W75",name,slot=hs(1)),text(f"TrackValue{i}","SA20","W100","","Right",hs(0))]),pad(0,9),"-","0")
+t=box("Track",col("TrackList",[text("TrackTitle","SA16","W50",slot=below(14)),row("TrackBig",[text("TrackPoints","SA48","W100",slot=hs(0,v="VAlign_Bottom")),text("TrackPointsName","SO16","W75","points",slot=hs(1,pad(10,0,0,2),"VAlign_Bottom"))],below(12)),rule("TrackRule","W25",1,below(5)),
+    *[line(i,n) for i,n in enumerate(("Time left","On target","Of that on the head","Best"))],text("TrackHint","SO16","W75",slot=below(8,8))]),pad(20,18,20,10),"K50")
+t=size("TrackSize",t,280,slot=at(1,.44,-EDGE,0,1,.5)); out("WBP_Track",[t])
+
 # Right side: the recoil trainer. The script moves the dots and changes their size.
 IMAGE="/Script/UMG.Image"
 def spot(name,d,color): return image(name,color,"R",slot={"LayoutData":{"Offsets":pad(0,0,d,d),"Alignment":{"X":.5,"Y":.5}}})
@@ -113,7 +119,9 @@ HINTS=["","","How far away they keep. ANY and CLOSE are nearer with melee.","The
 def opt(i): return option(i,texts[i][0].capitalize(),HINTS[i],texts[i][2].split("|"))
 def big(name,s): return button(name,s,pad(26,17),below(0,16),kind="main",style="SA24")
 bots=col("Page0",[*heading("Bots","MOVING BOTS","Turn on one or more. They do not shoot back, and changes count at once."),
-    row("Styles",[button(f"Style{i}",s,pad(8,16),hs(1,pad(0,0,0 if i==len(styles)-1 else 6,0))) for i,s in enumerate(styles)],below(12)),text("StyleNote","SO16","W75",slot=below(18)),*[opt(i) for i in range(6)],big("StartBots","GO TO THE BOTS")])
+    row("Styles",[button(f"Style{i}",s,pad(8,16),hs(1,pad(0,0,0 if i==len(styles)-1 else 6,0))) for i,s in enumerate(styles)],below(12)),text("StyleNote","SO16","W75",slot=below(18)),
+    box("RampLine",row("RampParts",[size("RampWordsSize",col("RampWords",[text("RampName","SO20B","W100","Tilted pads"),text("RampHint","SO16","W50","A bot each, padding back and forth.",slot=below(0,8))]),340,slot=hs(0)),
+        row("Ramps",[button(f"Ramp{i}",s,pad(4,12),hs(1,pad(0,0,0 if i==3 else 4,0),"VAlign_Fill"),style="SA16") for i,s in enumerate(("LIGHT","MEDIUM","HEAVY","MEGA"))],hs(1))]),pad(16,8,8,8),"W5",slot=below(6)),*[opt(i) for i in range(6)],big("StartBots","GO TO THE BOTS")])
 HOW=["Aim at the target at the end of the lane, hold fire and keep the crosshair on it.","Yellow is the way your aim has to move, white is the way it really moves. One dot is one shot.","Aiming and strafing both change the pattern. The drawing follows while you do it."]
 def step(i,s): return row(f"HowLine{i}",[box(f"HowNumber{i}",text(f"HowDigit{i}","SA16","W100",str(i+1),"Center"),pad(9,7),"W10",slot=hs(0,pad(0,0,12,0))),text(f"How{i}","SO16","W75",s,slot=hs(1))],below(8))
 recoil=col("Page1",[*heading("Recoil","RECOIL TRAINER"," "),option(18,"Target","The bot gives controllers aim assist.",["RED DOT","BOT HEAD"]),option(19,"Bullet time","Slows time down while you fire.",["OFF","75%","50%","25%"]),*[opt(i) for i in (6,7,8)],text("HowTitle","SA16","W50","HOW IT WORKS",slot=below(12,16)),*[step(i,s) for i,s in enumerate(HOW)],big("StartRecoil","GO TO THE LANE")])
@@ -128,6 +136,13 @@ def step_button(i): return button(f"Time{i}",STEPS[i],pad(4,12),hs(1,pad(0,0,0 i
 time=box("TimeLine",row("TimeParts",[size("TimeWordsSize",col("TimeWords",[text("TimeName","SO20B","W100","Reload time"),text("TimeHint","SO16","W50","Hold a button to change it faster.",slot=below(0,8))]),340,slot=hs(0)),
     row("TimeButtons",[step_button(0),step_button(1),text("TimeValue","SA20","W100","","Center",hs(1)),step_button(2),step_button(3)],hs(1))]),pad(16,8,8,8),"W5",slot=below(6))
 you=col("Page3",[*heading("You","YOU"),opt(9),time,opt(10),opt(11),option(17,"Commentators","The voices that talk about your kills.",["ON","MUTED"]),button("Reset","RESET ALL SETTINGS",pad(26,14),{"Padding":pad(0,16,0,0),"HorizontalAlignment":"HAlign_Left"})])
-out("WBP_Menu",menu("PRACTICE RANGE",[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(2,"WEAPON"),(3,"YOU")],[bots,recoil,weapons,you]))
+TRACKS=[("HIGHGROUNDTRACK","You stand high up. A Heavy comes at you from far away at sprint speed and passes below you. The head counts double."),
+    ("PADTRACK","You stand in the middle. A Medium jumps over you from pad to pad, as fast, as high and as far as in the real game."),
+    ("UNDERTRACK","You fly from pad to pad, a bot strafes on the ground below. The head counts three times, misses cost points.")]
+def track(i,name,about): return box(f"TrackCard{i}",row(f"TrackCardLine{i}",[col(f"TrackCardWords{i}",[text(f"TrackCardName{i}","SA20","W100",name),text(f"TrackCardAbout{i}","SO16","W75",about,slot=below(0,8))],hs(1)),
+    col(f"TrackBestBox{i}",[text(f"TrackBest{i}","SA24","W100","-","Right"),text(f"TrackBestName{i}","SO16","W50","best","Right",below(0,6))],hs(0,pad(16,0,20,0))),button(f"StartTrack{i}","PLAY",pad(26,14),hs(0),kind="main")]),pad(16,14,12,14),"W5",slot=below(8))
+tracks=col("Page4",[*heading("Tracks","SCENARIOS","Tracking for 60 seconds. You get points while you hold fire with the crosshair on the target. F7 goes to the next one."),
+    *[track(i,*t) for i,t in enumerate(TRACKS)],option(20,"Recoil","Each has its own best.",["OFF","ON"]),text("TracksThanks","SO16","W50","After the KovaaK's scenarios of the same names by wa11p1per and M1dnightWerewolf. Ammo never runs out here.",slot=below(0,12))])
+out("WBP_Menu",menu("PRACTICE RANGE",[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(4,"SCENARIOS"),(2,"WEAPON"),(3,"YOU")],[bots,recoil,tracks,weapons,you]))
 if __name__=="__main__":
     finish("TFPractice"); print("made,",len(guns),"guns")

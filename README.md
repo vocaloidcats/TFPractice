@@ -1,6 +1,6 @@
-# TFPractice 1.8.1
+# TFPractice 1.9.3
 
-Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots and a recoil trainer in one practice range.
+Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots, a recoil trainer and three tracking scenarios.
 
 ## Download and update
 
@@ -39,16 +39,19 @@ A trusted mod can do anything your user account can do. It needs this because co
 | F4 | Menu: all options, and the gun |
 | F2 | Go to the bots |
 | F3 | Go to the recoil lane |
-| F5 | Clear the numbers (bots) |
-| F6 | Next gun (recoil trainer) |
+| F7 | Go to the scenarios; there, the next scenario |
+| F5 | Clear the numbers (bots), start over (scenarios) |
+| F6 | Next gun (recoil trainer and scenarios) |
 
 ## The range
 
-Everything is in one place and always loaded, so you can walk everywhere. You start in the hall. Straight ahead is the recoil lane, 135 m long, with the distance to the wall written on the floor, the walls and the gates. The opening on the right leads to the bots' arena, 64 by 48 m. F2 and F3 take you there from anywhere.
+Everything is in one place and always loaded, so you can walk everywhere. You start in the hall. Straight ahead is the recoil lane, 135 m long, with the distance to the wall written on the floor, the walls and the gates. The opening on the right leads to the bots' arena, 64 by 48 m. F2 and F3 take you there from anywhere. The scenarios have a hall of their own, which you reach with F7 or the menu.
 
 ## Moving bots
 
 Styles: strafing, dashing and jump pads. Turn on any combination; with more than one, each bot switches between them every few seconds. Only Light bots can dash, so with dashing on at least half of the bots are Light. Strafing and dashing bots also jump where a player would, for example at the end of a dash. You can also set their speed, number, distance, crouching, class and health (including unlimited), and give yourself unlimited health. Reloading can be off, normal, or custom: you set the time yourself, from 0.10 to 5 seconds, and the animation plays at the matching speed. The bow keeps its own time. **Commentators** under YOU mutes the voices that talk about your kills.
+
+**Tilted pads**: four pairs of tilted jump pads across the arena, each with a bot that jumps back and forth between them: a Light, a Medium, a Heavy, and a mega pair that is almost twice as long, with a bot of a random class. The nearer the pair, the flatter and quicker the flight. The pads throw as hard as in the real game. Turn each pair on or off in the menu; all are on at first. These bots do not count towards the number of bots, but your hits on them do count.
 
 Every weapon of the game is under WEAPON in the menu, melee and the H+ Infuser too. The H+ Infuser has nothing to reload, so it never runs out. With a melee weapon the bots stay close, unless Distance is on MEDIUM or FAR. Each swing counts as one shot in your accuracy.
 
@@ -72,6 +75,16 @@ A panel on the right of the screen shows how much of the recoil you controlled i
 With the red dot: the game draws a sight's dot slightly above where bullets really go (about 10 cm at 30 m), so while you aim down sights, a bullet that lands that much too low still counts. Walk to any distance, or choose in the menu where F3 puts you, from 5 to 125 m. Beyond 50 m the dot grows so you can still see it.
 
 The last spray stays on the panel, also while you reload, until you click or fire again. Your control turns yellow when a spray was your best. Shotguns, bows and other guns without a recoil pattern show no panel.
+
+## Scenarios
+
+Three tracking scenarios, built after the KovaaK's scenarios HighGroundTrack, PadTrack and UnderTrack (- THE FINALS) by **wa11p1per** and **M1dnightWerewolf**. All credit for the ideas goes to them.
+
+- **HighGroundTrack**: you stand on a balcony. A Heavy comes at you from far away, changes sides and passes below you, as fast as a Heavy sprints in the real game. (In KovaaK's it is faster.) The head counts double. Your best from before 1.9.3 starts over, because the bot was much faster then.
+- **PadTrack**: you stand in the middle. A bot of the Medium class jumps over you again and again, steering left and right in the air. It flies just like somebody who sprints onto a jump pad in the real game: about 16 m high, 19 m far, 2.5 seconds. (In KovaaK's it is a ball with other speeds.) The whole floor works as a pad.
+- **UnderTrack**: you fly from jump pad to jump pad, and a bot strafes on the ground below. The head counts three times. Misses cost points: the score is multiplied by the square root of your accuracy. Being in the air does not make your gun less accurate here: it shoots as if you stood on the ground.
+
+Hold fire to start. A run takes 60 seconds. You get 100 points per second while you hold fire with the crosshair on the target; damage does not matter, so every automatic gun can score the same. Ammo never runs out. **Recoil** under SCENARIOS in the menu is off at first, as in KovaaK's. Your best score is kept for each scenario, separately with and without recoil. The scores are not meant to be compared with those in KovaaK's: the bots have other bodies and the game has its own field of view.
 
 ## Hits
 

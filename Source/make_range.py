@@ -1,7 +1,7 @@
 """The practice range itself: the level TFPractice with its signs and lines. Used by make_practice.py.
 It is built from the game's own practice range pieces (800 cm grid), which are only referred to, not copied.
 Keep the numbers in step with TFPracticeCore.as (TargetX, the arena and the spots)."""
-import json
+import json, math
 KIT="/Game/Discovery/Maps/MP/MP_PracticeRange_01/Environment/PR_ModuleKit_01/SM_PR_ModuleKit_01_"
 ATK="/Game/Discovery/Environment/Props/ArenaToolKit/"
 G=800
@@ -10,6 +10,7 @@ MARKS=(5,10,15,20,25,30,40,50,60,75,100,125)
 LANE=(0,17*G,-1200,1200)                   # X from, to, Y from, to
 HUB=(-3*G,0,-1200,-1200+6*G)
 ARENA=(440,440+8*G,2000,2000+6*G)          # 440: its walls stand back to back with the hub's
+HALL=(4000,-30000)                         # middle of the scenario hall, so far away that its walls never show from the range
 DOOR=2000                                  # the door between hub and arena is 800 wide from here
 actors=[]
 def put(mesh,x,y,z=0,yaw=0,pitch=0,scale=None,solid=True,name=None):
@@ -45,6 +46,49 @@ def sponsor(i,x,y,yaw,z=520,s=6):
 def gantry(x,post=1330,z=600):
     for y in (-post,post): block("Dark",x,y,0,30,30,z+30)
     block("Yellow",x,0,z,34,2*post,30)
+
+# The four pairs of tilted jump pads: how much they lean, and how far they are from the middle of the arena.
+# Keep in step with TFPracticeRamps.as, which puts the pads on them and hides those that are off.
+RAMPS=((45,-1300),(40,300),(35,1900),(25,2600))
+def ramp(i):
+    lean,row=RAMPS[i]; a=math.radians(lean); s,c=math.sin(a),math.cos(a)
+    far=2500**2*math.sin(2*a)/1960; far/=1 if i==3 else 2.25
+    mx,my=(ARENA[0]+ARENA[1])/2,(ARENA[2]+ARENA[3])/2
+    def slab(k,side,mat,down,length,width,thick,solid=True):
+        # Down: how far its underside lies below that of the slope itself.
+        y,z=far/2+down*s,150*s-down*c
+        own("SM_Cube"+mat,mx+row,my+side*y,z,yaw=90*side,pitch=lean,scale=[length/100,width/100,thick/100],solid=solid,name=f"Ramp{i}_{k}_{side}")
+    for side in (-1,1):
+        slab("Top",side,"Dark",0,300,300,20); slab("Rim",side,"Yellow",-5,312,312,10,False)
+        # What holds it up at the high end.
+        h=300*s-4; b=own("SM_CubeDark",mx+row,my+side*(far/2+150*c-14),0,scale=[2.6,.2,h/100],name=f"Ramp{i}_Back_{side}")
+
+def hall():
+    """One open hall for the three scenarios, 80 x 80 m. See TFPracticeTracks.as for the spots."""
+    cx,cy=HALL; first=len(actors); room=(cx-4000,cx+4000,cy-4000,cy+4000); x0,x1,y0,y1=room
+    floor(room)
+    for w in ("-y","+y"): side(room,w,x0,x1)
+    for w in ("-x","+x"): side(room,w,y0,y1)
+    for c in ("+-","++","-+","--"): corner(room,c)
+    # Above the range's own walls: plain ones up to 36 m, with lines to see one's own movement by.
+    for k,(x,y,sx,sy) in enumerate(((cx,y0-220,8900,60),(cx,y1+220,8900,60),(x0-220,cy,60,8900),(x1+220,cy,60,8900))):
+        block("Board",x,y,800,sx,sy,2800)
+        for z in (800,1600,2400,3200): block("Dark",x,y,z,sx+16,sy+16,24,False)
+        for i in range(-4,5):
+            if k<2: block("Dark",cx+i*1000,y,800,24,sy+14,2800,False)
+            else: block("Dark",x,cy+i*1000,800,sx+14,24,2800,False)
+        block("Yellow",x,y,3560,sx+20,sy+20,40,False)
+    # HighGroundTrack: a balcony, 32 m up. The player stands right at its edge.
+    block("Dark",x0+317,cy,3140,1034-200,500,56); block("Yellow",x0+728,cy,3150,14,500,50.4,False)
+    block("Dark",x0+100,cy,0,60,60,3140)
+    # UnderTrack: four pads, and the ring in the middle that the bot stays in.
+    for x,y in ((-3523,0),(3523,0),(0,3795),(0,-3795)):
+        block("Dark",cx+x,cy+y,-19,520,520,20.5,False); block("Yellow",cx+x,cy+y,-19,440,440,21.5,False); block("Dark",cx+x,cy+y,-19,380,380,22.5,False); block("Yellow",cx+x,cy+y,-19,120,120,23.5,False)
+    for i in range(36):
+        a=math.radians(i*10); own("SM_CubeYellow",cx+780*math.cos(a),cy+780*math.sin(a),-9,i*10+90,scale=[.95,.1,.105],solid=False)
+    # The hall is only for looking at: its walls must not darken the floor.
+    for a in actors[first:]:
+        if a["mesh"].split(".")[-1].startswith("SM_Cube") and a["location"][2]>=800: a["componentProperties"]={"CastShadow":False}
 
 def level():
     # ---- Rooms ----
@@ -107,10 +151,12 @@ def level():
     for x in (2040,5240): 
         for y in (y0-40,y1+40): put(ATK+"ATK_BarrierConcrete_01/SM_ATK_BarrierConcrete_01",x,y)
     # A platform with a ramp at the far end, to shoot from above.
+    for i in range(4): ramp(i)
     kit("Platform_x400y400_A",x1-20,4400); kit("Ramp_y200_A",x1-20,4400+424,0,-90); kit("Ramp_y200_A",x1-20,4400-424,0,90)
     for i in range(8):
         if i%2: sponsor(i,x0+i*G+400,y0-197,0); sponsor(i+4,x0+i*G+400,y1+197,180)
     for i in range(6):
         if i in (0,2,3,5): sponsor(i+1,x1+197,y0+i*G+400,90)
         if i>1 and i%2==0: sponsor(i+7,x0-197,y0+i*G+400,-90)
+    hall()
     return actors

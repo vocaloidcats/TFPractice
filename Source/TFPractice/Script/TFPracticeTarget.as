@@ -1,5 +1,6 @@
 // The bot in the recoil lane: stands still in front of the board, cannot die, and gives players
-// with a controller the game's own aim assist. Runs on the server.
+// with a controller the game's own aim assist. The same bot is the target of the scenarios, see
+// TFPracticeTracks.as. Runs on the server.
 
 namespace TFPracticeTarget
 {
@@ -17,6 +18,18 @@ namespace TFPracticeTarget
     bool IsUsable(const AAIBotController Bot)
     {
         return Bot != nullptr && Bot.StateModel != nullptr && !Bot.StateModel.bDestroyRequestExecuted;
+    }
+
+    bool IsNeeded(int32 Mode)
+    {
+        return TFPracticeTracks::NeedsBot(Mode) || (Mode == 2 && TFPracticeCore::Option(TFPracticeSets::Target) == 1);
+    }
+
+    // A corner of the hall of the scenarios. It is 300 m away from everything else, and in the
+    // scenarios themselves the bot is always in use.
+    FVector Parking()
+    {
+        return TFPracticeTracks::Hall + FVector(-3300.0, 3300.0, 90.0);
     }
 
     void Find()
@@ -38,13 +51,14 @@ namespace TFPracticeTarget
     {
         UTFPracticeCoreState State = TFPracticeCore::State();
         float64 Now = Gameplay::GetTimeSeconds();
-        bool bWanted = State.Player.Get() != nullptr && TFPracticeCore::Option(TFPracticeSets::Target) == 1;
         if (!IsUsable(Cast<AAIBotController>(State.Target.Get())))
         {
             State.Target = nullptr;
             Find();
         }
         AAIBotController Bot = Cast<AAIBotController>(State.Target.Get());
+        // Once made, it stays and waits out of sight: making it again costs frames.
+        bool bWanted = State.Player.Get() != nullptr && (IsNeeded(State.Mode) || Bot != nullptr);
         if (!bWanted)
         {
             if (Bot != nullptr)
@@ -70,16 +84,44 @@ namespace TFPracticeTarget
         if (Respawns == nullptr || Respawns.HasRequestForPlayer(Bot))
             return;
         ADiscoveryCharacter Body = TFPracticeCore::BodyOf(Bot);
-        if (Body == nullptr || State.bTargetNeedsSpawn)
+        if (!IsNeeded(State.Mode))
         {
-            TFPracticeCore::Equip(Bot, EArchetypeSize::Medium, "AssaultRifle_01", "");
-            State.bTargetNeedsSpawn = !TFPracticeCore::Respawn(Bot, FTransform(FRotator(0.0, 180.0, 0.0), Spot()));
+            if (Body != nullptr && !State.bTargetParked)
+            {
+                UEmbarkUtils::TeleportActor(Body, Parking(), FRotator::ZeroRotator, false, false);
+                // It may still be flying.
+                Body.LaunchCharacter(FVector(0.1, 0.0, 0.0), true, true);
+                State.bTargetParked = true;
+            }
             return;
         }
-        // Always towards the hall: turning after the player would move the head.
-        Bot.SetControlRotation(FRotator(0.0, 180.0, 0.0));
+        int32 Mode = State.Mode;
+        if (Body == nullptr || State.bTargetNeedsSpawn || Mode != State.TargetMode)
+        {
+            bool bTrack = Mode != 2;
+            FVector Place = bTrack ? TFPracticeTracks::BotSpot(Mode) : Spot();
+            // The Heavy is about as wide as the targets in the scenarios. Jump pads belong to the Medium.
+            bool bHeavy = bTrack && Mode != TFPracticeTracks::Pad;
+            TFPracticeCore::Equip(Bot, bHeavy ? EArchetypeSize::Heavy : EArchetypeSize::Medium, bHeavy ? "LMG_LewisGun_01" : "AssaultRifle_01", "");
+            State.TargetMode = Mode;
+            State.bTargetParked = false;
+            State.bTargetNeedsSpawn = !TFPracticeCore::Respawn(Bot, FTransform(FRotator(0.0, 180.0, 0.0), Place));
+            TFPracticeTracks::Start();
+            return;
+        }
+        if (State.bTargetParked)
+        {
+            // Still the right one, only in the wrong place.
+            State.bTargetParked = false;
+            UEmbarkUtils::TeleportActor(Body, Mode == 2 ? Spot() : TFPracticeTracks::BotSpot(Mode), FRotator(0.0, 180.0, 0.0), false, false);
+            TFPracticeTracks::Start();
+        }
         if (Body.HealthComponent.GetHealth() < Body.HealthComponent.GetMaxHealth())
             Body.HealthComponent.SetHealth(float64(Body.HealthComponent.GetMaxHealth()));
+        if (Mode != 2)
+            return;
+        // Always towards the hall: turning after the player would move the head.
+        Bot.SetControlRotation(FRotator(0.0, 180.0, 0.0));
         // Somebody pushed it away.
         FVector Off = Body.GetActorLocation() - Spot();
         if (FVector2D(Off.X, Off.Y).Size() > 15.0)

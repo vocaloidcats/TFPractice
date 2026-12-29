@@ -223,6 +223,8 @@ namespace TFPracticeBots
         {
             FVector Spot = TFPracticeCore::Arena + FVector(FMath::RandRange(100.0 - RoomX, RoomX - 100.0), FMath::RandRange(100.0 - RoomY, RoomY - 100.0), 120.0);
             float64 Range = FVector(Spot.X - From.X, Spot.Y - From.Y, 0.0).Size();
+            if (!TFPracticeRamps::IsFree(Spot))
+                continue;
             if (Range > 400.0)
                 Best = Spot;
             if (Range >= Near() && Range <= Far())
@@ -235,6 +237,26 @@ namespace TFPracticeBots
     bool IsDashing(const FTFPracticeBot&in Bot, const ADiscoveryCharacter Body, float64 Now)
     {
         return Body.CharacterMovement.GetMovementMode() == EMovementMode::MOVE_Flying || (Now < Bot.DashUntil && Bot.DashUntil - Now < 1.0);
+    }
+
+    // As much as the menu says.
+    void KeepHealth(ADiscoveryCharacter Body)
+    {
+        const UCharacterArchetypeDataAsset Class = Body.GetArchetype();
+        if (Class == nullptr)
+            return;
+        float64 Full = float64(Body.HealthComponent.GetDefaultMaxHealth()) * float64(Class.BaseHealthMultiplier);
+        int32 Choice = TFPracticeCore::Option(TFPracticeSets::BotHealth);
+        if (Choice == 1)
+            Full *= 2.0;
+        if (FMath::Abs(float64(Body.HealthComponent.GetMaxHealth()) - Full) > 0.5)
+        {
+            Body.HealthComponent.SetNewMaxHealth(Full);
+            Body.HealthComponent.SetHealth(Full);
+        }
+        // BeforeApplyDamage keeps a single hit from killing.
+        else if (Choice == 2 && float64(Body.HealthComponent.GetHealth()) < Full)
+            Body.HealthComponent.SetHealth(Full);
     }
 
     void UpdateBody(FTFPracticeBot&inout Bot, const ADiscoveryCharacter Player, float64 Now)
@@ -274,21 +296,7 @@ namespace TFPracticeBots
             }
             return;
         }
-        const UCharacterArchetypeDataAsset Class = Body.GetArchetype();
-        if (Class == nullptr)
-            return;
-        float64 Full = float64(Body.HealthComponent.GetDefaultMaxHealth()) * float64(Class.BaseHealthMultiplier);
-        int32 Choice = TFPracticeCore::Option(TFPracticeSets::BotHealth);
-        if (Choice == 1)
-            Full *= 2.0;
-        if (FMath::Abs(float64(Body.HealthComponent.GetMaxHealth()) - Full) > 0.5)
-        {
-            Body.HealthComponent.SetNewMaxHealth(Full);
-            Body.HealthComponent.SetHealth(Full);
-        }
-        // BeforeApplyDamage keeps a single hit from killing.
-        else if (Choice == 2 && float64(Body.HealthComponent.GetHealth()) < Full)
-            Body.HealthComponent.SetHealth(Full);
+        KeepHealth(Body);
 
         int32 Speed = TFPracticeCore::Option(TFPracticeSets::Speed);
         if (Speed == 4)
@@ -471,8 +479,8 @@ namespace TFPracticeBots
         if (Index < 0 || Body == nullptr || Player == nullptr)
             return;
         FTFPracticeBot& Bot = TFPracticeCore::State().Bots[Index];
-        // They wait without a sound while the player trains in the lane.
-        if (TFPracticeCore::State().Mode == 2)
+        // They wait without a sound while the player trains in the lane or a scenario.
+        if (TFPracticeCore::State().Mode >= 2)
         {
             Bot.Hops = 0;
             SetCrouch(Body, false);
@@ -592,7 +600,7 @@ namespace TFPracticeBots
         }
 
         // Never into the walls: near an edge, only what leads back.
-        Move = Inside(Off, Move, 60.0);
+        Move = Inside(Off, TFPracticeRamps::Around(Off, Move), 60.0);
         if (FMath::Abs(Off.X) > RoomX + 100.0)
             Move.X = Off.X > 0.0 ? -1.0 : 1.0;
         if (FMath::Abs(Off.Y) > RoomY + 100.0)

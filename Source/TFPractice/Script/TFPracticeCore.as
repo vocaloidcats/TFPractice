@@ -4,13 +4,14 @@
 // Only sent to the player: key presses and settings go up, what the screen shows comes down.
 class ATFPracticeLink : AActor
 {
-    // Where the player is: 0 = the hall, 1 = the arena with the bots, 2 = the recoil lane.
+    // Where the player is: 0 = the hall, 1 = the arena with the bots, 2 = the recoil lane, and from
+    // 3 on the scenarios, see TFPracticeTracks.as.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     int32 Mode = 0;
     // Shots, hits, headshots, kills, damage, separated by tabs.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     FString Stats;
-    // The bot in the recoil lane, if the player wants one.
+    // The bot in the recoil lane, if the player wants one, or the one of the scenario.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     APawn Target;
 
@@ -60,6 +61,10 @@ class UTFPracticeCoreState : UObject
     // The bot in the recoil lane, see TFPracticeTarget.as.
     TWeakObjectPtr<AController> Target;
     bool bTargetNeedsSpawn = true;
+    // It waits in the empty hall, where nobody sees it.
+    bool bTargetParked = false;
+    // The mode it was made for.
+    int32 TargetMode = 2;
     int32 Shots = 0;
     int32 Hits = 0;
     // When the last melee swing that hit a bot began.
@@ -109,9 +114,12 @@ namespace TFPracticeCore
         return FMath::Max(13.0, Distance * 0.0026);
     }
 
-    // What there is to do at this place: 0 = the hall, 1 = the arena, 2 = the lane.
+    // What there is to do at this place: 0 = the hall, 1 = the arena, 2 = the lane. All scenarios
+    // share a place.
     int32 PlaceOf(const FVector&in Spot, int32 Before)
     {
+        if (Spot.Y < TFPracticeTracks::HallFrom)
+            return TFPracticeTracks::IsTrack(Before) ? Before : TFPracticeTracks::HighGround;
         // Half a metre of play, so that it does not flicker for somebody on the line.
         if (Spot.X < (Before == 0 ? 50.0 : (Before == 1 ? 170.0 : -50.0)))
             return 0;
@@ -125,6 +133,8 @@ namespace TFPracticeCore
             return FVector(900.0, 4400.0, 120.0);
         if (Mode == 2)
             return FVector((Option(TFPracticeSets::Target) == 1 ? TFPracticeTarget::Spot().X : TargetX) - TFPracticeSets::WallDistance(Option(TFPracticeSets::Wall)), 0.0, 120.0);
+        if (TFPracticeTracks::IsTrack(Mode))
+            return TFPracticeTracks::SpotOf(Mode);
         return FVector(-1700.0, 1400.0, 120.0);
     }
 
@@ -141,7 +151,7 @@ namespace TFPracticeCore
     void SetMode(AController From, int32 Wanted)
     {
         UTFPracticeCoreState Now = State();
-        if (From == nullptr || From != Now.Player.Get() || Wanted < 1 || Wanted > 2)
+        if (From == nullptr || From != Now.Player.Get() || Wanted < 1 || Wanted > TFPracticeTracks::Under)
             return;
         Now.Mode = Wanted;
         ClearStats();
@@ -248,7 +258,8 @@ namespace TFPracticeCore
         if (Respawns == nullptr || Respawns.HasRequestForPlayer(Player))
             return;
         ADiscoveryCharacter Body = BodyOf(Player);
-        if (Body == nullptr && !Now.bNeedsSpawn)
+        bool bTrack = TFPracticeTracks::IsTrack(Now.Mode);
+        if (!Now.bNeedsSpawn && (Body == nullptr || (bTrack && TFPracticeTracks::IsAstray(Now.Mode, Body.GetActorLocation()))))
         {
             Now.bNeedsSpawn = true;
             Now.bStay = false;
@@ -256,12 +267,13 @@ namespace TFPracticeCore
         if (Now.bNeedsSpawn)
         {
             FTransform Spot(FRotator::ZeroRotator, SpotOf(Now.Mode));
-            if (Now.bStay && Body != nullptr)
+            if (Now.bStay && Body != nullptr && !bTrack)
                 Spot = FTransform(FRotator(0.0, Player.GetControlRotation().Yaw, 0.0), Body.GetActorLocation());
             int32 Gun = Option(TFPracticeSets::Gun);
             EArchetypeSize Size = TFPracticeGuns::SizeOf(Gun);
             FString Spec = "";
-            if (Size == EArchetypeSize::Light)
+            // In the scenarios nobody moves by themselves.
+            if (Size == EArchetypeSize::Light && !bTrack)
                 Spec = Option(TFPracticeSets::Spec) == 0 ? "EvasiveDash" : (Option(TFPracticeSets::Spec) == 1 ? "GrappleHook" : "");
             Equip(Player, Size, TFPracticeGuns::Parts(Gun)[0], Spec, TFPracticeGuns::IsGadget(Gun));
             if (Respawn(Player, Spot))
@@ -269,8 +281,8 @@ namespace TFPracticeCore
             return;
         }
         Now.Mode = PlaceOf(Body.GetActorLocation(), Now.Mode);
-        // A gadget has nothing to reload with.
-        bool bInfinite = Option(TFPracticeSets::Reload) == 0 || TFPracticeGuns::IsGadget(Option(TFPracticeSets::Gun));
+        // A gadget has nothing to reload with, and in the scenarios nobody should have to.
+        bool bInfinite = bTrack || Option(TFPracticeSets::Reload) == 0 || TFPracticeGuns::IsGadget(Option(TFPracticeSets::Gun));
         if (Body.bInfiniteAmmo != bInfinite)
         {
             Body.bInfiniteAmmo = bInfinite;
@@ -348,6 +360,9 @@ namespace TFPracticeCore
         }
         TFPracticeTarget::Update(GameState);
         TFPracticeBots::Update(GameState);
+        TFPracticeRamps::Update(GameState);
+        Option(0);
+        TFPracticeRamps::ShowBlocks(Now.Settings);
         TFPracticeSlow::Update_Server();
         TFPracticeHitreg::Report();
         if (Found == nullptr)
