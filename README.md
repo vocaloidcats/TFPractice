@@ -10,6 +10,10 @@ To update, close the game and the server, delete the old `TFPractice` folder in 
 in the new one. Do not copy over the old one: leftover files make the game reject the mod. Your settings are kept.
 To hear about new versions, choose Watch > Custom > Releases at the top of this page.
 
+There are two versions. `TFPractice-....zip` has the online leaderboard, which is off until you turn it on. `TFPractice-...-offline.zip`
+has no leaderboard and no code for one, for everybody who prefers that. `Mods` here is the normal version; `Source/make_offline.py` makes
+the other one from it.
+
 ## Install
 
 1. Close the game and any running server.
