@@ -17,6 +17,9 @@ class UTFPracticeTrainerState : UObject
     // Where the target is: the red dot, or the head of the bot.
     FVector Target = FVector(TFPracticeCore::TargetX, 0.0, TFPracticeCore::TargetZ);
     TWeakObjectPtr<APawn> Dummy;
+    // The extra bots of ControlSwitch, and how often each bot was shot down, see ATFPracticeLink.
+    TArray<TWeakObjectPtr<APawn>> Others;
+    FString Downs;
     // Where the red dot is from the player's eyes, right and up in degrees. Changes while strafing.
     FVector2D Bearing;
     // How far away it is, in cm.

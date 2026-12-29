@@ -1,0 +1,16 @@
+{
+ "kind": "material",
+ "package": "/TFPractice/Materials/M_Billboard",
+ "domain": "surface",
+ "shadingModel": "defaultLit",
+ "blendMode": "opaque",
+ "twoSided": true,
+ "shader": "M_Billboard.hlsl",
+ "scalars": {
+  "Brightness": 1.2
+ },
+ "textures": {
+  "Billboard": "/TFPractice/Textures/T_Billboard.T_Billboard",
+  "Led": "/Game/Discovery/Textures/Detail/T_MonitorScreen_Pixel_01.T_MonitorScreen_Pixel_01"
+ }
+}

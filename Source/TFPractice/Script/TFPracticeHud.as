@@ -6,6 +6,8 @@ class UTFPracticeHudState : UObject
 {
     TWeakObjectPtr<UDiscoveryCombatScreen> Screen;
     TWeakObjectPtr<APawn> Attached;
+    // The one on the screen, see TFPracticeLoading.as.
+    TWeakObjectPtr<UDiscoveryCombatScreen> Shown;
     // Seconds the HUD has not been on the player's own character.
     float64 Astray = 0.0;
 }
@@ -43,6 +45,8 @@ namespace TFPracticeHud
         if (__instance == nullptr || !TFPracticeCore::IsHere(__instance.GetWorld()))
             return;
         UTFPracticeHudState Now = State();
+        if (__instance.IsActivated() && !UEmbarkReplayUtils::IsInReplayWorld())
+            Now.Shown = __instance;
         APawn Own = __instance.GetOwningPlayerPawn();
         if ((Now.Screen.Get() == __instance && Now.Attached.Get() == Own) || !__instance.IsActivated() || !IsComplete(Own) || !Health::IsAlive(Own))
         {

@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "Offline"
 S = OUT / "TFPractice" / "Script"
 # Words that only the leaderboard uses. None of them may be left in any file.
-LEFT = re.compile(r"http|\burl\b|websocket|://|leaderboard|TFPracticeBoard|EmbarkHttp|ServerRun|ServerLook|ServerForget|board-key|NewGuid|\bOnline\b|BoardTrack|TrackOnline", re.I)
+LEFT = re.compile(r"http|\burl\b|websocket|://|leaderboard|TFPracticeBoard|EmbarkHttp|ServerRun|ServerLook|ServerForget|board-key|NewGuid|\bOnline\b|BoardTrack|BoardGun|BoardList|TrackOnline", re.I)
 
 
 def cut(name, *steps):
@@ -38,7 +38,6 @@ def main():
         ("    // The online leaderboards of the scenarios:", "    const int32 Count", None),
         ("    const int32 Count = 26;", "    const int32 Count = 25;"),
         ("Values.Add(Option == Online ? 0 : 1);", "Values.Add(1);"))
-    cut("Trainer", ("    TWeakObjectPtr<ATFPracticeLink> Link;\n", ""))
     cut("Score",
         ("    // The run was sent, and the last answer", "    // Fire has to be let go once", None),
         ("        bSent = false;\n", ""),
@@ -51,13 +50,12 @@ def main():
         ("    // The leaderboard on the screen, and which", "    private TArray<FString> ButtonNames;", None),
         ("Index < 6; Index++)\n                AddButton(\"Tab\"", "Index < 5; Index++)\n                AddButton(\"Tab\""),
         ("Index < 6; Index++)\n        {\n            FString Tab", "Index < 5; Index++)\n        {\n            FString Tab"),
-        ("            AddButton(\"Pick25_0\");", "            for (int32 Index = 0; Index < TFPracticeGuns::Count;", None),
+        ("            AddButton(\"Pick25_0\");", "            for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)\n                AddButton(\"Gun\"", None),
         ("            Forgetting = 0;\n            if (Page == 5)\n            {\n                // The one they are playing.", "            return;\n", None),
         ("        if (Name.StartsWith(\"Board\"))\n", "        bLastStyle = false;", None),
         ("            if (Page == 5)\n            {\n                Changed();", "        }\n        Changed();", None),
         ("    // ---- Leaderboard ----", "    private bool Over(", None),
         ("        else if (Page == 5)\n            DrawBoard();\n", ""),
-        ("        TFPracticeTrainer::State().Link = Link;\n", ""),
         ("        UpdateBoard();\n", ""))
     about = OUT / "TFPractice" / "mod.json"
     mod = json.loads(about.read_text("utf-8-sig"))

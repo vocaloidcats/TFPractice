@@ -6,6 +6,8 @@ class UTFPracticeReloadState : UObject
     bool bCustom = false;
     // The chosen time in seconds.
     float64 Time = 0.35;
+    // The player is in the range.
+    bool bHere = false;
     // Shells: only one is shown, see Shorten.
     bool bOneShell = false;
     // How much faster the shells of the last reload went in than normal.
@@ -46,6 +48,7 @@ class UTFPracticeReloadSubsystem : UScriptWorldSubsystem
             }
         }
         Now.bCustom = bCustom;
+        Now.bHere = World != nullptr && TFPracticeCore::IsHere(World);
         if (!bCustom)
             Restore();
         else if (World.GetNetMode() != ENetMode::NM_DedicatedServer)
@@ -56,6 +59,7 @@ class UTFPracticeReloadSubsystem : UScriptWorldSubsystem
     void Deinitialize()
     {
         TFPracticeReload::State().bCustom = false;
+        TFPracticeReload::State().bHere = false;
         Restore();
     }
 
@@ -131,6 +135,35 @@ namespace TFPracticeReload
     UTFPracticeReloadState State()
     {
         return Cast<UTFPracticeReloadState>(UTFPracticeReloadState.GetDefaultObject());
+    }
+
+    // The H+ infuser has no reload: it waits 10 seconds after its last shot, then gets a shot back every
+    // 0.2 seconds. Here it is full again a second after the last shot. The wait has to be longer than the
+    // time between two shots, or it would never run out. Nothing else in the range waits that long.
+    const float64 LongWait = 9.0;
+    const float64 ShortWait = 0.5;
+    const float64 ShotBack = 0.025;
+
+    //@HookPrefix(ItemAmmo::UpdateAmmoRegeneration)
+    bool BeforeRefill(const FItemAmmoRegenerationData&inout RegenerationData, UItemAmmoRegenerationState RegenerationState, UItemAmmoState AmmoState, const FSimUpdateInput&inout Input, FPendulumExecutionContext&inout Context)
+    {
+        if (!State().bHere || RegenerationData.RegenerationDelay < LongWait)
+            return true;
+        // The same again with other times. These are short, so this time it goes through.
+        FItemAmmoRegenerationData Quick;
+        Quick.RegenerationDelay = ShortWait;
+        Quick.RegenerationRate = ShotBack;
+        Quick.RequestedRegenerationTick = RegenerationData.RequestedRegenerationTick;
+        ItemAmmo::UpdateAmmoRegeneration(Quick, RegenerationState, AmmoState, Input, Context);
+        return false;
+    }
+
+    // What the infuser itself shows and plays goes by this one.
+    //@HookPostfix(AWeaponPendulumItemStyleActor::GetAmmoRegenerationDelay)
+    void AfterRefillDelay(float64&inout __result)
+    {
+        if (State().bHere && __result >= LongWait)
+            __result = ShortWait;
     }
 
     //@HookPostfix(UWeaponFullReloadBehavior::GetReloadTime)

@@ -1,20 +1,27 @@
-// The clock and the points of the three scenarios, see TFPracticeTracks.as. Only on the
+// The clock and the points of the scenarios, see TFPracticeTracks.as. Only on the
 // player's own PC: what counts is what they see. Points like in KovaaK's: 100 per second with the
 // crosshair on the target while fire is held, more on the head.
 
 class UTFPracticeScoreState : UObject
 {
-    // Best points: for each scenario without recoil, then for each with it. -1 = none yet.
-    TArray<int32> Best;
+    // Best points, see KeyOf.
+    TMap<FString, int32> Best;
+    bool bLoaded = false;
 }
 
 namespace TFPracticeScore
 {
     const float64 RunSeconds = 60.0;
     const float64 PerSecond = 100.0;
-    // Half the width of the bot, as in the scenarios. In PadTrack it is as wide as it really is.
+    // Half the width of the Heavy bots, as in the scenarios. The others are as wide as they really are.
     const float64 BodyRadius = 50.0;
-    const FString File = "scores.txt";
+    const FString File = "bests.txt";
+    // Up to version 1.10.1, when weapons and inputs were not kept apart.
+    const FString OldFile = "scores.txt";
+    // What the player aims with.
+    const int32 Both = 0;
+    const int32 Mouse = 1;
+    const int32 Pad = 2;
 
     UTFPracticeScoreState State()
     {
@@ -23,12 +30,33 @@ namespace TFPracticeScore
 
     float64 HeadRadius(int32 Mode)
     {
-        return Mode == TFPracticeTracks::HighGround ? 40.0 : 30.0;
+        return Mode == TFPracticeTracks::HighGround || Mode == TFPracticeTracks::Switch ? 40.0 : 30.0;
     }
 
     float64 HeadFactor(int32 Mode)
     {
-        return Mode == TFPracticeTracks::HighGround ? 2.0 : (Mode == TFPracticeTracks::Pad ? 1.0 : 3.0);
+        return Mode == TFPracticeTracks::HighGround || Mode == TFPracticeTracks::Switch ? 2.0 : (Mode == TFPracticeTracks::Under ? 3.0 : 1.0);
+    }
+
+    bool IsWide(int32 Mode)
+    {
+        return Mode != TFPracticeTracks::Pad && Mode != TFPracticeTracks::Wiggle && Mode != TFPracticeTracks::Long;
+    }
+
+    int32 InputNow(const APlayerController Local)
+    {
+        return UIEmbarkInputSystemHelper::IsUsingGamepad(Local) ? Pad : Mouse;
+    }
+
+    FString InputName(int32 Input)
+    {
+        return Input == Pad ? "pad" : (Input == Mouse ? "mnk" : "mixed");
+    }
+
+    int32 GunNow()
+    {
+        TArray<int32> Settings = TFPracticeTrainer::State().Settings;
+        return Settings.Num() >= TFPracticeSets::Count ? Settings[TFPracticeSets::Gun] : 0;
     }
 
     bool HasRecoil()
@@ -37,50 +65,98 @@ namespace TFPracticeScore
         return Settings.Num() >= TFPracticeSets::Count && Settings[TFPracticeSets::Kick] == 1;
     }
 
-    int32 BestIndex(int32 Mode, bool bRecoil)
+    // Everything that makes up a list of its own.
+    FString KeyOf(int32 Mode, bool bRecoil, int32 Gun, int32 Input)
     {
-        return Mode - TFPracticeTracks::HighGround + (bRecoil ? TFPracticeTracks::Count : 0);
+        return Start(Mode, bRecoil) + TFPracticeGuns::Parts(Gun)[0] + " " + InputName(Input);
     }
 
+    FString Start(int32 Mode, bool bRecoil)
+    {
+        return TFPracticeTracks::KeyOf(Mode) + (bRecoil ? " 1 " : " 0 ");
+    }
+
+    // A line for each: scenario, recoil, weapon, input, points.
     void Load()
     {
-        TArray<int32> Best;
+        UTFPracticeScoreState Now = State();
+        Now.bLoaded = true;
+        Now.Best.Empty();
+        FString Text;
+        if (!RD_ModStorage::ReadText(File, Text))
+        {
+            LoadOld();
+            return;
+        }
+        TArray<FString> Lines;
+        Text.ParseIntoArray(Lines, "\n", true);
+        for (int32 Index = 0; Index < Lines.Num() && Index < 5000; Index++)
+        {
+            TArray<FString> Cells;
+            Lines[Index].TrimStartAndEnd().ParseIntoArray(Cells, " ", true);
+            if (Cells.Num() == 5)
+                Now.Best.Add(Cells[0] + " " + Cells[1] + " " + Cells[2] + " " + Cells[3], FMath::Clamp(String::Conv_StringToInt(Cells[4]), 0, 99999));
+        }
+    }
+
+    // The bests of the first three scenarios, without recoil and then with it. Nobody knows any more
+    // which weapon they were made with, so they only count for the best of all weapons.
+    void LoadOld()
+    {
         FString Text;
         TArray<FString> Cells;
-        if (RD_ModStorage::ReadText(File, Text) && Text.Len() < 200)
-            Text.ParseIntoArray(Cells, ";", true);
-        int32 Version = Cells.Num() > 2 * TFPracticeTracks::Count ? String::Conv_StringToInt(Cells[2 * TFPracticeTracks::Count]) : 1;
-        for (int32 Index = 0; Index < 2 * TFPracticeTracks::Count; Index++)
+        if (!RD_ModStorage::ReadText(OldFile, Text) || Text.Len() > 200)
+            return;
+        Text.ParseIntoArray(Cells, ";", true);
+        int32 Version = Cells.Num() > 6 ? String::Conv_StringToInt(Cells[6]) : 1;
+        for (int32 Index = 0; Index < FMath::Min(6, Cells.Num()); Index++)
         {
             // PadTrack had a ball at first, and the bot in HighGroundTrack was much faster. Those points
             // cannot be compared with today's.
-            int32 Mode = TFPracticeTracks::HighGround + Index % TFPracticeTracks::Count;
+            int32 Mode = TFPracticeTracks::HighGround + Index % 3;
+            int32 Points = FMath::Clamp(String::Conv_StringToInt(Cells[Index]), -1, 99999);
             bool bOld = (Mode == TFPracticeTracks::Pad && Version < 2) || (Mode == TFPracticeTracks::HighGround && Version < 3);
-            Best.Add(Index < Cells.Num() && !bOld ? FMath::Clamp(String::Conv_StringToInt(Cells[Index]), -1, 99999) : -1);
+            if (Points > 0 && !bOld)
+                State().Best.Add(Start(Mode, Index >= 3) + "- -", Points);
         }
-        State().Best = Best;
     }
 
-    int32 BestOf(int32 Mode, bool bRecoil)
+    // -1 = none yet.
+    int32 BestOf(int32 Mode, bool bRecoil, int32 Gun, int32 Input)
     {
-        if (State().Best.Num() != 2 * TFPracticeTracks::Count)
+        if (!State().bLoaded)
             Load();
-        return State().Best[BestIndex(Mode, bRecoil)];
+        FString Key = KeyOf(Mode, bRecoil, Gun, Input);
+        return State().Best.Contains(Key) ? State().Best[Key] : -1;
+    }
+
+    // With any weapon and input.
+    int32 BestOfAll(int32 Mode, bool bRecoil)
+    {
+        if (!State().bLoaded)
+            Load();
+        int32 Most = -1;
+        for (TMapIterator<FString, int32>& Entry : State().Best)
+        {
+            if (Entry.GetKey().StartsWith(Start(Mode, bRecoil)))
+                Most = FMath::Max(Most, Entry.GetValue());
+        }
+        return Most;
     }
 
     // True if these points are more than ever before.
-    bool Keep(int32 Mode, bool bRecoil, int32 Points)
+    bool Keep(int32 Mode, bool bRecoil, int32 Gun, int32 Input, int32 Points)
     {
-        if (Points <= FMath::Max(0, BestOf(Mode, bRecoil)))
+        if (Points <= FMath::Max(0, BestOf(Mode, bRecoil, Gun, Input)))
             return false;
-        State().Best[BestIndex(Mode, bRecoil)] = Points;
+        State().Best.Add(KeyOf(Mode, bRecoil, Gun, Input), Points);
         FString Text;
-        for (int32 Value : State().Best)
+        for (TMapIterator<FString, int32>& Entry : State().Best)
         {
-            Text.Append(Value);
-            Text += ";";
+            Text += Entry.GetKey() + " ";
+            Text.Append(Entry.GetValue());
+            Text += "\n";
         }
-        Text += "3;";
         RD_ModStorage::WriteText(File, Text);
         return true;
     }
@@ -122,7 +198,18 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
     private FString Shown;
     private int32 Mode = 0;
     private bool bRecoil = false;
+    private int32 Gun = 0;
+    // What the player aims with, and how long fire was held with the mouse and with the controller.
+    private int32 Input = TFPracticeScore::Mouse;
+    private float64 WithMouse = 0.0;
+    private float64 WithPad = 0.0;
     private TWeakObjectPtr<APawn> Body;
+    // For each bot: seconds it was hit since it came back, how often it had been shot down then, and
+    // until when to wait for the server to take it away.
+    private TArray<float64> Worn;
+    private TArray<int32> Gone;
+    private TArray<float64> GoneUntil;
+    private float64 Clock = 0.0;
     // 0 = waiting for the first shot, 1 = running, 2 = over
     private int32 Stage = 0;
     private float64 Time = 0.0;
@@ -166,6 +253,11 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         Since = 0.0;
         Jerks = 0;
         BiggestJerk = 0.0;
+        WithMouse = 0.0;
+        WithPad = 0.0;
+        Worn.Empty();
+        for (int32 Index = 0; Index < TFPracticeFlock::Count; Index++)
+            Worn.Add(0.0);
     }
 
     // In UnderTrack every point also depends on how much of the fire was on the target.
@@ -188,24 +280,72 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
             || Local.IsInputKeyDown(EKeys::LeftMouseButton);
     }
 
-    // 0 = beside the target, 1 = on it, 2 = on the head
-    private int32 Aim(APlayerController Local) const
+    private int32 DownsOf(int32 Index) const
     {
+        TArray<FString> Cells;
+        TFPracticeTrainer::State().Downs.ParseIntoArray(Cells, ";", true);
+        return Index < Cells.Num() ? String::Conv_StringToInt(Cells[Index]) : 0;
+    }
+
+    // It was just shot down, and is still where it was only because the server has not moved it yet.
+    private bool IsGone(int32 Index) const
+    {
+        return Index < Gone.Num() && Clock < GoneUntil[Index] && DownsOf(Index) == Gone[Index];
+    }
+
+    // The bot that was hit for this long is shot down once it has had enough.
+    private void Wear(int32 Index, float64 Seconds)
+    {
+        float64 Life = TFPracticeFlock::LifeOf(Mode);
+        if (Life <= 0.0 || Index < 0 || Index >= Worn.Num())
+            return;
+        Worn[Index] += Seconds;
+        ATFPracticeLink Link = TFPracticeTrainer::State().Link.Get();
+        if (Worn[Index] < Life || Link == nullptr)
+            return;
+        while (Gone.Num() < TFPracticeFlock::Count)
+        {
+            Gone.Add(-1);
+            GoneUntil.Add(0.0);
+        }
+        Worn[Index] = 0.0;
+        Gone[Index] = DownsOf(Index);
+        GoneUntil[Index] = Clock + 1.0;
+        Link.ServerDown(Index, Gone[Index]);
+        TFPracticeKit::Hovered();
+    }
+
+    // 0 = beside the target, 1 = on it, 2 = on the head. Which: the bot, if there are several.
+    private int32 Aim(APlayerController Local, int32&out Which) const
+    {
+        Which = 0;
         FVector Eyes = Local.PlayerCameraManager.GetCameraLocation();
         FVector Look = Local.PlayerCameraManager.GetCameraRotation().GetForwardVector();
         float64 Turn = Local.PlayerCameraManager.GetFOVAngle();
         ADiscoveryCharacter Shooter = Cast<ADiscoveryCharacter>(Body.Get());
         bool bSight = Shooter != nullptr && Shooter.ZoomingComponent != nullptr && Shooter.ZoomingComponent.GetZoomingState().Alpha > 0.5;
         int32 Best = 0;
-        // Through a sight the player sees the dot a little above the middle, so that counts too.
-        for (int32 Try = 0; Try < (bSight ? 2 : 1); Try++)
-            Best = FMath::Max(Best, AimAt(Eyes, Look, Try == 0 ? 0.0 : Turn));
+        for (int32 Index = 0; Index < TFPracticeFlock::Count; Index++)
+        {
+            TArray<TWeakObjectPtr<APawn>>& Others = TFPracticeTrainer::State().Others;
+            if (Index > 0 && (Mode != TFPracticeTracks::Switch || Index > Others.Num()))
+                break;
+            ADiscoveryCharacter Bot = Cast<ADiscoveryCharacter>(Index == 0 ? TFPracticeTrainer::State().Dummy.Get() : Others[Index - 1].Get());
+            // Through a sight the player sees the dot a little above the middle, so that counts too.
+            for (int32 Try = 0; Try < (bSight ? 2 : 1); Try++)
+            {
+                int32 On = IsGone(Index) ? 0 : AimAt(Bot, Eyes, Look, Try == 0 ? 0.0 : Turn);
+                if (On <= Best)
+                    continue;
+                Best = On;
+                Which = Index;
+            }
+        }
         return Best;
     }
 
-    private int32 AimAt(const FVector&in Eyes, const FVector&in Look, float64 Turn) const
+    private int32 AimAt(ADiscoveryCharacter Bot, const FVector&in Eyes, const FVector&in Look, float64 Turn) const
     {
-        ADiscoveryCharacter Bot = Cast<ADiscoveryCharacter>(TFPracticeTrainer::State().Dummy.Get());
         if (Bot == nullptr || Bot.Mesh == nullptr || Bot.CapsuleComponent == nullptr)
             return 0;
         // Where the player sees it: the body is drawn a little behind the capsule so that it moves smoothly.
@@ -215,7 +355,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         FVector Head = Bot.Mesh.GetSocketLocation(n"Head") + FVector(0.0, 0.0, 8.0 - Down);
         if (TFPracticeScore::OffLine(Eyes, Look, Head) <= TFPracticeScore::HeadRadius(Mode))
             return 2;
-        float64 Radius = Mode == TFPracticeTracks::Pad ? float64(Bot.CapsuleComponent.GetScaledCapsuleRadius()) : TFPracticeScore::BodyRadius;
+        float64 Radius = TFPracticeScore::IsWide(Mode) ? TFPracticeScore::BodyRadius : float64(Bot.CapsuleComponent.GetScaledCapsuleRadius());
         float64 Half = FMath::Max(0.0, float64(Bot.CapsuleComponent.GetScaledCapsuleHalfHeight()) - Radius);
         Middle.Z -= Down;
         return TFPracticeScore::OffUpright(Eyes, Look, Middle, Half) <= Radius ? 1 : 0;
@@ -243,7 +383,12 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         Stage = 2;
         Since = 0.0;
         bReleased = false;
-        bNewBest = TFPracticeScore::Keep(Mode, bRecoil, FMath::RoundToInt(Total()));
+        // With a hand on each for more than a moment, it belongs to neither of the two lists.
+        if (FMath::Min(WithMouse, WithPad) > 1.0)
+            Input = TFPracticeScore::Both;
+        else
+            Input = WithPad > WithMouse ? TFPracticeScore::Pad : TFPracticeScore::Mouse;
+        bNewBest = TFPracticeScore::Keep(Mode, bRecoil, Gun, Input, FMath::RoundToInt(Total()));
         TFPracticeKit::Pressed();
         SendRun();
         FString Line = "[TFPractice] " + TFPracticeTracks::NameOf(Mode) + ": ";
@@ -284,7 +429,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         if (!bSent)
             return;
         SentAfter = TFPracticeBoardView::State().Count;
-        Link.ServerRun(Mode, bRecoil, FMath::RoundToInt(Total()), Hundredths(Fire), Hundredths(OnTarget), Hundredths(OnHead));
+        Link.ServerRun(Mode, bRecoil, Gun, Input, FMath::RoundToInt(Total()), Hundredths(Fire), Hundredths(OnTarget), Hundredths(OnHead));
     }
 
     // Under the numbers, after a run.
@@ -297,7 +442,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
             return "Sending your score...";
         if (Now.Code != 200)
             return "Could not send your score.";
-        return "Leaderboard: place " + Panel.Number(Now.Place) + " of " + Panel.Number(Now.Total);
+        return "Leaderboard: place " + Panel.Number(Now.Place) + " of " + Panel.Number(Now.Total) + (Input == TFPracticeScore::Both ? ", all inputs" : "");
     }
 
     // ---- Panel ----
@@ -324,7 +469,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         int32 Tenths = FMath::CeilToInt(FMath::Max(0.0, TFPracticeScore::RunSeconds - Time) * 10.0);
         FString Left = Panel.Number(Tenths / 10) + "." + Panel.Number(Tenths % 10) + " s";
         int32 Now = FMath::RoundToInt(Total());
-        int32 Best = Mode == 0 ? -1 : TFPracticeScore::BestOf(Mode, bRecoil);
+        int32 Best = Mode == 0 ? -1 : TFPracticeScore::BestOf(Mode, bRecoil, Gun, Input);
         FString Hint = Stage == 0 ? "Hold fire to start." : (Stage == 1 ? "F5 starts over." : (bNewBest ? "New best! Hold fire to go again." : "Hold fire to go again."));
         FString All = Panel.Number(Mode) + Left + Panel.Number(Now) + "|" + Panel.Number(Best) + "|" + Percent(OnTarget, Fire) + Percent(OnHead, OnTarget) + Hint + OnlineText();
         if (All == Shown)
@@ -337,7 +482,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         Panel.Put("TrackPoints", Panel.Number(Now), bNewBest ? "Y100" : "W100");
         Panel.Put("TrackValue0", Left);
         Panel.Put("TrackValue1", Percent(OnTarget, Fire));
-        Panel.ShowPart("Track2", Mode != TFPracticeTracks::Pad);
+        Panel.ShowPart("Track2", TFPracticeScore::HeadFactor(Mode) > 1.0);
         Panel.Put("TrackValue2", Percent(OnHead, OnTarget));
         Panel.Put("TrackName3", bRecoil ? "Best with recoil" : "Best");
         Panel.Put("TrackValue3", Panel.Number(Best));
@@ -358,9 +503,13 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         if (!TFPracticeTracks::IsTrack(Now) || Pawn == nullptr || Local.PlayerCameraManager == nullptr)
             Now = 0;
         bool bKick = TFPracticeScore::HasRecoil();
+        int32 Held = TFPracticeScore::GunNow();
+        int32 Device = TFPracticeScore::InputNow(Local);
         // Another place, another gun or another choice: a run cannot go on.
-        if (Now != Mode || Pawn != Body.Get() || bKick != bRecoil)
+        if (Now != Mode || Pawn != Body.Get() || bKick != bRecoil || Held != Gun)
         {
+            Gun = Held;
+            Input = Device;
             Mode = Now;
             Body = Pawn;
             bRecoil = bKick;
@@ -374,15 +523,20 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         float64 Seconds = float64(DeltaTime);
         if (Mode != 0)
         {
-            int32 On = Aim(Local);
+            // While a result is shown, it stays the one it was made with.
+            if (Stage == 0)
+                Input = Device;
+            Clock += Seconds;
+            int32 Which = 0;
+            int32 On = Aim(Local, Which);
             if (Mode == TFPracticeTracks::Under)
                 WatchFlight(Pawn, Seconds);
-            Run(IsFiring(Local, Pawn), On, Seconds);
+            Run(IsFiring(Local, Pawn), On, Which, Device == TFPracticeScore::Pad, Seconds);
         }
         Draw(Local);
     }
 
-    private void Run(bool bFiring, int32 On, float64 Seconds)
+    private void Run(bool bFiring, int32 On, int32 Which, bool bPad, float64 Seconds)
     {
         Since += Seconds;
         if (!bFiring)
@@ -400,10 +554,16 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         if (bFiring)
         {
             Fire += Piece;
+            if (bPad)
+                WithPad += Piece;
+            else
+                WithMouse += Piece;
             if (On > 0)
             {
                 OnTarget += Piece;
-                Points += Piece * TFPracticeScore::PerSecond * (On == 2 ? TFPracticeScore::HeadFactor(Mode) : 1.0);
+                float64 Weight = On == 2 ? TFPracticeScore::HeadFactor(Mode) : 1.0;
+                Points += Piece * TFPracticeScore::PerSecond * Weight;
+                Wear(Which, Piece * Weight);
             }
             if (On == 2)
                 OnHead += Piece;

@@ -11,17 +11,24 @@ class UTFPracticeBoardState : UObject
     FString Kind;
     int32 Mode = 0;
     bool bRecoil = false;
+    int32 Gun = -1;
+    int32 Input = 0;
     float64 Since = 0.0;
     // A finished run that has not arrived yet, and how often it was tried.
     TArray<FEmbarkHttpParameter> Run;
     int32 RunMode = 0;
     bool bRunRecoil = false;
+    int32 RunGun = -1;
+    int32 RunInput = 0;
     int32 Tries = 0;
     float64 NextTry = 0.0;
     // The list the player wants to see.
     bool bLook = false;
     int32 LookMode = 0;
     bool bLookRecoil = false;
+    // -1 = all weapons, and 0 = mouse and controller.
+    int32 LookGun = -1;
+    int32 LookInput = 0;
     bool bForget = false;
     int32 Count = 0;
     FString Key;
@@ -43,13 +50,6 @@ namespace TFPracticeBoard
     UTFPracticeBoardState State()
     {
         return Cast<UTFPracticeBoardState>(UTFPracticeBoardState.GetDefaultObject());
-    }
-
-    // A new number starts an empty list. Raise it when a scenario changes so much that old points
-    // cannot be compared any more, here and in board.py.
-    FString NameOf(int32 Mode)
-    {
-        return Mode == TFPracticeTracks::HighGround ? "highground3" : (Mode == TFPracticeTracks::Pad ? "pad2" : "under1");
     }
 
     FString Digits(int32 Value)
@@ -88,13 +88,13 @@ namespace TFPracticeBoard
     // ---- What the player's screen asks for ----
 
     // Times in hundredths of a second.
-    void AddRun(int32 Mode, bool bRecoil, int32 Points, int32 Fire, int32 On, int32 Head)
+    void AddRun(int32 Mode, bool bRecoil, int32 Gun, int32 Input, int32 Points, int32 Fire, int32 On, int32 Head)
     {
         ADiscoveryPlayerState Player = TFPracticeCore::PlayerOf(TFPracticeCore::State().Player.Get());
-        if (!IsOn() || Player == nullptr || !TFPracticeTracks::IsTrack(Mode) || Points <= 0)
+        if (!IsOn() || Player == nullptr || !TFPracticeTracks::IsTrack(Mode) || Gun < 0 || Gun >= TFPracticeGuns::Count || Points <= 0)
             return;
         UTFPracticeBoardState Now = State();
-        Now.Run = Start(Mode, bRecoil);
+        Now.Run = Start(Mode, bRecoil, TFPracticeGuns::Parts(Gun)[0], TFPracticeScore::InputName(Input));
         Now.Run.Add(HTTP::MakeHttpParameter("name", Player.GetPlayerName().Left(40)));
         Now.Run.Add(HTTP::MakeHttpParameter("points", Digits(Points)));
         Now.Run.Add(HTTP::MakeHttpParameter("fire", Digits(Fire)));
@@ -102,17 +102,21 @@ namespace TFPracticeBoard
         Now.Run.Add(HTTP::MakeHttpParameter("head", Digits(Head)));
         Now.RunMode = Mode;
         Now.bRunRecoil = bRecoil;
+        Now.RunGun = Gun;
+        Now.RunInput = Input;
         Now.Tries = 0;
         Now.NextTry = 0.0;
     }
 
-    void Look(int32 Mode, bool bRecoil)
+    void Look(int32 Mode, bool bRecoil, int32 Gun, int32 Input)
     {
         if (!TFPracticeTracks::IsTrack(Mode))
             return;
         State().bLook = true;
         State().LookMode = Mode;
         State().bLookRecoil = bRecoil;
+        State().LookGun = FMath::Clamp(Gun, -1, TFPracticeGuns::Count - 1);
+        State().LookInput = Input;
     }
 
     // Also possible with the leaderboards turned off: it only takes something away.
@@ -122,12 +126,15 @@ namespace TFPracticeBoard
         State().Run.Empty();
     }
 
-    TArray<FEmbarkHttpParameter> Start(int32 Mode, bool bRecoil)
+    // An empty weapon or input stands for all of them.
+    TArray<FEmbarkHttpParameter> Start(int32 Mode, bool bRecoil, const FString&in Gun, const FString&in Input)
     {
         TArray<FEmbarkHttpParameter> Found;
         Found.Add(HTTP::MakeHttpParameter("key", Key()));
-        Found.Add(HTTP::MakeHttpParameter("board", NameOf(Mode)));
+        Found.Add(HTTP::MakeHttpParameter("board", TFPracticeTracks::KeyOf(Mode)));
         Found.Add(HTTP::MakeHttpParameter("kick", bRecoil ? "1" : "0"));
+        Found.Add(HTTP::MakeHttpParameter("gun", Gun));
+        Found.Add(HTTP::MakeHttpParameter("input", Input));
         return Found;
     }
 
@@ -162,26 +169,30 @@ namespace TFPracticeBoard
             Now.bForget = false;
             TArray<FEmbarkHttpParameter> Only;
             Only.Add(HTTP::MakeHttpParameter("key", Key()));
-            Send("forget", "POST", Only, TFPracticeTracks::HighGround, false, Time);
+            Send("forget", "POST", Only, TFPracticeTracks::HighGround, false, -1, 0, Time);
         }
         else if (Now.Run.Num() > 0 && Time >= Now.NextTry)
         {
             Now.Tries++;
-            Send("run", "POST", Now.Run, Now.RunMode, Now.bRunRecoil, Time);
+            Send("run", "POST", Now.Run, Now.RunMode, Now.bRunRecoil, Now.RunGun, Now.RunInput, Time);
         }
         else if (Now.bLook)
         {
             Now.bLook = false;
-            Send("top", "GET", Start(Now.LookMode, Now.bLookRecoil), Now.LookMode, Now.bLookRecoil, Time);
+            FString Gun = Now.LookGun < 0 ? FString("") : TFPracticeGuns::Parts(Now.LookGun)[0];
+            FString Input = Now.LookInput == TFPracticeScore::Both ? FString("") : TFPracticeScore::InputName(Now.LookInput);
+            Send("top", "GET", Start(Now.LookMode, Now.bLookRecoil, Gun, Input), Now.LookMode, Now.bLookRecoil, Now.LookGun, Now.LookInput, Time);
         }
     }
 
-    void Send(const FString&in Kind, const FString&in Way, const TArray<FEmbarkHttpParameter>&in With, int32 Mode, bool bRecoil, float64 Time)
+    void Send(const FString&in Kind, const FString&in Way, const TArray<FEmbarkHttpParameter>&in With, int32 Mode, bool bRecoil, int32 Gun, int32 Input, float64 Time)
     {
         UTFPracticeBoardState Now = State();
         Now.Kind = Kind;
         Now.Mode = Mode;
         Now.bRecoil = bRecoil;
+        Now.Gun = Gun;
+        Now.Input = Input;
         Now.Since = Time;
         Now.Request = HTTP::CreateSimpleHttpRequest(Way, Address + Kind, With);
         if (Now.Request == nullptr)
@@ -212,7 +223,7 @@ namespace TFPracticeBoard
             return;
         Now.Count++;
         // The number makes every answer a new one, even if it says the same.
-        Link.Board = Digits(Now.Count) + "\t" + Now.Kind + "\t" + Digits(Now.Mode) + "\t" + (Now.bRecoil ? "1" : "0") + "\t" + Digits(Code) + "\n" + (bGood ? Text : FString(""));
+        Link.Board = Digits(Now.Count) + "\t" + Now.Kind + "\t" + Digits(Now.Mode) + "\t" + (Now.bRecoil ? "1" : "0") + "\t" + Digits(Code) + "\t" + Digits(Now.Gun) + "\t" + Digits(Now.Input) + "\n" + (bGood ? Text : FString(""));
         Link.ForceNetUpdate();
     }
 }
@@ -225,6 +236,8 @@ class UTFPracticeBoardView : UObject
     int32 Count = 0;
     int32 Mode = 0;
     bool bRecoil = false;
+    int32 Gun = -1;
+    int32 Input = 0;
     int32 Code = 0;
     // The player's own place, 0 = none, their points, and how many take part.
     int32 Place = 0;
@@ -233,6 +246,8 @@ class UTFPracticeBoardView : UObject
     TArray<int32> RowPoints;
     TArray<FString> RowNames;
     TArray<bool> RowMine;
+    // The weapon and the input of that run, if they are known.
+    TArray<FString> RowWith;
 }
 
 namespace TFPracticeBoardView
@@ -258,19 +273,22 @@ namespace TFPracticeBoardView
         Now.RowPoints.Empty();
         Now.RowNames.Empty();
         Now.RowMine.Empty();
+        Now.RowWith.Empty();
         TArray<FString> Lines;
         Raw.ParseIntoArray(Lines, "\n", true);
         if (Lines.Num() == 0)
             return true;
         TArray<FString> Head;
         Lines[0].ParseIntoArray(Head, "\t", true);
-        if (Head.Num() < 5)
+        if (Head.Num() < 7)
             return true;
         Now.Count = String::Conv_StringToInt(Head[0]);
         Now.Kind = Head[1];
         Now.Mode = String::Conv_StringToInt(Head[2]);
         Now.bRecoil = Head[3] == "1";
         Now.Code = String::Conv_StringToInt(Head[4]);
+        Now.Gun = String::Conv_StringToInt(Head[5]);
+        Now.Input = String::Conv_StringToInt(Head[6]);
         for (int32 Index = 2; Index < Lines.Num() && Now.RowNames.Num() < TFPracticeBoard::Rows; Index++)
         {
             TArray<FString> Cells;
@@ -281,14 +299,27 @@ namespace TFPracticeBoardView
                 Now.Points = String::Conv_StringToInt(Cells[1]);
                 Now.Total = String::Conv_StringToInt(Cells[2]);
             }
-            else if (Cells.Num() == 4)
+            else if (Cells.Num() >= 6)
             {
                 Now.RowPoints.Add(String::Conv_StringToInt(Cells[1]));
                 Now.RowNames.Add(Cells[2].Left(24));
                 Now.RowMine.Add(Cells[3] == "1");
+                Now.RowWith.Add(With(Cells[4], Cells[5]));
             }
         }
         return true;
+    }
+
+    FString With(const FString&in Item, const FString&in Input)
+    {
+        FString Text;
+        for (int32 Gun = 0; Gun < TFPracticeGuns::Count; Gun++)
+        {
+            if (TFPracticeGuns::Parts(Gun)[0] == Item)
+                Text = TFPracticeGuns::NameOf(Gun);
+        }
+        FString Device = Input == "pad" ? "controller" : (Input == "mnk" ? "mouse" : (Input == "mixed" ? "both" : ""));
+        return Text + (Text.IsEmpty() || Device.IsEmpty() ? "" : ", ") + Device;
     }
 
     // Why there is no list.

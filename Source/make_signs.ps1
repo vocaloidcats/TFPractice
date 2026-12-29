@@ -1,3 +1,4 @@
+# The third board (F4) is not used at the moment.
 # Draws the numbers and the boards of the practice range: Assets/T_Numbers.png and Assets/T_Boards.png.
 # Run it from the TFMods folder. make_range.py says which cell is which.
 Add-Type -AssemblyName System.Drawing

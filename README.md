@@ -1,6 +1,6 @@
-# TFPractice 1.10.0
+# TFPractice 1.10.2
 
-Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots, a recoil trainer and three tracking scenarios.
+Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots, a recoil trainer and seven aim scenarios.
 
 ## Download and update
 
@@ -49,15 +49,15 @@ A trusted mod can do anything your user account can do. It needs this because co
 
 ## The range
 
-Everything is in one place and always loaded, so you can walk everywhere. You start in the hall. Straight ahead is the recoil lane, 135 m long, with the distance to the wall written on the floor, the walls and the gates. The opening on the right leads to the bots' arena, 64 by 48 m. F2 and F3 take you there from anywhere. The scenarios have a hall of their own, which you reach with F7 or the menu.
+Everything is in one place and always loaded, so you can walk everywhere. You start in the hall. Straight ahead is the recoil lane, 135 m long, with the distance to the wall written on the floor, the walls and the gates. The opening on the right leads to the bots' arena, 64 by 48 m. F2 and F3 take you there from anywhere. The scenarios have a hall of their own, which you reach with F7 or the menu. A panel in the first hall says what the TFDuels and TFMGE servers cost.
 
 ## Moving bots
 
 Styles: strafing, dashing and jump pads. Turn on any combination; with more than one, each bot switches between them every few seconds. Only Light bots can dash, so with dashing on at least half of the bots are Light. Strafing and dashing bots also jump where a player would, for example at the end of a dash. You can also set their speed, number, distance, crouching, class and health (including unlimited), and give yourself unlimited health. Reloading can be off, normal, or custom: you set the time yourself, from 0.10 to 5 seconds, and the animation plays at the matching speed. The bow keeps its own time. **Commentators** under YOU mutes the voices that talk about your kills.
 
-**Tilted pads**: four pairs of tilted jump pads across the arena, each with a bot that jumps back and forth between them: a Light, a Medium, a Heavy, and a mega pair that is almost twice as long, with a bot of a random class. The nearer the pair, the flatter and quicker the flight. The pads throw as hard as in the real game. Turn each pair on or off in the menu; all are on at first. These bots do not count towards the number of bots, but your hits on them do count.
+**Tilted pads**: four pairs of tilted jump pads across the arena, each with a bot that jumps back and forth between them: a Light, a Medium, a Heavy, and a mega pair that is almost twice as long, with a bot of a random class. The nearer the pair, the flatter and quicker the flight. The pads throw as hard as in the real game. They are only there while the style JUMP PADS is on, and each pair can be turned off in the menu. These bots do not count towards the number of bots, but your hits on them do count.
 
-Every weapon of the game is under WEAPON in the menu, melee and the H+ Infuser too. The H+ Infuser has nothing to reload, so it never runs out. With a melee weapon the bots stay close, unless Distance is on MEDIUM or FAR. Each swing counts as one shot in your accuracy.
+Every weapon of the game is under WEAPON in the menu, melee and the H+ Infuser too. The H+ Infuser has nothing to reload: after 20 shots it is empty, and one second after your last shot it is full again (in the real game that takes 14 seconds). With Reloading on NEVER it does not run out. With a melee weapon the bots stay close, unless Distance is on MEDIUM or FAR. Each swing counts as one shot in your accuracy.
 
 ## Recoil trainer
 
@@ -82,21 +82,32 @@ The last spray stays on the panel, also while you reload, until you click or fir
 
 ## Scenarios
 
-Three tracking scenarios, built after the KovaaK's scenarios HighGroundTrack, PadTrack and UnderTrack (- THE FINALS) by **wa11p1per** and **M1dnightWerewolf**. All credit for the ideas goes to them.
+Seven scenarios, built after the KovaaK's scenarios of the same names. All credit for the ideas goes to their makers:
+
+- HighGroundTrack, PadTrack, UnderTrack and ControlSwitch (- THE FINALS): **wa11p1per** and **M1dnightWerewolf**
+- WiggleStrafes: **thundah**
+- gp close long strafes: **sini**, **razaplaza** and **mrg**
+- Air CELESTIAL: **patys**, **Whisper**, **DeA** and **Tammas**
+
+What they are like here:
 
 - **HighGroundTrack**: you stand on a balcony. A Heavy comes at you from far away, changes sides and passes below you, as fast as a Heavy sprints in the real game. (In KovaaK's it is faster.) The head counts double. Your best from before 1.9.3 starts over, because the bot was much faster then.
 - **PadTrack**: you stand in the middle. A bot of the Medium class jumps over you again and again, steering left and right in the air. It flies just like somebody who sprints onto a jump pad in the real game: about 16 m high, 19 m far, 2.5 seconds. (In KovaaK's it is a ball with other speeds.) The whole floor works as a pad.
 - **UnderTrack**: you fly from jump pad to jump pad, and a bot strafes on the ground below. The head counts three times. Misses cost points: the score is multiplied by the square root of your accuracy. Being in the air does not make your gun less accurate here: it shoots as if you stood on the ground.
+- **ControlSwitch**: five Heavies strafe in the air in front of you, as fast as a Heavy sprints in the real game. Hit one for 0.7 seconds and it moves somewhere else. The head counts double.
+- **WiggleStrafes**: a Medium right in front of you strafes left and right, quickly and unevenly.
+- **gp close long strafes**: a Medium takes long strafes around you, very close. This is the only one where you can walk.
+- **Air CELESTIAL**: you stand on a small platform in the air. Bots with jetpacks fly around below and beside you, one after the other.
 
-Hold fire to start. A run takes 60 seconds. You get 100 points per second while you hold fire with the crosshair on the target; damage does not matter, so every automatic gun can score the same. Ammo never runs out. **Recoil** under SCENARIOS in the menu is off at first, as in KovaaK's. Your best score is kept for each scenario, separately with and without recoil. The scores are not meant to be compared with those in KovaaK's: the bots have other bodies and the game has its own field of view.
+Hold fire to start. A run takes 60 seconds. You get 100 points per second while you hold fire with the crosshair on the target; damage does not matter, so every automatic gun can score the same. Ammo never runs out. **Recoil** under SCENARIOS in the menu is off at first, as in KovaaK's. Your best score is kept for each scenario, weapon and input (mouse or controller), separately with and without recoil. Bests from before 1.10.2 still count as your best of all weapons. The scores are not meant to be compared with those in KovaaK's: the bots have other bodies and the game has its own field of view.
 
 ## Online leaderboard
 
-There is a list for each scenario, one without recoil and one with it. The lists are in the menu and on https://duels.froggychair.org. **It is off until you turn it on**: F4 > LEADERBOARD > Take part. While it is off, the mod sends nothing and asks for nothing.
+For each scenario there is a list without recoil and one with it, and both can be narrowed down to one weapon and to mouse or controller. A run in which you used both only counts under all inputs. Runs from before 1.10.2 only count under all weapons and all inputs. The lists are in the menu and on https://duels.froggychair.org. **It is off until you turn it on**: F4 > LEADERBOARD > Take part. While it is off, the mod sends nothing and asks for nothing.
 
 While it is on:
 
-- After every finished run, the mod sends your name in the game, your points, how long you held fire, were on the target and were on the head, and a random number that marks your entries as yours. Your name and points are public.
+- After every finished run, the mod sends your name in the game, your points, the scenario, your weapon, whether you used mouse or controller, how long you held fire, were on the target and were on the head, and a random number that marks your entries as yours. Your name, points, weapon and input are public.
 - Only your best run per list counts. The panel shows your place after a run, the menu shows the ten best, the website the 50 best.
 - If the leaderboard cannot be reached, everything else works as before.
 

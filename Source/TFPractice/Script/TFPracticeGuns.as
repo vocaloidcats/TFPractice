@@ -103,7 +103,7 @@ namespace TFPracticeSets
     const int32 Slow = 19;
     // In the scenarios: 0 = the gun has no recoil, 1 = it has.
     const int32 Kick = 20;
-    // The bots on the tilted jump pads: Light, Medium, Heavy, mega. Each one is 0 = off or 1 = on.
+    // The bots on the tilted jump pads: Light, Medium, Heavy, mega. Each one is 0 = off or 1 = on, see RampOn.
     const int32 Ramps = 21;
     // The online leaderboards of the scenarios: 0 = off, nothing is sent, 1 = on.
     const int32 Online = 25;
@@ -134,6 +134,12 @@ namespace TFPracticeSets
     int32 StyleOption(int32 Style)
     {
         return Style == 0 ? Strafing : (Style == 1 ? Dashing : Pads);
+    }
+
+    // The tilted pads and their bots are only there while JUMP PADS is on.
+    bool RampOn(const TArray<int32>&in Values, int32 Index)
+    {
+        return Values[Pads] == 1 && Values[Ramps + Index] == 1;
     }
 
     // All styles that are on as one number: 1 for strafing, 2 for dashing, 4 for jump pads.

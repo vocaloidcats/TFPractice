@@ -1,5 +1,6 @@
 // Four bots that jump back and forth between two tilted jump pads across the arena: a Light, a
-// Medium, a Heavy, and a mega one that goes further. Each can be turned off in the menu. The pads
+// Medium, a Heavy, and a mega one that goes further. They belong to the style JUMP PADS, and each can be
+// turned off in the menu. The pads
 // are the game's own; the blocks under them are part of the level, see make_range.py. Runs on the
 // server, except for ShowBlocks.
 
@@ -86,7 +87,7 @@ namespace TFPracticeRamps
 
     bool IsOn(int32 Index)
     {
-        return TFPracticeCore::Option(TFPracticeSets::Ramps + Index) == 1;
+        return TFPracticeCore::Option(TFPracticeSets::Pads) == 1 && TFPracticeCore::Option(TFPracticeSets::Ramps + Index) == 1;
     }
 
     int32 IndexOf(const AController Controller)
@@ -332,7 +333,7 @@ namespace TFPracticeRamps
             return;
         FString Shown;
         for (int32 Index = 0; Index < Count; Index++)
-            Shown += Settings[TFPracticeSets::Ramps + Index] == 1 ? "1" : "0";
+            Shown += TFPracticeSets::RampOn(Settings, Index) ? "1" : "0";
         // The block itself is gone after joining another game.
         if (Shown == State().Shown && State().Block.Get() != nullptr)
             return;
@@ -350,7 +351,7 @@ namespace TFPracticeRamps
                 Start.Append(Index);
                 if (!Name.StartsWith(Start + "_"))
                     continue;
-                bool bOn = Settings[TFPracticeSets::Ramps + Index] == 1;
+                bool bOn = TFPracticeSets::RampOn(Settings, Index);
                 Part.SetActorHiddenInGame(!bOn);
                 Part.SetActorEnableCollision(bOn);
                 State().Block = Part;

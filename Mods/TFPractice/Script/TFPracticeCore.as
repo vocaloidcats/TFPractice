@@ -14,6 +14,18 @@ class ATFPracticeLink : AActor
     // The bot in the recoil lane, if the player wants one, or the one of the scenario.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     APawn Target;
+    // The four extra bots of ControlSwitch.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    APawn Other1;
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    APawn Other2;
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    APawn Other3;
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    APawn Other4;
+    // How often each of these five was shot down in the scenarios, see TFPracticeFlock.as.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    FString Downs;
     // The last answer of the leaderboard, see TFPracticeBoard.as.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     FString Board;
@@ -39,19 +51,28 @@ class ATFPracticeLink : AActor
             TFPracticeCore::ClearStats();
     }
 
-    // A finished run in a scenario, times in hundredths of a second.
+    // The player shot a bot of a scenario down.
     UFUNCTION(Server, BlueprintCallable)
-    void ServerRun(int32 Track, bool bRecoil, int32 Points, int32 Fire, int32 On, int32 Head)
+    void ServerDown(int32 Index, int32 Before)
     {
-        if (TFPracticeBoard::IsFrom(this))
-            TFPracticeBoard::AddRun(Track, bRecoil, Points, Fire, On, Head);
+        if (System::IsServer() && this == TFPracticeCore::State().Link.Get())
+            TFPracticeFlock::Down(Index, Before);
     }
 
+    // A finished run in a scenario, times in hundredths of a second.
     UFUNCTION(Server, BlueprintCallable)
-    void ServerLook(int32 Track, bool bRecoil)
+    void ServerRun(int32 Track, bool bRecoil, int32 Gun, int32 Input, int32 Points, int32 Fire, int32 On, int32 Head)
     {
         if (TFPracticeBoard::IsFrom(this))
-            TFPracticeBoard::Look(Track, bRecoil);
+            TFPracticeBoard::AddRun(Track, bRecoil, Gun, Input, Points, Fire, On, Head);
+    }
+
+    // Gun -1 is all weapons, Input 0 is mouse and controller.
+    UFUNCTION(Server, BlueprintCallable)
+    void ServerLook(int32 Track, bool bRecoil, int32 Gun, int32 Input)
+    {
+        if (TFPracticeBoard::IsFrom(this))
+            TFPracticeBoard::Look(Track, bRecoil, Gun, Input);
     }
 
     UFUNCTION(Server, BlueprintCallable)
@@ -145,10 +166,12 @@ namespace TFPracticeCore
     {
         if (Spot.Y < TFPracticeTracks::HallFrom)
             return TFPracticeTracks::IsTrack(Before) ? Before : TFPracticeTracks::HighGround;
-        // Half a metre of play, so that it does not flicker for somebody on the line.
-        if (Spot.X < (Before == 0 ? 50.0 : (Before == 1 ? 170.0 : -50.0)))
-            return 0;
-        return Spot.Y > 1600.0 ? 1 : 2;
+        // The line to the arena is the middle of the doorway, the one to the lane is where the lane begins.
+        int32 Place = Spot.Y > 1600.0 ? 1 : 2;
+        float64 Line = Place == 1 ? 220.0 : 0.0;
+        // Half a metre of play on both sides, so that it does not flicker for somebody on the line:
+        // going in counts later than going out.
+        return Spot.X < (Before == Place ? Line - 50.0 : Line + 50.0) ? 0 : Place;
     }
 
     // Where a player who is taken somewhere arrives. They look along the X axis.
@@ -176,7 +199,7 @@ namespace TFPracticeCore
     void SetMode(AController From, int32 Wanted)
     {
         UTFPracticeCoreState Now = State();
-        if (From == nullptr || From != Now.Player.Get() || Wanted < 1 || Wanted > TFPracticeTracks::Under)
+        if (From == nullptr || From != Now.Player.Get() || Wanted < 1 || (Wanted > 2 && !TFPracticeTracks::IsTrack(Wanted)))
             return;
         Now.Mode = Wanted;
         ClearStats();
@@ -306,8 +329,8 @@ namespace TFPracticeCore
             return;
         }
         Now.Mode = PlaceOf(Body.GetActorLocation(), Now.Mode);
-        // A gadget has nothing to reload with, and in the scenarios nobody should have to.
-        bool bInfinite = bTrack || Option(TFPracticeSets::Reload) == 0 || TFPracticeGuns::IsGadget(Option(TFPracticeSets::Gun));
+        // In the scenarios nobody should have to reload.
+        bool bInfinite = bTrack || Option(TFPracticeSets::Reload) == 0;
         if (Body.bInfiniteAmmo != bInfinite)
         {
             Body.bInfiniteAmmo = bInfinite;
@@ -342,8 +365,19 @@ namespace TFPracticeCore
         Stats += "\t";
         Stats.Append(FMath::RoundToInt(Now.Damage));
         APawn Target = BodyOf(Now.Target.Get());
-        if (Link.Mode == Now.Mode && Link.Stats == Stats && Link.Target == Target)
+        FString Downs = TFPracticeFlock::DownsText();
+        APawn Other1 = TFPracticeFlock::InPlay(1);
+        APawn Other2 = TFPracticeFlock::InPlay(2);
+        APawn Other3 = TFPracticeFlock::InPlay(3);
+        APawn Other4 = TFPracticeFlock::InPlay(4);
+        if (Link.Mode == Now.Mode && Link.Stats == Stats && Link.Target == Target && Link.Downs == Downs
+            && Link.Other1 == Other1 && Link.Other2 == Other2 && Link.Other3 == Other3 && Link.Other4 == Other4)
             return;
+        Link.Other1 = Other1;
+        Link.Other2 = Other2;
+        Link.Other3 = Other3;
+        Link.Other4 = Other4;
+        Link.Downs = Downs;
         Link.Target = Target;
         Link.Mode = Now.Mode;
         Link.Stats = Stats;
@@ -384,10 +418,12 @@ namespace TFPracticeCore
             ClearStats();
         }
         TFPracticeTarget::Update(GameState);
+        TFPracticeFlock::Update(GameState);
         TFPracticeBots::Update(GameState);
         TFPracticeRamps::Update(GameState);
         Option(0);
         TFPracticeRamps::ShowBlocks(Now.Settings);
+        TFPracticeTracks::ShowPlatform(Now.Mode);
         TFPracticeSlow::Update_Server();
         TFPracticeBoard::Update();
         TFPracticeHitreg::Report();

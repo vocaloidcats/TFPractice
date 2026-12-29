@@ -1,0 +1,9 @@
+{
+ "kind": "texture",
+ "package": "/TFPractice/Textures/T_Billboard",
+ "source": "T_Billboard.dds",
+ "srgb": true,
+ "generateMips": true,
+ "addressX": "TA_Clamp",
+ "addressY": "TA_Clamp"
+}

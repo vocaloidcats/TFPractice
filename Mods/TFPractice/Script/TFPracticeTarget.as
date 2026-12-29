@@ -10,9 +10,10 @@ namespace TFPracticeTarget
         return FVector(TFPracticeCore::TargetX - 55.0, 0.0, 120.0);
     }
 
+    // This one, or one of the extra bots of ControlSwitch. None of them can die.
     bool IsTarget(const AController Controller)
     {
-        return Controller != nullptr && Controller == TFPracticeCore::State().Target.Get();
+        return Controller != nullptr && (Controller == TFPracticeCore::State().Target.Get() || TFPracticeFlock::IndexOf(Controller) > 0);
     }
 
     bool IsUsable(const AAIBotController Bot)
@@ -25,11 +26,11 @@ namespace TFPracticeTarget
         return TFPracticeTracks::NeedsBot(Mode) || (Mode == 2 && TFPracticeCore::Option(TFPracticeSets::Target) == 1);
     }
 
-    // A corner of the hall of the scenarios. It is 300 m away from everything else, and in the
-    // scenarios themselves the bot is always in use.
-    FVector Parking()
+    // On a platform behind the wall of the scenario hall, where nobody can see it. Keep in step with
+    // make_range.py. The extra bots of ControlSwitch stand beside this one.
+    FVector Parking(int32 Index = 0)
     {
-        return TFPracticeTracks::Hall + FVector(-3300.0, 3300.0, 90.0);
+        return TFPracticeTracks::Hall + FVector(float64(Index) * 200.0 - 400.0, 7000.0, 100.0);
     }
 
     void Find()
@@ -100,8 +101,9 @@ namespace TFPracticeTarget
         {
             bool bTrack = Mode != 2;
             FVector Place = bTrack ? TFPracticeTracks::BotSpot(Mode) : Spot();
-            // The Heavy is about as wide as the targets in the scenarios. Jump pads belong to the Medium.
-            bool bHeavy = bTrack && Mode != TFPracticeTracks::Pad;
+            // The Heavy is about as wide as the targets in the scenarios. Jump pads belong to the
+            // Medium, and the two on the ground right in front of the player are after slim ones.
+            bool bHeavy = bTrack && Mode != TFPracticeTracks::Pad && Mode != TFPracticeTracks::Wiggle && Mode != TFPracticeTracks::Long;
             TFPracticeCore::Equip(Bot, bHeavy ? EArchetypeSize::Heavy : EArchetypeSize::Medium, bHeavy ? "LMG_LewisGun_01" : "AssaultRifle_01", "");
             State.TargetMode = Mode;
             State.bTargetParked = false;

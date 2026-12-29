@@ -25,6 +25,11 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
     // The leaderboard on the screen, and which one was asked for last.
     private int32 BoardTrack = TFPracticeTracks::HighGround;
     private bool bBoardKick = false;
+    // -1 = all weapons, and 0 = all inputs.
+    private int32 BoardGun = -1;
+    private int32 BoardInput = 0;
+    // The list of weapons to choose from is open.
+    private bool bBoardGuns = false;
     private bool bAsking = false;
     private int32 AskedAfter = 0;
     // 1 = clicked once, 2 = asked, 3 = done, 4 = did not work
@@ -250,6 +255,12 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 AddButton("BoardTrack" + Menu.Number(Index));
             AddButton("BoardKick0");
             AddButton("BoardKick1");
+            for (int32 Index = 0; Index < 3; Index++)
+                AddButton("BoardInput" + Menu.Number(Index));
+            AddButton("BoardGunOpen");
+            AddButton("BoardGunAll");
+            for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)
+                AddButton("BoardGun" + Menu.Number(Index));
             AddButton("BoardForget");
             for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)
                 AddButton("Gun" + Menu.Number(Index));
@@ -386,6 +397,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 // The one they are playing.
                 BoardTrack = TFPracticeTracks::IsTrack(Link.Mode) ? Link.Mode : BoardTrack;
                 bBoardKick = Settings[TFPracticeSets::Kick] == 1;
+                BoardInput = TFPracticeScore::InputNow(Local);
+                bBoardGuns = false;
                 Ask();
             }
             return;
@@ -396,6 +409,19 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 BoardTrack = TFPracticeTracks::HighGround + After(Name, "BoardTrack");
             else if (After(Name, "BoardKick") >= 0)
                 bBoardKick = After(Name, "BoardKick") == 1;
+            else if (After(Name, "BoardInput") >= 0)
+                BoardInput = After(Name, "BoardInput");
+            else if (Name == "BoardGunOpen")
+            {
+                bBoardGuns = !bBoardGuns;
+                bRedraw = true;
+                return;
+            }
+            else if (Name.StartsWith("BoardGun"))
+            {
+                BoardGun = After(Name, "BoardGun");
+                bBoardGuns = false;
+            }
             else if (Forgetting != 2)
             {
                 Forgetting = Forgetting == 1 ? 2 : 1;
@@ -430,6 +456,13 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         else if (After(Name, "Ramp") >= 0)
         {
             int32 Option = TFPracticeSets::Ramps + After(Name, "Ramp");
+            if (Settings[TFPracticeSets::Pads] == 0)
+            {
+                // All four look off then: this turns on just the one that was clicked.
+                for (int32 Index = 0; Index < TFPracticeRamps::Count; Index++)
+                    Settings[TFPracticeSets::Ramps + Index] = 0;
+                Settings[TFPracticeSets::Pads] = 1;
+            }
             Settings[Option] = 1 - Settings[Option];
         }
         else if (After(Name, "Time") >= 0)
@@ -473,7 +506,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         bAsking = Settings[TFPracticeSets::Online] == 1;
         AskedAfter = TFPracticeBoardView::State().Count;
         if (bAsking)
-            Link.ServerLook(BoardTrack, bBoardKick);
+            Link.ServerLook(BoardTrack, bBoardKick, BoardGun, BoardInput);
     }
 
     private void UpdateBoard()
@@ -499,8 +532,26 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             ShowChoice("BoardTrack" + Menu.Number(Index), BoardTrack == TFPracticeTracks::HighGround + Index);
         ShowChoice("BoardKick0", !bBoardKick);
         ShowChoice("BoardKick1", bBoardKick);
+        for (int32 Index = 0; Index < 3; Index++)
+            ShowChoice("BoardInput" + Menu.Number(Index), BoardInput == Index);
+        FString Weapon = BoardGun < 0 ? FString("ALL WEAPONS") : TFPracticeGuns::NameOf(BoardGun).ToUpper();
+        Menu.Put("BoardGunOpenText", "WEAPON: " + Weapon);
+        Menu.Put("BoardGunSign", bBoardGuns ? "CLOSE" : "CHANGE");
+        Menu.ShowPlain("BoardGunOpen", Over("BoardGunOpen"));
+        Menu.ShowArea("BoardGuns", bBoardGuns);
+        Menu.ShowArea("BoardList", !bBoardGuns);
+        if (bBoardGuns)
+        {
+            ShowChoice("BoardGunAll", BoardGun < 0);
+            for (int32 Gun = 0; Gun < TFPracticeGuns::Count; Gun++)
+            {
+                Menu.Put("BoardGun" + Menu.Number(Gun) + "Text", TFPracticeGuns::NameOf(Gun).ToUpper());
+                ShowChoice("BoardGun" + Menu.Number(Gun), BoardGun == Gun);
+            }
+            return;
+        }
         // An answer to something else does not belong here.
-        bool bFits = bOn && Now.Count > 0 && Now.Mode == BoardTrack && Now.bRecoil == bBoardKick && Now.Kind != "forget";
+        bool bFits = bOn && Now.Count > 0 && Now.Mode == BoardTrack && Now.bRecoil == bBoardKick && Now.Gun == BoardGun && Now.Input == BoardInput && Now.Kind != "forget";
         if (bFits && Now.Count > AskedAfter)
             bAsking = false;
         bool bGood = bFits && !bAsking && Now.Code == 200;
@@ -525,6 +576,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             bool bMine = bThere && Now.RowMine[Index];
             Menu.Put("BoardPlace" + Row, Menu.Number(Index + 1), bMine ? "Y100" : (bThere ? "W75" : "W25"));
             Menu.Put("BoardName" + Row, bThere ? Now.RowNames[Index] : FString("-"), bMine ? "Y100" : (bThere ? "W100" : "W25"));
+            Menu.Put("BoardWith" + Row, bThere ? Now.RowWith[Index] : FString(""), "W50");
             Menu.Put("BoardPoints" + Row, bThere ? Menu.Number(Now.RowPoints[Index]) : FString(""), bMine ? "Y100" : "W100");
         }
         Menu.ShowPlain("BoardForget", Over("BoardForget"));
@@ -577,7 +629,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 Note += " Only Light bots can dash, so at least half of them are Light.";
             Menu.Put("StyleNote", Note);
             for (int32 Index = 0; Index < TFPracticeRamps::Count; Index++)
-                ShowChoice("Ramp" + Menu.Number(Index), Settings[TFPracticeSets::Ramps + Index] == 1);
+                ShowChoice("Ramp" + Menu.Number(Index), TFPracticeSets::RampOn(Settings, Index));
+            Menu.Put("RampHint", Settings[TFPracticeSets::Pads] == 1 ? "A bot each, padding back and forth." : "Only there while JUMP PADS is on.");
             ShowOptions(0, 5);
             Menu.ShowMain("StartBots", "GO TO THE BOTS", Over("StartBots"));
         }
@@ -605,7 +658,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
             {
                 FString Row = Menu.Number(Index);
-                Menu.Put("TrackBest" + Row, Menu.Number(TFPracticeScore::BestOf(TFPracticeTracks::HighGround + Index, Settings[TFPracticeSets::Kick] == 1)));
+                Menu.Put("TrackBest" + Row, Menu.Number(TFPracticeScore::BestOfAll(TFPracticeTracks::HighGround + Index, Settings[TFPracticeSets::Kick] == 1)));
                 Menu.ShowMain("StartTrack" + Row, "PLAY", Over("StartTrack" + Row));
             }
         }
@@ -630,9 +683,20 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         if (!System::IsValid(Local) || !TFPracticeCore::IsHere(Local.GetWorld()))
             return;
         LookUp(Local, DeltaTime);
+        TFPracticeLoading::Update(Local, DeltaTime);
         TFPracticeRamps::ShowBlocks(TFPracticeTrainer::State().Settings);
         TFPracticeTrainer::State().Mode = System::IsValid(Link) ? Link.Mode : 0;
         TFPracticeTrainer::State().Dummy = System::IsValid(Link) ? Link.Target : nullptr;
+        TFPracticeTrainer::State().Others.Empty();
+        TFPracticeTracks::ShowPlatform(TFPracticeTrainer::State().Mode);
+        if (System::IsValid(Link))
+        {
+            TFPracticeTrainer::State().Downs = Link.Downs;
+            TFPracticeTrainer::State().Others.Add(Link.Other1);
+            TFPracticeTrainer::State().Others.Add(Link.Other2);
+            TFPracticeTrainer::State().Others.Add(Link.Other3);
+            TFPracticeTrainer::State().Others.Add(Link.Other4);
+        }
         TFPracticeTrainer::State().Link = Link;
         if (!System::IsValid(Link))
         {
@@ -642,10 +706,12 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         }
         UpdateSettings(DeltaTime);
         UpdateBoard();
-        if (!bWelcomed && Cast<ADiscoveryCharacter>(Local.GetControlledPawn()) != nullptr)
+        // Not before the loading screen is gone: the menu takes the mouse, and the game is still
+        // changing screens then.
+        if (!bWelcomed && TFPracticeLoading::State().bInside && Cast<ADiscoveryCharacter>(Local.GetControlledPawn()) != nullptr)
         {
             Standing += DeltaTime;
-            if (Standing > 1.5f)
+            if (Standing > 0.5f)
             {
                 bWelcomed = true;
                 if (Link.Mode == 0 && !bOpen)
@@ -671,7 +737,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         else if (Local.WasInputKeyJustPressed(EKeys::F7))
         {
             if (TFPracticeTracks::IsTrack(Link.Mode))
-                Track = Link.Mode == TFPracticeTracks::Under ? TFPracticeTracks::HighGround : Link.Mode + 1;
+                Track = TFPracticeTracks::IsTrack(Link.Mode + 1) ? Link.Mode + 1 : TFPracticeTracks::HighGround;
             Start(Track);
         }
         else if (TFPracticeTracks::IsTrack(Link.Mode) && Local.WasInputKeyJustPressed(EKeys::F5))

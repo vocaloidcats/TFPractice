@@ -1,6 +1,9 @@
-// The three tracking scenarios, after the KovaaK's scenarios HighGroundTrack, PadTrack and
-// UnderTrack (- THE FINALS) by wa11p1per and M1dnightWerewolf. This file: where everything is, how
-// the player is held or thrown from pad to pad, and the bot. The clock and the points are on the player's own PC, see TFPracticeScore.as.
+// The scenarios, after KovaaK's scenarios of the same names. HighGroundTrack, PadTrack, UnderTrack and
+// ControlSwitch (- THE FINALS) are by wa11p1per and M1dnightWerewolf, WiggleStrafes by thundah, gp
+// close long strafes by sini, razaplaza and mrg, and Air CELESTIAL by patys, Whisper, DeA and Tammas.
+// This file: where everything is, how the player is held or thrown from pad to pad, and the bot of the
+// first three. The others are in TFPracticeFlock.as. The clock and the points are on the player's own
+// PC, see TFPracticeScore.as.
 
 class UTFPracticeTracksState : UObject
 {
@@ -14,6 +17,9 @@ class UTFPracticeTracksState : UObject
     FVector Way;
     // For HighGroundTrack: it starts again out there.
     bool bFresh = true;
+    // The platform in the air of Air CELESTIAL: whether it is there, and one part of it.
+    bool bPlatform = false;
+    TWeakObjectPtr<AStaticMeshActor> Platform;
 }
 
 namespace TFPracticeTracks
@@ -22,7 +28,15 @@ namespace TFPracticeTracks
     const int32 HighGround = 3;
     const int32 Pad = 4;
     const int32 Under = 5;
-    const int32 Count = 3;
+    const int32 Switch = 6;
+    const int32 Wiggle = 7;
+    const int32 Long = 8;
+    const int32 Celestial = 9;
+    const int32 Count = 7;
+    const FString Names = "HIGHGROUNDTRACK|PADTRACK|UNDERTRACK|CONTROLSWITCH|WIGGLESTRAFES|GP CLOSE LONG STRAFES|AIR CELESTIAL";
+    // What each is called in the saved scores and on the server, see board.py. The number goes up
+    // when a scenario changes so much that old points cannot be compared any more.
+    const FString Keys = "highground3|pad2|under1|switch1|wiggle1|longstrafes1|celestial1";
 
     // Middle of the hall, on the floor. Keep in step with make_range.py.
     const FVector Hall(4000.0, -30000.0, 0.0);
@@ -77,12 +91,24 @@ namespace TFPracticeTracks
 
     bool IsTrack(int32 Mode)
     {
-        return Mode >= HighGround && Mode <= Under;
+        return Mode >= HighGround && Mode < HighGround + Count;
     }
 
     FString NameOf(int32 Mode)
     {
-        return Mode == HighGround ? "HIGHGROUNDTRACK" : (Mode == Pad ? "PADTRACK" : "UNDERTRACK");
+        return Part(Names, Mode);
+    }
+
+    FString KeyOf(int32 Mode)
+    {
+        return Part(Keys, Mode);
+    }
+
+    FString Part(const FString&in Line, int32 Mode)
+    {
+        TArray<FString> Parts;
+        Line.ParseIntoArray(Parts, "|", true);
+        return Parts[FMath::Clamp(Mode - HighGround, 0, Count - 1)];
     }
 
     // In the order the player gets to them: there and back over the middle, with a corner between.
@@ -95,18 +121,23 @@ namespace TFPracticeTracks
 
     FVector SpotOf(int32 Mode)
     {
-        if (Mode == HighGround)
+        if (Mode == HighGround || Mode == Switch)
             return Hall + Balcony + FVector(0.0, 0.0, 100.0);
+        if (Mode == Celestial)
+            return Hall + FVector(0.0, 0.0, TFPracticeFlock::PlatformTop + 100.0);
+        if (Mode == Long)
+            return Hall + FVector(TFPracticeFlock::LongStart * -0.5, 0.0, 110.0);
         return (Mode == Under ? PadSpot(0) : Hall) + FVector(0.0, 0.0, 110.0);
     }
 
-    // The player cannot walk here, but a melee weapon or an explosion can move them.
+    // Except in gp close long strafes the player cannot walk here, but a melee weapon or an explosion
+    // can move them.
     bool IsAstray(int32 Mode, const FVector&in Spot)
     {
         FVector Off = Spot - SpotOf(Mode);
-        if (Mode == Under)
+        if (Mode == Under || Mode == Long)
             return FMath::Abs(Spot.X - Hall.X) > 3950.0 || FMath::Abs(Spot.Y - Hall.Y) > 3950.0;
-        return Off.Size() > (Mode == HighGround ? 150.0 : 300.0);
+        return Off.Size() > (Mode == HighGround || Mode == Switch || Mode == Celestial ? 150.0 : 300.0);
     }
 
     // The speed that takes somebody from here to the next pad. Only depends on where they are, so
@@ -149,7 +180,7 @@ namespace TFPracticeTracks
     void AfterStaticParams(ACharacter Character, FEmbarkMovementParamsStatic&inout Statics)
     {
         int32 Mode = ModeOf(Character);
-        if (Mode == 0)
+        if (Mode == 0 || Mode == Long)
             return;
         // Held in place, like in the scenarios.
         Statics.InputVector = FVector::ZeroVector;
@@ -189,10 +220,13 @@ namespace TFPracticeTracks
         State().Speed = FVector::ZeroVector;
         State().SideUntil = 0.0;
         State().DepthUntil = 0.0;
+        TFPracticeFlock::Start(0);
     }
 
     FVector BotSpot(int32 Mode)
     {
+        if (Mode > Under)
+            return TFPracticeFlock::Spot(Mode, 0);
         if (Mode == Under)
             return Hall + FVector(0.0, 0.0, 120.0);
         if (Mode == Pad)
@@ -322,32 +356,59 @@ namespace TFPracticeTracks
         Body.LaunchCharacter(Now.Speed, true, true);
     }
 
-    // UnderTrack: as fast on its feet as in the scenario, in every direction.
-    void Tune(ADiscoveryCharacter Body)
+    // As fast on its feet as in the scenario, in every direction.
+    void Tune(ADiscoveryCharacter Body, float64 Fast, float64 Power)
     {
-        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::RunForwardSpeedName, RunSpeed);
-        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::RunStrafingSpeedName, RunSpeed);
-        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::RunBackpedalingSpeedName, RunSpeed);
-        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::BaseGroundAccelerationName, RunPush);
-        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::BrakingDecelerationName, RunPush);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::RunForwardSpeedName, Fast);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::RunStrafingSpeedName, Fast);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::RunBackpedalingSpeedName, Fast);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::BaseGroundAccelerationName, Power);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::BrakingDecelerationName, Power);
+    }
+
+    // The platform of Air CELESTIAL is part of the level, but it would stand in the way of all other scenarios. On the
+    // server and on the player's PC.
+    void ShowPlatform(int32 Mode)
+    {
+        UTFPracticeTracksState Now = State();
+        // The part itself is gone after joining another game.
+        if (Now.Platform.Get() != nullptr && Now.bPlatform == (Mode == Celestial))
+            return;
+        Now.bPlatform = Mode == Celestial;
+        TArray<AStaticMeshActor> All;
+        GetAllActorsOfClass(All);
+        for (AStaticMeshActor Part : All)
+        {
+            if (!Part.GetName().ToString().StartsWith("Platform_"))
+                continue;
+            Part.SetActorHiddenInGame(!Now.bPlatform);
+            Part.SetActorEnableCollision(Now.bPlatform);
+            Now.Platform = Part;
+        }
     }
 
     // The bot's controller calls this every tick, see TFPracticeBots.as.
     //@HookPrefix(AAIBotController::ReleaseStalePrimaryFire_Server)
     void BeforeReleaseStalePrimaryFire(AAIBotController __instance)
     {
-        if (!TFPracticeCore::IsHere(__instance.GetWorld()) || !TFPracticeTarget::IsTarget(__instance))
+        if (!TFPracticeCore::IsHere(__instance.GetWorld()) || __instance != TFPracticeCore::State().Target.Get())
             return;
         int32 Mode = TFPracticeCore::State().Mode;
         ADiscoveryCharacter Body = TFPracticeCore::BodyOf(__instance);
         // Nothing pulls it down there, so without this it would fly on for ever.
-        if (Body != nullptr && (Mode != HighGround || TFPracticeCore::State().bTargetParked) && TFPracticeCore::State().TargetMode == HighGround)
+        int32 Made = TFPracticeCore::State().TargetMode;
+        if (Body != nullptr && (Mode != Made || TFPracticeCore::State().bTargetParked) && TFPracticeFlock::IsFlying(Made))
             // A launch of exactly nothing would be ignored.
             Body.LaunchCharacter(FVector(0.1, 0.0, 0.0), true, true);
         if (Body == nullptr || !NeedsBot(Mode) || TFPracticeCore::State().bTargetNeedsSpawn || TFPracticeCore::State().TargetMode != Mode)
             return;
+        if (Mode > Under)
+        {
+            TFPracticeFlock::Move(0, __instance, Body, Mode);
+            return;
+        }
         if (Mode == Under)
-            Tune(Body);
+            Tune(Body, RunSpeed, RunPush);
         MoveBot(__instance, Body, Mode);
     }
 }

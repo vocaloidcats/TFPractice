@@ -49,6 +49,7 @@ def gantry(x,post=1330,z=600):
 
 # The four pairs of tilted jump pads: how much they lean, and how far they are from the middle of the arena.
 # Keep in step with TFPracticeRamps.as, which puts the pads on them and hides those that are off.
+PICTURE=3360   # height of the panel's picture, as make_billboard.ps1 prints it (2048 wide)
 RAMPS=((45,-1300),(40,300),(35,1900),(25,2600))
 def ramp(i):
     lean,row=RAMPS[i]; a=math.radians(lean); s,c=math.sin(a),math.cos(a)
@@ -60,8 +61,8 @@ def ramp(i):
         own("SM_Cube"+mat,mx+row,my+side*y,z,yaw=90*side,pitch=lean,scale=[length/100,width/100,thick/100],solid=solid,name=f"Ramp{i}_{k}_{side}")
     for side in (-1,1):
         slab("Top",side,"Dark",0,300,300,20); slab("Rim",side,"Yellow",-5,312,312,10,False)
-        # What holds it up at the high end.
-        h=300*s-4; b=own("SM_CubeDark",mx+row,my+side*(far/2+150*c-14),0,scale=[2.6,.2,h/100],name=f"Ramp{i}_Back_{side}")
+        # What it rests on, closed on all sides.
+        own(f"SM_Wedge{i}",mx+row,my+side*far/2,0,yaw=90*side,name=f"Ramp{i}_Wedge_{side}")
 
 def hall():
     """One open hall for the three scenarios, 80 x 80 m. See TFPracticeTracks.as for the spots."""
@@ -86,6 +87,10 @@ def hall():
         block("Dark",cx+x,cy+y,-19,520,520,20.5,False); block("Yellow",cx+x,cy+y,-19,440,440,21.5,False); block("Dark",cx+x,cy+y,-19,380,380,22.5,False); block("Yellow",cx+x,cy+y,-19,120,120,23.5,False)
     for i in range(36):
         a=math.radians(i*10); own("SM_CubeYellow",cx+780*math.cos(a),cy+780*math.sin(a),-9,i*10+90,scale=[.95,.1,.105],solid=False)
+    # Air CELESTIAL: the player stands on a small platform in the air. The mod only shows it there, by its name.
+    for k,(mat,z,w,h) in enumerate((("Dark",1048,288,48),("Dark",1096,192,56),("Yellow",1128,200,10))): own("SM_Cube"+mat,cx,cy,z,scale=[w/100,w/100,h/100],name=f"Platform_{k}")
+    # Where the bots wait, behind the wall.
+    block("Dark",cx,cy+7000,-50,1400,600,50)
     # The hall is only for looking at: its walls must not darken the floor.
     for a in actors[first:]:
         if a["mesh"].split(".")[-1].startswith("SM_Cube") and a["location"][2]>=800: a["componentProperties"]={"CastShadow":False}
@@ -132,7 +137,10 @@ def level():
     # ---- Hub ----
     gantry(0); block("Dark",-14,0,390,8,820,220); own("SM_Board0",-19,0,500,0,90,solid=False)
     own("SM_Board1",192,DOOR+G/2,500,0,90,scale=[.95,.95,1],solid=False)
-    own("SM_Board2",192,1690,300,0,90,scale=[.68,.68,1],solid=False)
+    # The panel between the lane and the door to the bots, flat on the wall: that is even from y 1450 to 1985 and z 60 to 740.
+    # The picture is 320 cm wide, with a frame of 8 cm.
+    high=320*PICTURE/2048
+    block("Dark",195,1717,72,12,336,high+16); own("SM_Billboard",188.5,1717,80+high/2,0,90,solid=False,name="Billboard")
     own("SM_Board3",800,-1392,300,-90,90,scale=[.8,.8,1],solid=False)
     block("Yellow",0,0,-9,16,2400,10,False)
     for i,y in enumerate((-800,800,1600,3200)): sponsor(i+2,-2597,y,-90)
