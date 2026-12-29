@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "TFPractice",
-  "version": "1.9.3",
+  "version": "1.10.0",
   "description": "Singleplayer practice range: movement bots, a recoil trainer for every gun and tracking scenarios.",
   "target": "discovery-12.01-1439418",
   "side": "both",

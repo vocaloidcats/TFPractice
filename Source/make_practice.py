@@ -97,7 +97,7 @@ f=size("FactsSize",f,280,slot=at(1,.44,-EDGE,0,1,.5)); out("WBP_Facts",[f])
 # Right side: the scenarios.
 def line(i,name): return box(f"Track{i}",row(f"TrackLine{i}",[text(f"TrackName{i}","SO16","W75",name,slot=hs(1)),text(f"TrackValue{i}","SA20","W100","","Right",hs(0))]),pad(0,9),"-","0")
 t=box("Track",col("TrackList",[text("TrackTitle","SA16","W50",slot=below(14)),row("TrackBig",[text("TrackPoints","SA48","W100",slot=hs(0,v="VAlign_Bottom")),text("TrackPointsName","SO16","W75","points",slot=hs(1,pad(10,0,0,2),"VAlign_Bottom"))],below(12)),rule("TrackRule","W25",1,below(5)),
-    *[line(i,n) for i,n in enumerate(("Time left","On target","Of that on the head","Best"))],text("TrackHint","SO16","W75",slot=below(8,8))]),pad(20,18,20,10),"K50")
+    *[line(i,n) for i,n in enumerate(("Time left","On target","Of that on the head","Best"))],text("TrackHint","SO16","W75",slot=below(8,8)),text("TrackOnline","SO16","Y100",slot=below(8))]),pad(20,18,20,10),"K50")
 t=size("TrackSize",t,280,slot=at(1,.44,-EDGE,0,1,.5)); out("WBP_Track",[t])
 
 # Right side: the recoil trainer. The script moves the dots and changes their size.
@@ -143,6 +143,11 @@ def track(i,name,about): return box(f"TrackCard{i}",row(f"TrackCardLine{i}",[col
     col(f"TrackBestBox{i}",[text(f"TrackBest{i}","SA24","W100","-","Right"),text(f"TrackBestName{i}","SO16","W50","best","Right",below(0,6))],hs(0,pad(16,0,20,0))),button(f"StartTrack{i}","PLAY",pad(26,14),hs(0),kind="main")]),pad(16,14,12,14),"W5",slot=below(8))
 tracks=col("Page4",[*heading("Tracks","SCENARIOS","Tracking for 60 seconds. You get points while you hold fire with the crosshair on the target. F7 goes to the next one."),
     *[track(i,*t) for i,t in enumerate(TRACKS)],option(20,"Recoil","Each has its own best.",["OFF","ON"]),text("TracksThanks","SO16","W50","After the KovaaK's scenarios of the same names by wa11p1per and M1dnightWerewolf. Ammo never runs out here.",slot=below(0,12))])
-out("WBP_Menu",menu("PRACTICE RANGE",[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(4,"SCENARIOS"),(2,"WEAPON"),(3,"YOU")],[bots,recoil,tracks,weapons,you]))
+def place(i): return box(f"BoardRow{i}",row(f"BoardCells{i}",[size(f"BoardPlaceSize{i}",text(f"BoardPlace{i}","SO16B","W75"),46,slot=hs(0)),text(f"BoardName{i}","SO16B","W100",slot=hs(1)),text(f"BoardPoints{i}","SO16B","W100","","Right",hs(0))]),pad(16,8),"W5" if i%2==0 else "-","0")
+def pick(name,words): return row(name+"s",[button(f"{name}{i}",s,pad(4,12),hs(1,pad(0,0,0 if i==len(words)-1 else 4,0),"VAlign_Fill"),style="SA16") for i,s in enumerate(words)],below(6))
+board=col("Page5",[*heading("Board","LEADERBOARD"),option(25,"Take part","Shows your name to everybody.",["OFF","ON"],16),
+    pick("BoardTrack",[t[0] for t in TRACKS]),pick("BoardKick",("WITHOUT RECOIL","WITH RECOIL")),text("BoardNote","SO20B","W75",slot=below(12,12)),*[place(i) for i in range(10)],
+    button("BoardForget","REMOVE MY SCORES",pad(26,14),{"Padding":pad(0,18,0,0),"HorizontalAlignment":"HAlign_Left"})])
+out("WBP_Menu",menu("PRACTICE RANGE",[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(4,"SCENARIOS"),(5,"LEADERBOARD"),(2,"WEAPON"),(3,"YOU")],[bots,recoil,tracks,board,weapons,you]))
 if __name__=="__main__":
     finish("TFPractice"); print("made,",len(guns),"guns")

@@ -132,6 +132,9 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
     private float64 OnTarget = 0.0;
     private float64 OnHead = 0.0;
     private bool bNewBest = false;
+    // The run was sent, and the last answer of the leaderboard before that.
+    private bool bSent = false;
+    private int32 SentAfter = 0;
     // Fire has to be let go once before another run can start.
     private bool bReleased = false;
     private float64 Since = 0.0;
@@ -158,6 +161,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         OnTarget = 0.0;
         OnHead = 0.0;
         bNewBest = false;
+        bSent = false;
         bReleased = false;
         Since = 0.0;
         Jerks = 0;
@@ -241,6 +245,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         bReleased = false;
         bNewBest = TFPracticeScore::Keep(Mode, bRecoil, FMath::RoundToInt(Total()));
         TFPracticeKit::Pressed();
+        SendRun();
         FString Line = "[TFPractice] " + TFPracticeTracks::NameOf(Mode) + ": ";
         Line.Append(FMath::RoundToInt(Total()));
         Line += " points, seconds with fire held ";
@@ -257,6 +262,42 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
             Line += " cm";
         }
         Log(Line);
+    }
+
+    // ---- Leaderboard ----
+
+    private bool IsOnline() const
+    {
+        TArray<int32> Settings = TFPracticeTrainer::State().Settings;
+        return Settings.Num() >= TFPracticeSets::Count && Settings[TFPracticeSets::Online] == 1;
+    }
+
+    private int32 Hundredths(float64 Seconds) const
+    {
+        return FMath::RoundToInt(Seconds * 100.0);
+    }
+
+    private void SendRun()
+    {
+        ATFPracticeLink Link = TFPracticeTrainer::State().Link.Get();
+        bSent = IsOnline() && Link != nullptr && FMath::RoundToInt(Total()) > 0;
+        if (!bSent)
+            return;
+        SentAfter = TFPracticeBoardView::State().Count;
+        Link.ServerRun(Mode, bRecoil, FMath::RoundToInt(Total()), Hundredths(Fire), Hundredths(OnTarget), Hundredths(OnHead));
+    }
+
+    // Under the numbers, after a run.
+    private FString OnlineText() const
+    {
+        if (Stage != 2 || !bSent)
+            return "";
+        UTFPracticeBoardView Now = TFPracticeBoardView::State();
+        if (Now.Count <= SentAfter || Now.Kind != "run" || Now.Mode != Mode || Now.bRecoil != bRecoil)
+            return "Sending your score...";
+        if (Now.Code != 200)
+            return "Could not send your score.";
+        return "Leaderboard: place " + Panel.Number(Now.Place) + " of " + Panel.Number(Now.Total);
     }
 
     // ---- Panel ----
@@ -285,7 +326,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         int32 Now = FMath::RoundToInt(Total());
         int32 Best = Mode == 0 ? -1 : TFPracticeScore::BestOf(Mode, bRecoil);
         FString Hint = Stage == 0 ? "Hold fire to start." : (Stage == 1 ? "F5 starts over." : (bNewBest ? "New best! Hold fire to go again." : "Hold fire to go again."));
-        FString All = Panel.Number(Mode) + Left + Panel.Number(Now) + "|" + Panel.Number(Best) + "|" + Percent(OnTarget, Fire) + Percent(OnHead, OnTarget) + Hint;
+        FString All = Panel.Number(Mode) + Left + Panel.Number(Now) + "|" + Panel.Number(Best) + "|" + Percent(OnTarget, Fire) + Percent(OnHead, OnTarget) + Hint + OnlineText();
         if (All == Shown)
             return;
         Shown = All;
@@ -301,6 +342,9 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         Panel.Put("TrackName3", bRecoil ? "Best with recoil" : "Best");
         Panel.Put("TrackValue3", Panel.Number(Best));
         Panel.Put("TrackHint", Hint, bNewBest ? "Y100" : "W75");
+        FString Online = OnlineText();
+        Panel.ShowPart("TrackOnline", !Online.IsEmpty());
+        Panel.Put("TrackOnline", Online);
     }
 
     UFUNCTION(BlueprintOverride, NotBlueprintCallable)

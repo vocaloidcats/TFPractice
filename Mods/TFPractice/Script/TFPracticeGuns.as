@@ -105,7 +105,9 @@ namespace TFPracticeSets
     const int32 Kick = 20;
     // The bots on the tilted jump pads: Light, Medium, Heavy, mega. Each one is 0 = off or 1 = on.
     const int32 Ramps = 21;
-    const int32 Count = 25;
+    // The online leaderboards of the scenarios: 0 = off, nothing is sent, 1 = on.
+    const int32 Online = 25;
+    const int32 Count = 26;
 
     // Name, then the choices. The number behind the name is the choice to start with.
     const FString Texts = "SPEED;1;SLOW|NORMAL|FAST|VERY FAST|CHANGING/HOW MANY BOTS;2;1|2|3|4|5|6/DISTANCE;0;ANY|CLOSE|MEDIUM|FAR/CROUCHING;0;OFF|ON/BOT HEALTH;0;NORMAL|DOUBLE|UNLIMITED/BOT CLASS;1;LIGHT|MEDIUM|HEAVY|RANDOM/START AT;1;5 M|10 M|15 M|20 M|30 M|50 M|75 M|100 M|125 M/RECOIL PATTERN;1;HIDDEN|SHOWN/MOVING DOT;1;OFF|ON/RELOADING;0;NEVER|NORMAL|CUSTOM/YOUR HEALTH;0;UNLIMITED|NORMAL/LIGHT CLASS ABILITY;0;DASH|GRAPPLE|NONE";
@@ -202,7 +204,7 @@ namespace TFPracticeSets
         Values.Add(0);
         Values.Add(0);
         for (int32 Option = Ramps; Option < Count; Option++)
-            Values.Add(1);
+            Values.Add(Option == Online ? 0 : 1);
         return Values;
     }
 

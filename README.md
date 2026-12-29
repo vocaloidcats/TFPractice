@@ -1,4 +1,4 @@
-# TFPractice 1.9.3
+# TFPractice 1.10.0
 
 Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots, a recoil trainer and three tracking scenarios.
 
@@ -85,6 +85,20 @@ Three tracking scenarios, built after the KovaaK's scenarios HighGroundTrack, Pa
 - **UnderTrack**: you fly from jump pad to jump pad, and a bot strafes on the ground below. The head counts three times. Misses cost points: the score is multiplied by the square root of your accuracy. Being in the air does not make your gun less accurate here: it shoots as if you stood on the ground.
 
 Hold fire to start. A run takes 60 seconds. You get 100 points per second while you hold fire with the crosshair on the target; damage does not matter, so every automatic gun can score the same. Ammo never runs out. **Recoil** under SCENARIOS in the menu is off at first, as in KovaaK's. Your best score is kept for each scenario, separately with and without recoil. The scores are not meant to be compared with those in KovaaK's: the bots have other bodies and the game has its own field of view.
+
+## Online leaderboard
+
+There is a list for each scenario, one without recoil and one with it. The lists are in the menu and on https://duels.froggychair.org. **It is off until you turn it on**: F4 > LEADERBOARD > Take part. While it is off, the mod sends nothing and asks for nothing.
+
+While it is on:
+
+- After every finished run, the mod sends your name in the game, your points, how long you held fire, were on the target and were on the head, and a random number that marks your entries as yours. Your name and points are public.
+- Only your best run per list counts. The panel shows your place after a run, the menu shows the ten best, the website the 50 best.
+- If the leaderboard cannot be reached, everything else works as before.
+
+**REMOVE MY SCORES** on the same page takes all your entries off. The random number is in `<game folder>\Discovery\Saved\ModData\Server\TFPractice\board-key.txt`. If you delete it or move to another PC, you count as a new player.
+
+The leaderboard refuses scores that do not add up, but the points are counted on your own PC, so it cannot catch every cheater.
 
 ## Hits
 

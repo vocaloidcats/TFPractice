@@ -37,6 +37,7 @@ class UTFPracticeTrainerState : UObject
     // The choices in the menu, and what the server says.
     TArray<int32> Settings;
     int32 Mode = 0;
+    TWeakObjectPtr<ATFPracticeLink> Link;
 }
 
 namespace TFPracticeTrainer

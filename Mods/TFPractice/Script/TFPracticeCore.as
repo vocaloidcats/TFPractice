@@ -14,6 +14,9 @@ class ATFPracticeLink : AActor
     // The bot in the recoil lane, if the player wants one, or the one of the scenario.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     APawn Target;
+    // The last answer of the leaderboard, see TFPracticeBoard.as.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    FString Board;
 
     default
     {
@@ -34,6 +37,28 @@ class ATFPracticeLink : AActor
     {
         if (System::IsServer())
             TFPracticeCore::ClearStats();
+    }
+
+    // A finished run in a scenario, times in hundredths of a second.
+    UFUNCTION(Server, BlueprintCallable)
+    void ServerRun(int32 Track, bool bRecoil, int32 Points, int32 Fire, int32 On, int32 Head)
+    {
+        if (TFPracticeBoard::IsFrom(this))
+            TFPracticeBoard::AddRun(Track, bRecoil, Points, Fire, On, Head);
+    }
+
+    UFUNCTION(Server, BlueprintCallable)
+    void ServerLook(int32 Track, bool bRecoil)
+    {
+        if (TFPracticeBoard::IsFrom(this))
+            TFPracticeBoard::Look(Track, bRecoil);
+    }
+
+    UFUNCTION(Server, BlueprintCallable)
+    void ServerForget()
+    {
+        if (TFPracticeBoard::IsFrom(this))
+            TFPracticeBoard::Forget();
     }
 
     // See TFPracticeSets::Write.
@@ -364,6 +389,7 @@ namespace TFPracticeCore
         Option(0);
         TFPracticeRamps::ShowBlocks(Now.Settings);
         TFPracticeSlow::Update_Server();
+        TFPracticeBoard::Update();
         TFPracticeHitreg::Report();
         if (Found == nullptr)
             return;
