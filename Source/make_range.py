@@ -11,6 +11,7 @@ LANE=(0,17*G,-1200,1200)                   # X from, to, Y from, to
 HUB=(-3*G,0,-1200,-1200+6*G)
 ARENA=(440,440+8*G,2000,2000+6*G)          # 440: its walls stand back to back with the hub's
 HALL=(4000,-30000)                         # middle of the scenario hall, so far away that its walls never show from the range
+PIT=(-3*G,0,4040,4040+4*G)                 # the room for fights between two players, behind the hub
 DOOR=2000                                  # the door between hub and arena is 800 wide from here
 actors=[]
 def put(mesh,x,y,z=0,yaw=0,pitch=0,scale=None,solid=True,name=None):
@@ -87,13 +88,37 @@ def hall():
         block("Dark",cx+x,cy+y,-19,520,520,20.5,False); block("Yellow",cx+x,cy+y,-19,440,440,21.5,False); block("Dark",cx+x,cy+y,-19,380,380,22.5,False); block("Yellow",cx+x,cy+y,-19,120,120,23.5,False)
     for i in range(36):
         a=math.radians(i*10); own("SM_CubeYellow",cx+780*math.cos(a),cy+780*math.sin(a),-9,i*10+90,scale=[.95,.1,.105],solid=False)
-    # Air CELESTIAL: the player stands on a small platform in the air. The mod only shows it there, by its name.
-    for k,(mat,z,w,h) in enumerate((("Dark",1048,288,48),("Dark",1096,192,56),("Yellow",1128,200,10))): own("SM_Cube"+mat,cx,cy,z,scale=[w/100,w/100,h/100],name=f"Platform_{k}")
+    # Air CELESTIAL: what the player stands on in the air. The mod finds it by its name and never shows it.
+    own("SM_CubeDark",cx,cy,1136,scale=[1.2,1.2,.16],name="Platform_0")
     # Where the bots wait, behind the wall.
     block("Dark",cx,cy+7000,-50,1400,600,50)
     # The hall is only for looking at: its walls must not darken the floor.
     for a in actors[first:]:
         if a["mesh"].split(".")[-1].startswith("SM_Cube") and a["location"][2]>=800: a["componentProperties"]={"CastShadow":False}
+
+def pit():
+    """The room for two players, 24 x 32 m. The same from both ends. See TFPracticeDuel.as for where they start."""
+    x0,x1,y0,y1=PIT; cx,cy=(x0+x1)/2,(y0+y1)/2; floor(PIT)
+    side(PIT,"-y",x0,x1,lambda i:"WallEntrance_x800z800_A" if i==1 else "Wall_x800z800_A"); side(PIT,"+y",x0,x1)
+    side(PIT,"-x",y0,y1); side(PIT,"+x",y0,y1)
+    for c in ("+-","++","-+","--"): corner(PIT,c)
+    # The way in, like the one to the arena.
+    y=(HUB[3]+y0)/2; block("Yellow",cx,y,-20,G,60,20.5)
+    for s in (-1,1):
+        block("Dark",cx+s*(G/2-24),y,0,38,56,395); block("Dark",cx+s*(G/2-49),y,0,88,40.6,21)
+    block("Dark",cx,y,352,G-10,56,43)
+    own("SM_Board2",cx,HUB[3]+192,500,90,90,scale=[.95,.95,1],solid=False)
+    # Cover: a block in the middle, so that nobody sees the other one from the start.
+    block("Dark",cx,cy,0,560,140,240); block("Yellow",cx,cy,240,572,152,12)
+    for s in (-1,1):
+        put(ATK+"ATK_BarrierConcrete_01/SM_ATK_BarrierConcrete_01",cx-s*620,cy-s*680,0,0 if s>0 else 180)
+        put(ATK+"ATK_Box_01/SM_ATK_Box_01_A",cx+s*720,cy-s*420,0,8 if s>0 else 188)
+        put(ATK+"ATK_Box_01/SM_ATK_Box_01_A",cx+s*860,cy-s*420,0,-6 if s>0 else 174)
+        put(ATK+"ATK_Box_01/SM_ATK_Box_01_A",cx+s*790,cy-s*425,125,20 if s>0 else 200)
+        block("Yellow",cx-s*800,cy-s*1200,-9,260,260,9.6,False); block("Dark",cx-s*800,cy-s*1200,-9,236,236,10,False)
+    block("Yellow",cx,cy,-9,2400,12,10,False)
+    for i,yy in enumerate((4440,6040,6840)): sponsor(i+1,x0-197,yy,-90); sponsor(i+6,x1+197,yy,90)
+    for i,xx in enumerate((-2000,-1200,-400)): sponsor(i+3,xx,y1+197,180)
 
 def level():
     # ---- Rooms ----
@@ -103,7 +128,7 @@ def level():
     side(LANE,"+y",G,LANE[1]); kit("WallCorner_C-90_z800_A",G,1200,0,180)
     side(LANE,"+x",-1200,1200,lambda i:"Wall_x800z800_B"); side(LANE,"+x",-1200,1200,lambda i:"WallTop_x800z800_A",G)
     for c in ("+-","++"): corner(LANE,c,"WallCorner_z800_B"); corner(LANE,c,"WallCornerTop_z800_A",G)
-    side(HUB,"-x",-1200,HUB[3]); side(HUB,"+y",HUB[0],0)
+    side(HUB,"-x",-1200,HUB[3]); side(HUB,"+y",HUB[0],0,lambda i:"WallEntrance_x800z800_A" if i==1 else "Wall_x800z800_A")
     side(HUB,"+x",DOOR,HUB[3],lambda i:"WallEntrance_x800z800_A" if i==0 else "Wall_x800z800_A")
     for c in ("--","-+","++"): corner(HUB,c)
     side(ARENA,"-x",ARENA[2],ARENA[3],lambda i:"WallEntrance_x800z800_A" if ARENA[2]+i*G==DOOR else "Wall_x800z800_A")
@@ -144,7 +169,7 @@ def level():
     own("SM_Board3",800,-1392,300,-90,90,scale=[.8,.8,1],solid=False)
     block("Yellow",0,0,-9,16,2400,10,False)
     for i,y in enumerate((-800,800,1600,3200)): sponsor(i+2,-2597,y,-90)
-    for i,x in enumerate((-2000,-1200,-400)): sponsor(i+6,x,3797,180); 
+    for i,x in ((6,-2000),(8,-400)): sponsor(i,x,3797,180)
     for x,y,yaw in ((-2380,-1180,40),(-2380,3580,-40)): 
         put(ATK+"ATK_Box_01/SM_ATK_Box_01_A",x,y,0,yaw); put(ATK+"ATK_Box_01/SM_ATK_Box_01_A",x+(20 if y<0 else 20),y,125,yaw+25)
         put(ATK+"ATK_Box_01/SM_ATK_Box_01_A",x+190,y+(-60 if y<0 else 60),0,yaw/3)
@@ -166,5 +191,5 @@ def level():
     for i in range(6):
         if i in (0,2,3,5): sponsor(i+1,x1+197,y0+i*G+400,90)
         if i>1 and i%2==0: sponsor(i+7,x0-197,y0+i*G+400,-90)
-    hall()
+    pit(); hall()
     return actors

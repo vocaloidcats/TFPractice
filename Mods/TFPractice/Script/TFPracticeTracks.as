@@ -17,7 +17,7 @@ class UTFPracticeTracksState : UObject
     FVector Way;
     // For HighGroundTrack: it starts again out there.
     bool bFresh = true;
-    // The platform in the air of Air CELESTIAL: whether it is there, and one part of it.
+    // What the player stands on in Air CELESTIAL: whether it holds them, and the thing itself.
     bool bPlatform = false;
     TWeakObjectPtr<AStaticMeshActor> Platform;
 }
@@ -36,7 +36,7 @@ namespace TFPracticeTracks
     const FString Names = "HIGHGROUNDTRACK|PADTRACK|UNDERTRACK|CONTROLSWITCH|WIGGLESTRAFES|GP CLOSE LONG STRAFES|AIR CELESTIAL";
     // What each is called in the saved scores and on the server, see board.py. The number goes up
     // when a scenario changes so much that old points cannot be compared any more.
-    const FString Keys = "highground3|pad2|under1|switch1|wiggle1|longstrafes1|celestial1";
+    const FString Keys = "highground3|pad2|under1|switch1|wiggle1|longstrafes1|celestial2";
 
     // Middle of the hall, on the floor. Keep in step with make_range.py.
     const FVector Hall(4000.0, -30000.0, 0.0);
@@ -81,12 +81,34 @@ namespace TFPracticeTracks
     // How far beside the player the way leads past, at most.
     const float64 PadBeside = 600.0;
     const float64 PadEdge = 3000.0;
+    // What the game does to a Medium in the air, see TuneAir.
+    const float64 AirGravity = 2.0;
+    const float64 AirPush = 1700.0;
+    const float64 AirBrake = 50.0;
+    const float64 AirDragFrom = 1200.0;
     // How much it holds left or right next to forward.
     const float64 PadSteer = 0.8;
 
     UTFPracticeTracksState State()
     {
         return Cast<UTFPracticeTracksState>(UTFPracticeTracksState.GetDefaultObject());
+    }
+
+    // How fast everything goes, 1 = as in the scenario. All speeds are multiplied with it, everything that
+    // changes a speed with it twice, and all times are divided by it: like a film that runs faster or slower.
+    // The clock and the player's gun stay as they are. Both sides ask, and have to get the same.
+    float64 Pace()
+    {
+        int32 Choice = TFPracticeSets::NormalPace;
+        if (System::IsServer())
+        {
+            int32 Person = TFPracticeCore::InTrack();
+            if (Person >= 0)
+                Choice = TFPracticeCore::OptionOf(Person, TFPracticeSets::Pace);
+        }
+        else if (TFPracticeTrainer::State().Settings.Num() >= TFPracticeSets::Count)
+            Choice = TFPracticeTrainer::State().Settings[TFPracticeSets::Pace];
+        return TFPracticeSets::PaceOf(Choice);
     }
 
     bool IsTrack(int32 Mode)
@@ -150,10 +172,11 @@ namespace TFPracticeTracks
             if (FVector2D(PadSpot(Index).X - From.X, PadSpot(Index).Y - From.Y).Size() < FVector2D(PadSpot(Nearest).X - From.X, PadSpot(Nearest).Y - From.Y).Size())
                 Nearest = Index;
         }
-        float64 Time = Nearest % 2 == 0 ? OverTime : CornerTime;
+        float64 Fast = Pace();
+        float64 Time = (Nearest % 2 == 0 ? OverTime : CornerTime) / Fast;
         FVector Goal = PadSpot((Nearest + 1) % 4) + FVector(0.0, 0.0, PadHeight);
         FVector Speed = (Goal - From) / Time;
-        Speed.Z += PadGravity * Time * 0.5;
+        Speed.Z += PadGravity * Fast * Fast * Time * 0.5;
         return Speed;
     }
 
@@ -165,9 +188,8 @@ namespace TFPracticeTracks
         int32 Mode = 0;
         if (System::IsServer())
         {
-            if (Body.GetController() == nullptr || Body.GetController() != TFPracticeCore::State().Player.Get())
-                return 0;
-            Mode = TFPracticeCore::State().Mode;
+            if (TFPracticeCore::IsInTrack(Body.GetController()))
+                Mode = TFPracticeCore::TrackMode();
         }
         else if (Body.IsLocallyControlled())
             Mode = TFPracticeTrainer::State().Mode;
@@ -180,14 +202,16 @@ namespace TFPracticeTracks
     void AfterStaticParams(ACharacter Character, FEmbarkMovementParamsStatic&inout Statics)
     {
         int32 Mode = ModeOf(Character);
-        if (Mode == 0 || Mode == Long)
+        bool bWait = Mode == 0 && TFPracticeDuel::MustWait(Character);
+        if (!bWait && (Mode == 0 || Mode == Long))
             return;
-        // Held in place, like in the scenarios.
+        // Held in place, like in the scenarios, or until a fight begins.
         Statics.InputVector = FVector::ZeroVector;
         Statics.JumpZVelocity = 0.0f;
         if (Mode != Under)
             return;
-        Statics.GravityZ = float32(-PadGravity);
+        float64 Fast = Pace();
+        Statics.GravityZ = float32(-PadGravity * Fast * Fast);
         Statics.FallingLateralFriction = 0.0f;
         Statics.BrakingDecelerationFalling = 0.0f;
         Statics.FallingVerticalDragCoefficient = 0.0f;
@@ -238,11 +262,12 @@ namespace TFPracticeTracks
     // From once per server tick.
     void MoveBot(AController Bot, ADiscoveryCharacter Body, int32 Mode)
     {
-        ADiscoveryCharacter Player = TFPracticeCore::BodyOf(TFPracticeCore::State().Player.Get());
+        ADiscoveryCharacter Player = TFPracticeCore::BodyOf(TFPracticeCore::TrackPlayer());
         if (Player == nullptr)
             return;
         UTFPracticeTracksState Now = State();
         float64 Time = Gameplay::GetTimeSeconds();
+        float64 Fast = Pace();
         FVector Forward = (Mode == HighGround ? SpotOf(HighGround) : Player.GetActorLocation()) - Body.GetActorLocation();
         Forward.Z = 0.0;
         float64 Range = Forward.Size();
@@ -257,15 +282,15 @@ namespace TFPracticeTracks
         }
         else if (Range > (Mode == Pad ? 250.0 : 1.0))
             Bot.SetControlRotation(Forward.Rotation());
-        if (Time >= Now.SideUntil || Now.SideUntil - Time > 2.0)
+        if (Time >= Now.SideUntil || Now.SideUntil - Time > 4.0)
         {
             Now.Side = TFPracticeBots::Chance(0.5) ? 1.0 : -1.0;
-            Now.SideUntil = Time + (Mode == HighGround ? FMath::RandRange(0.4, 1.2) : FMath::RandRange(0.5, 1.25));
+            Now.SideUntil = Time + (Mode == HighGround ? FMath::RandRange(0.4, 1.2) : FMath::RandRange(0.5, 1.25)) / Fast;
         }
-        if (Time >= Now.DepthUntil || Now.DepthUntil - Time > 2.0)
+        if (Time >= Now.DepthUntil || Now.DepthUntil - Time > 4.0)
         {
             Now.Depth = TFPracticeBots::Chance(0.5) ? 1.0 : -1.0;
-            Now.DepthUntil = Time + FMath::RandRange(0.5, 1.25);
+            Now.DepthUntil = Time + FMath::RandRange(0.5, 1.25) / Fast;
         }
         if (Mode == HighGround)
         {
@@ -298,6 +323,9 @@ namespace TFPracticeTracks
     void Bounce(ADiscoveryCharacter Body)
     {
         UTFPracticeTracksState Now = State();
+        float64 Fast = Pace();
+        if (Fast != 1.0)
+            TuneAir(Body, Fast);
         FVector Off = Body.GetActorLocation() - Hall;
         FVector Flat(Off.X, Off.Y, 0.0);
         if (Flat.Size() > PadEdge || Off.Z < 0.0)
@@ -323,11 +351,22 @@ namespace TFPracticeTracks
                 }
             }
             FVector Up = FMath::VRandCone(FVector::UpVector, float32(FMath::DegreesToRadians(PadOff)));
-            Body.LaunchCharacter(Up * PadUp + Now.Way * PadRun, true, true);
+            Body.LaunchCharacter((Up * PadUp + Now.Way * PadRun) * Fast, true, true);
             return;
         }
         // Forward stays held. Only left or right would cost most of the speed in the air.
         Body.AddMovementInput((Now.Way + FVector(-Now.Way.Y, Now.Way.X, 0.0) * (Now.Side * PadSteer)).GetSafeNormal(), 1.0f, false);
+    }
+
+    // The game's own numbers for a body in the air, for another speed. A changed body is made again before it
+    // goes on at the normal speed.
+    void TuneAir(ADiscoveryCharacter Body, float64 Fast)
+    {
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::SpeedModifierName, Fast);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::GravityScaleName, AirGravity * Fast * Fast);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::FallingAccelerationName, AirPush * Fast * Fast);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::FallingDecelerationName, AirBrake * Fast * Fast);
+        TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::FallingHorizontalDragThresholdSpeedName, AirDragFrom * Fast);
     }
 
     // Always at the same height, towards the player and past below them, then again from the start.
@@ -350,9 +389,9 @@ namespace TFPracticeTracks
             Body.LaunchCharacter(Now.Speed, true, true);
             return;
         }
-        FVector Wanted = (Forward + Right * Now.Side).GetSafeNormal() * FlySpeed;
+        FVector Wanted = (Forward + Right * Now.Side).GetSafeNormal() * (FlySpeed * Pace());
         FVector Change = Wanted - Now.Speed;
-        Now.Speed = Now.Speed + Change.GetClampedToMaxSize(FlyPush * float64(Gameplay::GetWorldDeltaSeconds()));
+        Now.Speed = Now.Speed + Change.GetClampedToMaxSize(FlyPush * Pace() * Pace() * float64(Gameplay::GetWorldDeltaSeconds()));
         Body.LaunchCharacter(Now.Speed, true, true);
     }
 
@@ -366,12 +405,13 @@ namespace TFPracticeTracks
         TFPracticeCore::Keep(Body, UDiscoveryCharacterAttributeSet::BrakingDecelerationName, Power);
     }
 
-    // The platform of Air CELESTIAL is part of the level, but it would stand in the way of all other scenarios. On the
+    // In Air CELESTIAL the player stands on a plate in the air that nobody can see, or the bot could hide
+    // under it. It only holds bodies: shots go through, and in all other scenarios bodies do too. On the
     // server and on the player's PC.
-    void ShowPlatform(int32 Mode)
+    void UsePlatform(int32 Mode)
     {
         UTFPracticeTracksState Now = State();
-        // The part itself is gone after joining another game.
+        // The plate itself is gone after joining another game.
         if (Now.Platform.Get() != nullptr && Now.bPlatform == (Mode == Celestial))
             return;
         Now.bPlatform = Mode == Celestial;
@@ -381,7 +421,10 @@ namespace TFPracticeTracks
         {
             if (!Part.GetName().ToString().StartsWith("Platform_"))
                 continue;
-            Part.SetActorHiddenInGame(!Now.bPlatform);
+            Part.SetActorHiddenInGame(true);
+            Part.StaticMeshComponent.SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
+            // What the bodies of players and bots are in this game.
+            Part.StaticMeshComponent.SetCollisionResponseToChannel(ECollisionChannel::ECC_GameTraceChannel3, ECollisionResponse::ECR_Block);
             Part.SetActorEnableCollision(Now.bPlatform);
             Now.Platform = Part;
         }
@@ -393,7 +436,7 @@ namespace TFPracticeTracks
     {
         if (!TFPracticeCore::IsHere(__instance.GetWorld()) || __instance != TFPracticeCore::State().Target.Get())
             return;
-        int32 Mode = TFPracticeCore::State().Mode;
+        int32 Mode = TFPracticeTarget::Job();
         ADiscoveryCharacter Body = TFPracticeCore::BodyOf(__instance);
         // Nothing pulls it down there, so without this it would fly on for ever.
         int32 Made = TFPracticeCore::State().TargetMode;
@@ -408,7 +451,7 @@ namespace TFPracticeTracks
             return;
         }
         if (Mode == Under)
-            Tune(Body, RunSpeed, RunPush);
+            Tune(Body, RunSpeed * Pace(), RunPush * Pace() * Pace());
         MoveBot(__instance, Body, Mode);
     }
 }

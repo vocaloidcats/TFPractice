@@ -79,18 +79,52 @@ namespace TFPracticeBots
         return -1;
     }
 
+    // Nobody is in the arena or the hall in front of it.
+    bool IsQuiet()
+    {
+        for (FTFPracticePerson& Person : TFPracticeCore::State().People)
+        {
+            if (Person.Mode < 2)
+                return false;
+        }
+        return true;
+    }
+
+    // Whom this bot deals with: with two players in the arena, each gets half of the bots.
+    ADiscoveryCharacter RivalOf(int32 Index)
+    {
+        TArray<ADiscoveryCharacter> Found;
+        for (FTFPracticePerson& Person : TFPracticeCore::State().People)
+        {
+            ADiscoveryCharacter Body = Person.Mode == 1 ? TFPracticeCore::BodyOf(Person.Controller.Get()) : nullptr;
+            if (Body != nullptr)
+                Found.Add(Body);
+        }
+        return Found.Num() == 0 ? nullptr : Found[FMath::Max(0, Index) % Found.Num()];
+    }
+
     // Whom they keep their distance to: the player, or the way in until the player is there.
     FVector Focus(const ADiscoveryCharacter Player)
     {
-        if (Player == nullptr || TFPracticeCore::State().Mode != 1)
+        if (Player == nullptr)
             return TFPracticeCore::Arena + FVector(-2900.0, 0.0, 0.0);
         return Player.GetActorLocation();
     }
 
-    // Against a melee weapon they stay in reach, unless the menu says medium or far.
+    // Against melee weapons they stay in reach, unless the menu says medium or far.
     bool IsClose()
     {
-        return TFPracticeCore::Option(TFPracticeSets::Distance) <= 1 && TFPracticeGuns::IsMelee(TFPracticeCore::Option(TFPracticeSets::Gun));
+        TArray<FTFPracticePerson>& People = TFPracticeCore::State().People;
+        bool bMelee = false;
+        for (int32 Person = 0; Person < People.Num(); Person++)
+        {
+            if (People[Person].Mode >= 2)
+                continue;
+            if (!TFPracticeGuns::IsMelee(TFPracticeCore::OptionOf(Person, TFPracticeSets::Gun)))
+                return false;
+            bMelee = true;
+        }
+        return bMelee && TFPracticeCore::Option(TFPracticeSets::Distance) <= 1;
     }
 
     // How close and how far away from the player they like to be.
@@ -116,9 +150,8 @@ namespace TFPracticeBots
     {
         UTFPracticeCoreState State = TFPracticeCore::State();
         float64 Now = Gameplay::GetTimeSeconds();
-        ADiscoveryCharacter Player = TFPracticeCore::BodyOf(State.Player.Get());
         // They stay while the player is elsewhere: making them again every time costs a lot of frames.
-        int32 Wanted = State.Player.Get() != nullptr ? TFPracticeCore::Option(TFPracticeSets::Bots) + 1 : 0;
+        int32 Wanted = TFPracticeCore::IsAnybody() ? TFPracticeCore::Option(TFPracticeSets::Bots) + 1 : 0;
         UpdatePads(Wanted > 0 && TFPracticeCore::Option(TFPracticeSets::Pads) == 1);
 
         for (int32 Index = State.Bots.Num() - 1; Index >= 0; Index--)
@@ -150,7 +183,7 @@ namespace TFPracticeBots
         }
 
         for (FTFPracticeBot& Bot : State.Bots)
-            UpdateBody(Bot, Player, Now);
+            UpdateBody(Bot, RivalOf(IndexOf(Bot.Controller.Get())), Now);
 
         AddMissing(GameState, Wanted, Now);
     }
@@ -170,7 +203,7 @@ namespace TFPracticeBots
         TArray<AEmbarkSquad> Squads = SquadUtilities::CreateNewDiscoverySquads(1);
         if (Squads.Num() == 0)
             return;
-        // The player is never put in a generated squad, so the bots are always enemies.
+        // Players are never put in a generated squad, so the bots are always enemies.
         Squads[0].bIsGeneratedSquad = true;
         GameState.AddSquads(Squads);
 
@@ -279,7 +312,7 @@ namespace TFPracticeBots
             if (Class == 3)
                 Class = FMath::RandRange(0, 2);
             // Only the Light class has the dash. Next to other styles, half of the bots are enough.
-            if (TFPracticeCore::Option(TFPracticeSets::Dashing) == 1 && (TFPracticeSets::StyleBits(TFPracticeCore::State().Settings) == 2 || IndexOf(Controller) % 2 == 0))
+            if (TFPracticeCore::Option(TFPracticeSets::Dashing) == 1 && (TFPracticeSets::StyleBits(TFPracticeCore::Rules()) == 2 || IndexOf(Controller) % 2 == 0))
                 Class = 0;
             Bot.Size = Class == 0 ? EArchetypeSize::Light : (Class == 1 ? EArchetypeSize::Medium : EArchetypeSize::Heavy);
             TFPracticeCore::Equip(Controller, Bot.Size, Class == 0 ? "Mac11" : (Class == 1 ? "AssaultRifle_01" : "LMG_LewisGun_01"), Class == 0 ? "EvasiveDash" : "");
@@ -475,12 +508,12 @@ namespace TFPracticeBots
             return;
         int32 Index = IndexOf(__instance);
         ADiscoveryCharacter Body = TFPracticeCore::BodyOf(__instance);
-        ADiscoveryCharacter Player = TFPracticeCore::BodyOf(TFPracticeCore::State().Player.Get());
-        if (Index < 0 || Body == nullptr || Player == nullptr)
+        if (Index < 0 || Body == nullptr || !TFPracticeCore::IsAnybody())
             return;
+        ADiscoveryCharacter Player = RivalOf(Index);
         FTFPracticeBot& Bot = TFPracticeCore::State().Bots[Index];
-        // They wait without a sound while the player trains in the lane or a scenario.
-        if (TFPracticeCore::State().Mode >= 2)
+        // They wait without a sound while nobody is in the arena or the hall.
+        if (IsQuiet())
         {
             Bot.Hops = 0;
             SetCrouch(Body, false);

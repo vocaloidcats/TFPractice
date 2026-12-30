@@ -10,6 +10,9 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
     private FString KeysShown = "none";
     private UTFPracticeWidget Facts;
     private FString FactsShown = "none";
+    private UTFPracticeWidget Duel;
+    private FString DuelShown = "none";
+    private FString RulesShown = "none";
     private UTFPracticeWidget Menu;
     private bool bOpen = false;
     private bool bRedraw = false;
@@ -143,14 +146,18 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
     private void UpdateKeys(APlayerController Local)
     {
         bool bTrack = TFPracticeTracks::IsTrack(Link.Mode);
-        FString Head = Link.Mode == 0 ? "PRACTICE RANGE" : (Link.Mode == 1 ? "BOTS: " + TFPracticeSets::StyleTitle(Settings) : "RECOIL TRAINER");
+        FString Head = Link.Mode == 0 ? "PRACTICE RANGE" : (Link.Mode == 1 ? "BOTS: " + TFPracticeSets::StyleTitle(TFPracticeTrainer::Rules()) : (Link.Mode == TFPracticeDuel::Mode ? "1V1 ROOM" : "RECOIL TRAINER"));
         if (bTrack)
             Head = TFPracticeTracks::NameOf(Link.Mode);
         FString Text = "F4|Menu\n";
         Text += "F2|To the bots\nF3|To the recoil lane\nF7|";
-        Text += bTrack ? "Next scenario" : "To the scenarios";
+        Text += bTrack ? "Next scenario" : (IsTaken() ? "Scenarios: taken" : "To the scenarios");
+        if (!Link.Partner.IsEmpty() && Link.Mode != TFPracticeDuel::Mode)
+            Text += "\nF8|To the 1v1 room";
         if (Link.Mode == 1)
             Text += "\nF5|Clear the numbers";
+        else if (Link.Mode == TFPracticeDuel::Mode)
+            Text += "\nF5|Clear the score";
         else if (bTrack)
             Text += "\nF5|Start over";
         if (Link.Mode >= 2)
@@ -167,7 +174,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         Keys.Put("KeysHead", Head);
         TArray<FString> Lines;
         Text.ParseIntoArray(Lines, "\n", true);
-        for (int32 Index = 0; Index < 6; Index++)
+        for (int32 Index = 0; Index < 7; Index++)
         {
             FString Row = Keys.Number(Index);
             Keys.ShowPart("KeyLine" + Row, Index < Lines.Num());
@@ -179,6 +186,44 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Keys.Put("Meaning" + Row, Meaning);
         }
         Keys.Put("KeysGun", Gun);
+    }
+
+    // Another player is in the scenarios.
+    private bool IsTaken() const
+    {
+        return !Link.Partner.IsEmpty() && TFPracticeTracks::IsTrack(Link.PartnerMode);
+    }
+
+    // The score and the countdown, only in the room for fights.
+    private void UpdateDuel(APlayerController Local)
+    {
+        FString Shown = Link.Mode == TFPracticeDuel::Mode ? Link.Duel + "\t" + Link.Partner : FString("");
+        if (Shown == DuelShown)
+            return;
+        TArray<FString> Cells;
+        Link.Duel.ParseIntoArray(Cells, "\t", true);
+        if (!Shown.IsEmpty() && Cells.Num() < 5)
+            return;
+        if (!System::IsValid(Duel))
+            Duel = Make("WBP_Duel", Local, 80);
+        if (!System::IsValid(Duel))
+            return;
+        DuelShown = Shown;
+        Duel.ShowPart("DuelSize", !Shown.IsEmpty());
+        if (Shown.IsEmpty())
+            return;
+        int32 Stage = String::Conv_StringToInt(Cells[0]);
+        FString Line = Link.Partner.IsEmpty() ? FString("For two players. Nobody else is here yet.") : FString("Waiting for the other player to come in.");
+        if (Stage == TFPracticeDuel::Ready)
+            Line = "Starts in " + Cells[3];
+        else if (Stage == TFPracticeDuel::Live)
+            Line = "Fight!";
+        else if (Stage == TFPracticeDuel::Over)
+            Line = Cells[4] == "1" ? "You won the round." : (Cells[4] == "2" ? "You lost the round." : "Both down.");
+        Duel.Put("DuelMine", Cells[1]);
+        Duel.Put("DuelTheirs", Cells[2]);
+        Duel.Put("DuelName", Link.Partner.IsEmpty() ? FString("-") : Link.Partner);
+        Duel.Put("DuelLine", Line, Stage == TFPracticeDuel::Ready || Cells[4] == "1" ? "Y100" : "W75");
     }
 
     // Only against the bots. The recoil trainer has a panel of its own.
@@ -249,6 +294,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 for (int32 Choice = 0; Choice <= TFPracticeSets::Most(Option); Choice++)
                     AddButton("Pick" + Menu.Number(Option) + "_" + Menu.Number(Choice));
             }
+            for (int32 Choice = 0; Choice <= TFPracticeSets::Most(TFPracticeSets::Pace); Choice++)
+                AddButton("Pick26_" + Menu.Number(Choice));
             AddButton("Pick25_0");
             AddButton("Pick25_1");
             for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
@@ -375,6 +422,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         }
         if (Name.StartsWith("StartTrack"))
         {
+            if (IsTaken())
+                return;
             Track = TFPracticeTracks::HighGround + After(Name, "StartTrack");
             Start(Track);
             Close(Local);
@@ -503,7 +552,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
     private void Ask()
     {
         bRedraw = true;
-        bAsking = Settings[TFPracticeSets::Online] == 1;
+        bAsking = Settings[TFPracticeSets::Online] == 1 && !Link.bGuest;
         AskedAfter = TFPracticeBoardView::State().Count;
         if (bAsking)
             Link.ServerLook(BoardTrack, bBoardKick, BoardGun, BoardInput);
@@ -551,12 +600,14 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             return;
         }
         // An answer to something else does not belong here.
-        bool bFits = bOn && Now.Count > 0 && Now.Mode == BoardTrack && Now.bRecoil == bBoardKick && Now.Gun == BoardGun && Now.Input == BoardInput && Now.Kind != "forget";
+        bool bFits = bOn && !Link.bGuest && Now.Count > 0 && Now.Mode == BoardTrack && Now.bRecoil == bBoardKick && Now.Gun == BoardGun && Now.Input == BoardInput && Now.Kind != "forget";
         if (bFits && Now.Count > AskedAfter)
             bAsking = false;
         bool bGood = bFits && !bAsking && Now.Code == 200;
         FString Note;
-        if (!bOn)
+        if (Link.bGuest)
+            Note = "This is somebody else's range. Your runs only go up from your own.";
+        else if (!bOn)
             Note = "Turn it on to see the list. Your name in the game and your points are then public.";
         else if (bAsking || !bFits)
             Note = "Loading...";
@@ -567,7 +618,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         else if (Now.Place == 0)
             Note = "You are not on this list yet. Your next run counts.";
         else
-            Note = "You: place " + Menu.Number(Now.Place) + " of " + Menu.Number(Now.Total) + " with " + Menu.Number(Now.Points) + " points";
+            Note = "You: place " + Menu.Number(Now.Place) + " of " + Menu.Number(Now.Total) + " with " + TFPracticeScore::PointsText(Now.Mode, Now.Points) + " points";
         Menu.Put("BoardNote", Note, bGood && Now.Place > 0 ? "Y100" : "W75");
         for (int32 Index = 0; Index < TFPracticeBoard::Rows; Index++)
         {
@@ -577,7 +628,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Menu.Put("BoardPlace" + Row, Menu.Number(Index + 1), bMine ? "Y100" : (bThere ? "W75" : "W25"));
             Menu.Put("BoardName" + Row, bThere ? Now.RowNames[Index] : FString("-"), bMine ? "Y100" : (bThere ? "W100" : "W25"));
             Menu.Put("BoardWith" + Row, bThere ? Now.RowWith[Index] : FString(""), "W50");
-            Menu.Put("BoardPoints" + Row, bThere ? Menu.Number(Now.RowPoints[Index]) : FString(""), bMine ? "Y100" : "W100");
+            Menu.Put("BoardPoints" + Row, bThere ? TFPracticeScore::PointsText(Now.Mode, Now.RowPoints[Index]) : FString(""), bMine ? "Y100" : "W100");
         }
         Menu.ShowPlain("BoardForget", Over("BoardForget"));
         Menu.Put("BoardForgetText", Forgetting == 1 ? "CLICK AGAIN TO REMOVE THEM" : (Forgetting == 2 ? "REMOVING..." : (Forgetting == 3 ? "REMOVED" : (Forgetting == 4 ? "DID NOT WORK, TRY AGAIN" : "REMOVE MY SCORES"))));
@@ -611,6 +662,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Menu.ShowArea("Page" + Menu.Number(Index), Page == Index);
         }
         Menu.ShowPlain("Close", Over("Close"));
+        // There is only one set of bots, and everybody has to reload in the same way.
+        Menu.Put("MenuNote", TFPracticeTrainer::State().Shared.Num() == 0 ? FString("") : "BOTS AND RELOADING: AS " + Link.Partner.ToUpper() + " CHOSE");
         if (Page == 0)
         {
             for (int32 Index = 0; Index < TFPracticeSets::StyleCount; Index++)
@@ -655,11 +708,12 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         else if (Page == 4)
         {
             ShowOptions(TFPracticeSets::Kick, TFPracticeSets::Kick);
+            ShowOptions(TFPracticeSets::Pace, TFPracticeSets::Pace);
             for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
             {
                 FString Row = Menu.Number(Index);
-                Menu.Put("TrackBest" + Row, Menu.Number(TFPracticeScore::BestOfAll(TFPracticeTracks::HighGround + Index, Settings[TFPracticeSets::Kick] == 1)));
-                Menu.ShowMain("StartTrack" + Row, "PLAY", Over("StartTrack" + Row));
+                Menu.Put("TrackBest" + Row, TFPracticeScore::PointsText(TFPracticeTracks::HighGround + Index, TFPracticeScore::BestOfAll(TFPracticeTracks::HighGround + Index, Settings[TFPracticeSets::Kick] == 1)));
+                Menu.ShowMain("StartTrack" + Row, IsTaken() ? "TAKEN" : "PLAY", Over("StartTrack" + Row));
             }
         }
         else
@@ -676,6 +730,26 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         }
     }
 
+    private void UpdatePartner()
+    {
+        UTFPracticeTrainerState Now = TFPracticeTrainer::State();
+        bool bThere = System::IsValid(Link);
+        FString Partner = bThere ? Link.Partner : FString("");
+        int32 PartnerMode = bThere && !Partner.IsEmpty() ? Link.PartnerMode : 0;
+        FString Rules = bThere ? Link.Rules : FString("");
+        Now.Duel = bThere ? String::Conv_StringToInt(Link.Duel.Left(1)) : 0;
+        if (Partner == Now.Partner && PartnerMode == Now.PartnerMode && Rules == RulesShown)
+            return;
+        Now.Partner = Partner;
+        Now.PartnerMode = PartnerMode;
+        RulesShown = Rules;
+        Now.Shared.Empty();
+        TArray<int32> Values;
+        if (!Rules.IsEmpty() && TFPracticeSets::Read(Rules, Values))
+            Now.Shared = Values;
+        bRedraw = true;
+    }
+
     UFUNCTION(BlueprintOverride, NotBlueprintCallable)
     void Tick(float DeltaTime)
     {
@@ -684,11 +758,12 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             return;
         LookUp(Local, DeltaTime);
         TFPracticeLoading::Update(Local, DeltaTime);
-        TFPracticeRamps::ShowBlocks(TFPracticeTrainer::State().Settings);
+        UpdatePartner();
+        TFPracticeRamps::ShowBlocks(TFPracticeTrainer::Rules());
         TFPracticeTrainer::State().Mode = System::IsValid(Link) ? Link.Mode : 0;
         TFPracticeTrainer::State().Dummy = System::IsValid(Link) ? Link.Target : nullptr;
         TFPracticeTrainer::State().Others.Empty();
-        TFPracticeTracks::ShowPlatform(TFPracticeTrainer::State().Mode);
+        TFPracticeTracks::UsePlatform(TFPracticeTrainer::State().Mode);
         if (System::IsValid(Link))
         {
             TFPracticeTrainer::State().Downs = Link.Downs;
@@ -732,9 +807,11 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Start(1);
         else if (Local.WasInputKeyJustPressed(EKeys::F3))
             Start(2);
-        else if (Link.Mode == 1 && Local.WasInputKeyJustPressed(EKeys::F5))
+        else if (!Link.Partner.IsEmpty() && Link.Mode != TFPracticeDuel::Mode && Local.WasInputKeyJustPressed(EKeys::F8))
+            Start(TFPracticeDuel::Mode);
+        else if ((Link.Mode == 1 || Link.Mode == TFPracticeDuel::Mode) && Local.WasInputKeyJustPressed(EKeys::F5))
             Link.ServerClear();
-        else if (Local.WasInputKeyJustPressed(EKeys::F7))
+        else if (Local.WasInputKeyJustPressed(EKeys::F7) && !IsTaken())
         {
             if (TFPracticeTracks::IsTrack(Link.Mode))
                 Track = TFPracticeTracks::IsTrack(Link.Mode + 1) ? Link.Mode + 1 : TFPracticeTracks::HighGround;
@@ -753,6 +830,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         }
         UpdateKeys(Local);
         UpdateFacts(Local);
+        UpdateDuel(Local);
         UpdateMenu(Local, DeltaTime);
     }
 }

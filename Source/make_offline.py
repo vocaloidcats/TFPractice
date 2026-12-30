@@ -31,13 +31,11 @@ def main():
     shutil.copytree(HERE / "TFPractice", OUT / "TFPractice")
     (S / "TFPracticeBoard.as").unlink()
     cut("Core",
-        ("    // The last answer of the leaderboard,", "\n    default", None),
+        ("    // The last answer of the leaderboard,", "    // The other player: their name", None),
         ("    // A finished run in a scenario, times in", "    // See TFPracticeSets::Write.", None),
         ("        TFPracticeBoard::Update();\n", ""))
     cut("Guns",
-        ("    // The online leaderboards of the scenarios:", "    const int32 Count", None),
-        ("    const int32 Count = 26;", "    const int32 Count = 25;"),
-        ("Values.Add(Option == Online ? 0 : 1);", "Values.Add(1);"))
+        ("    // The online leaderboards of the scenarios:", "    // How fast everything moves in the scenarios", None))
     cut("Score",
         ("    // The run was sent, and the last answer", "    // Fire has to be let go once", None),
         ("        bSent = false;\n", ""),

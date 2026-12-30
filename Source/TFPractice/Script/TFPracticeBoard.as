@@ -80,9 +80,16 @@ namespace TFPracticeBoard
         return TFPracticeCore::Option(TFPracticeSets::Online) == 1;
     }
 
+    // The one of whose range this is. The random number belongs to this PC, so nobody else's runs can go up.
+    ATFPracticeLink Answers()
+    {
+        TArray<FTFPracticePerson>& People = TFPracticeCore::State().People;
+        return !System::IsServer() || People.Num() == 0 || People[0].bGuest ? nullptr : People[0].Link.Get();
+    }
+
     bool IsFrom(const AActor Link)
     {
-        return Link != nullptr && System::IsServer() && Link == TFPracticeCore::State().Link.Get();
+        return Link != nullptr && Link == Answers();
     }
 
     // ---- What the player's screen asks for ----
@@ -90,8 +97,9 @@ namespace TFPracticeBoard
     // Times in hundredths of a second.
     void AddRun(int32 Mode, bool bRecoil, int32 Gun, int32 Input, int32 Points, int32 Fire, int32 On, int32 Head)
     {
-        ADiscoveryPlayerState Player = TFPracticeCore::PlayerOf(TFPracticeCore::State().Player.Get());
-        if (!IsOn() || Player == nullptr || !TFPracticeTracks::IsTrack(Mode) || Gun < 0 || Gun >= TFPracticeGuns::Count || Points <= 0)
+        ADiscoveryPlayerState Player = TFPracticeCore::IsAnybody() ? TFPracticeCore::PlayerOf(TFPracticeCore::State().People[0].Controller.Get()) : nullptr;
+        // Only at the normal speed.
+        if (!IsOn() || TFPracticeCore::Option(TFPracticeSets::Pace) != TFPracticeSets::NormalPace || Player == nullptr || !TFPracticeTracks::IsTrack(Mode) || Gun < 0 || Gun >= TFPracticeGuns::Count || Points <= 0)
             return;
         UTFPracticeBoardState Now = State();
         Now.Run = Start(Mode, bRecoil, TFPracticeGuns::Parts(Gun)[0], TFPracticeScore::InputName(Input));
@@ -218,7 +226,7 @@ namespace TFPracticeBoard
         }
         if (!bGood)
             Log("[TFPractice] Leaderboard: " + Now.Kind + " failed, answer " + Digits(Code));
-        ATFPracticeLink Link = TFPracticeCore::State().Link.Get();
+        ATFPracticeLink Link = Answers();
         if (Link == nullptr)
             return;
         Now.Count++;

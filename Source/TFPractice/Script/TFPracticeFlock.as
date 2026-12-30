@@ -36,6 +36,8 @@ class UTFPracticeFlockState : UObject
     TArray<FTFPracticeFlyer> Flyers;
     // How often each bot was shot down.
     TArray<int32> Downs;
+    // Air CELESTIAL: how many of its nine bots were shot down in this run.
+    int32 Order = 0;
     TArray<FTFPracticeExtra> Extras;
 }
 
@@ -70,11 +72,12 @@ namespace TFPracticeFlock
     const float64 LongGrip = 8.0;
 
     // Air CELESTIAL: its bots are as big as real ones, so nothing is scaled. The player stands on a
-    // small platform in the air, see make_range.py. Heights are measured from the player's.
+    // plate in the air that nobody sees, see make_range.py. Heights are measured from the player's.
     const float64 PlatformTop = 1152.0;
     const float64 AirStart = 2500.0;
     const float64 AirLowest = -1050.0;
     const float64 AirHighest = 1500.0;
+    const int32 AirBots = 9;
 
     UTFPracticeFlockState State()
     {
@@ -97,10 +100,13 @@ namespace TFPracticeFlock
     // ---- Shot down ----
 
     // Seconds with the crosshair on a bot until it is down, the head counts double where it does for
-    // the points. 0 = never.
-    float64 LifeOf(int32 Mode)
+    // the points. 0 = never. Order: how many bots of Air CELESTIAL were down before, the last one lasts
+    // less long.
+    float64 LifeOf(int32 Mode, int32 Order = 0)
     {
-        return Mode == TFPracticeTracks::Switch ? 0.74 : (Mode == TFPracticeTracks::Long ? 5.52 : (Mode == TFPracticeTracks::Celestial ? 8.0 : 0.0));
+        if (Mode == TFPracticeTracks::Celestial)
+            return Order == AirBots - 1 ? 7.0 : 8.0;
+        return Mode == TFPracticeTracks::Switch ? 0.74 : (Mode == TFPracticeTracks::Long ? 5.52 : 0.0);
     }
 
     float64 WaitOf(int32 Mode)
@@ -113,12 +119,25 @@ namespace TFPracticeFlock
     void Down(int32 Index, int32 Before)
     {
         UTFPracticeFlockState Now = State();
-        int32 Mode = TFPracticeCore::State().Mode;
+        int32 Mode = TFPracticeCore::TrackMode();
         if (Index < 0 || Index >= Count || LifeOf(Mode) <= 0.0 || (Index > 0 && Mode != TFPracticeTracks::Switch) || Now.Downs[Index] != Before)
             return;
         Now.Downs[Index]++;
+        if (Mode == TFPracticeTracks::Celestial)
+            Now.Order = (Now.Order + 1) % AirBots;
         Now.Flyers[Index].bFresh = true;
         Now.Flyers[Index].BackAt = Gameplay::GetTimeSeconds() + WaitOf(Mode);
+    }
+
+    // The run was broken off, so the first bot has to come again.
+    void First()
+    {
+        UTFPracticeFlockState Now = State();
+        if (TFPracticeCore::TrackMode() != TFPracticeTracks::Celestial || Now.Order == 0)
+            return;
+        Now.Order = 0;
+        Now.Flyers[0].bFresh = true;
+        Now.Flyers[0].BackAt = 0.0;
     }
 
     FString DownsText()
@@ -149,7 +168,7 @@ namespace TFPracticeFlock
         if (Mode == TFPracticeTracks::Celestial)
         {
             // Somewhere the player can see it come.
-            AController Player = TFPracticeCore::State().Player.Get();
+            AController Player = TFPracticeCore::TrackPlayer();
             float64 Look = (Player == nullptr ? 0.0 : Player.GetControlRotation().Yaw) + FMath::RandRange(-30.0, 30.0);
             FVector Way(FMath::Cos(FMath::DegreesToRadians(Look)), FMath::Sin(FMath::DegreesToRadians(Look)), 0.0);
             return TFPracticeTracks::SpotOf(Mode) + Way * AirStart;
@@ -205,19 +224,19 @@ namespace TFPracticeFlock
     // Left and right take turns.
     void Turn(FTFPracticeFlyer&inout Flyer, float64 Time, float64 Least, float64 Most)
     {
-        if (Time < Flyer.SideUntil && Flyer.SideUntil - Time < 3.0)
+        if (Time < Flyer.SideUntil && Flyer.SideUntil - Time < 6.0)
             return;
         Flyer.Side = -Flyer.Side;
-        Flyer.SideUntil = Time + FMath::RandRange(Least, Most);
+        Flyer.SideUntil = Time + FMath::RandRange(Least, Most) / TFPracticeTracks::Pace();
     }
 
     // Towards the player and away take turns too, but only within these distances.
     void Reach(FTFPracticeFlyer&inout Flyer, float64 Time, float64 Range, float64 Near, float64 Far, float64 Least, float64 Most)
     {
-        if (Time >= Flyer.DepthUntil || Flyer.DepthUntil - Time > 3.0)
+        if (Time >= Flyer.DepthUntil || Flyer.DepthUntil - Time > 6.0)
         {
             Flyer.Depth = Flyer.Depth > 0.0 ? -1.0 : 1.0;
-            Flyer.DepthUntil = Time + FMath::RandRange(Least, Most);
+            Flyer.DepthUntil = Time + FMath::RandRange(Least, Most) / TFPracticeTracks::Pace();
         }
         if (Range < Near)
             Flyer.Depth = -1.0;
@@ -228,7 +247,7 @@ namespace TFPracticeFlock
     // From once per server tick.
     void Move(int32 Index, AController Bot, ADiscoveryCharacter Body, int32 Mode)
     {
-        ADiscoveryCharacter Player = TFPracticeCore::BodyOf(TFPracticeCore::State().Player.Get());
+        ADiscoveryCharacter Player = TFPracticeCore::BodyOf(TFPracticeCore::TrackPlayer());
         if (Player == nullptr)
             return;
         FTFPracticeFlyer& Flyer = State().Flyers[Index];
@@ -252,7 +271,8 @@ namespace TFPracticeFlock
             Start(Index);
             Flyer.bFresh = false;
             Flyer.Side = TFPracticeBots::Chance(0.5) ? 1.0 : -1.0;
-            Flyer.Kind = FMath::RandRange(0, 8);
+            // They always come in the same order.
+            Flyer.Kind = Mode == TFPracticeTracks::Celestial ? State().Order : 0;
             return;
         }
         FVector Off = Body.GetActorLocation() - Player.GetActorLocation();
@@ -273,14 +293,15 @@ namespace TFPracticeFlock
     // ControlSwitch: always at the height it started at.
     void Glide(FTFPracticeFlyer&inout Flyer, AController Bot, ADiscoveryCharacter Body, float64 Time, const FVector&in Off, const FVector&in Forward, const FVector&in Right, float64 Range)
     {
+        float64 Fast = TFPracticeTracks::Pace();
         Turn(Flyer, Time, 0.42, 0.84);
         Reach(Flyer, Time, Range, SwitchNear, SwitchFar, 1.7, 2.1);
         // Never behind the player, where the wall is.
         if (Off.X < Range * 0.35)
             Flyer.Side = Right.X > 0.0 ? 1.0 : -1.0;
-        FVector Wanted = (Forward * Flyer.Depth + Right * Flyer.Side).GetSafeNormal() * TFPracticeTracks::FlySpeed;
+        FVector Wanted = (Forward * Flyer.Depth + Right * Flyer.Side).GetSafeNormal() * (TFPracticeTracks::FlySpeed * Fast);
         FVector Change = Wanted - Flyer.Speed;
-        Flyer.Speed = Flyer.Speed + Change.GetClampedToMaxSize(TFPracticeTracks::FlyPush * float64(Gameplay::GetWorldDeltaSeconds()));
+        Flyer.Speed = Flyer.Speed + Change.GetClampedToMaxSize(TFPracticeTracks::FlyPush * Fast * Fast * float64(Gameplay::GetWorldDeltaSeconds()));
         // Nobody can sprint sideways, so it looks where it runs.
         if (Flyer.Speed.Size() > 50.0)
             Bot.SetControlRotation(Flyer.Speed.Rotation());
@@ -293,10 +314,10 @@ namespace TFPracticeFlock
         Bot.SetControlRotation(Forward.Rotation());
         if (Mode == TFPracticeTracks::Wiggle)
         {
-            if (Time >= Flyer.KindUntil || Flyer.KindUntil - Time > 6.0)
+            if (Time >= Flyer.KindUntil || Flyer.KindUntil - Time > 12.0)
             {
                 Flyer.Kind = TFPracticeBots::Chance(0.45) ? 0 : 1;
-                Flyer.KindUntil = Time + FMath::RandRange(3.0, 5.0);
+                Flyer.KindUntil = Time + FMath::RandRange(3.0, 5.0) / TFPracticeTracks::Pace();
             }
             if (Flyer.Kind == 0)
                 Turn(Flyer, Time, 0.5, 0.85);
@@ -313,7 +334,7 @@ namespace TFPracticeFlock
         if ((FMath::Abs(Middle.X) > 3700.0 && Middle.X * Way.X > 0.0) || (FMath::Abs(Middle.Y) > 3700.0 && Middle.Y * Way.Y > 0.0))
         {
             Flyer.Side = -Flyer.Side;
-            Flyer.SideUntil = Time + FMath::RandRange(0.5, 1.5);
+            Flyer.SideUntil = Time + FMath::RandRange(0.5, 1.5) / TFPracticeTracks::Pace();
             Way = Right * Flyer.Side;
         }
         float64 Depth = Range < LongNear ? -1.0 : (Range > LongFar ? 1.0 : 0.0);
@@ -322,24 +343,29 @@ namespace TFPracticeFlock
 
     // The game's own ground friction turns a player around faster than in these scenarios. So the
     // speed is worked out as it is there, and the legs only have to keep up with it.
-    void Drive(FTFPracticeFlyer&inout Flyer, ADiscoveryCharacter Body, const FVector&in Way, float64 Top, float64 Push, float64 Grip)
+    void Drive(FTFPracticeFlyer&inout Flyer, ADiscoveryCharacter Body, const FVector&in Way, float64 NormalTop, float64 Push, float64 Grip)
     {
+        float64 Fast = TFPracticeTracks::Pace();
+        float64 Top = NormalTop * Fast;
         float64 Seconds = FMath::Min(0.1, float64(Gameplay::GetWorldDeltaSeconds()));
-        FVector Now = Flyer.Speed - (Flyer.Speed - Way * Flyer.Speed.Size()) * FMath::Min(1.0, Seconds * Grip);
-        Flyer.Speed = (Now + Way * (Push * Seconds)).GetClampedToMaxSize(Top);
-        TFPracticeTracks::Tune(Body, Top, TFPracticeTracks::RunPush);
+        FVector Now = Flyer.Speed - (Flyer.Speed - Way * Flyer.Speed.Size()) * FMath::Min(1.0, Seconds * Grip * Fast);
+        Flyer.Speed = (Now + Way * (Push * Fast * Fast * Seconds)).GetClampedToMaxSize(Top);
+        TFPracticeTracks::Tune(Body, Top, TFPracticeTracks::RunPush * Fast * Fast);
         Body.AddMovementInput(Flyer.Speed.GetSafeNormal(), float32(Flyer.Speed.Size() / Top), false);
     }
 
     // Air CELESTIAL. Nine kinds of bots: four of them with 1200, four with 1600 and one with 2000. Of
-    // each four, two stay close and two far away, one with long and one with short strafes.
+    // each four, two stay close and two far away, one with long and one with short strafes. The run ends
+    // when all nine are down.
     void Soar(FTFPracticeFlyer&inout Flyer, AController Bot, ADiscoveryCharacter Body, float64 Time, const FVector&in Off, const FVector&in Forward, const FVector&in Right, float64 Range)
     {
         bool bSaucer = Flyer.Kind == 8;
         bool bFast = Flyer.Kind >= 4;
         bool bFar = Flyer.Kind % 2 == 1;
         bool bShort = !bSaucer && Flyer.Kind % 4 >= 2;
-        float64 Seconds = float64(Gameplay::GetWorldDeltaSeconds());
+        // Its time goes faster or slower as a whole: the steps are longer or shorter, and so is the way in the end.
+        float64 Fast = TFPracticeTracks::Pace();
+        float64 Seconds = float64(Gameplay::GetWorldDeltaSeconds()) * Fast;
         Turn(Flyer, Time, bShort ? 0.25 : 0.5, bShort ? 0.5 : 1.5);
         float64 Near = bFar ? 1750.0 : 700.0;
         float64 Far = bFar ? 2500.0 : 1000.0;
@@ -351,7 +377,7 @@ namespace TFPracticeFlock
         if (Time >= Flyer.JetUntil || Flyer.JetUntil - Time > 2.0)
         {
             Flyer.bJet = TFPracticeBots::Chance(bFar ? 0.6 : 0.5);
-            Flyer.JetUntil = Time + FMath::RandRange(bFar ? 0.1 : 0.05, bFar ? 0.5 : 0.3);
+            Flyer.JetUntil = Time + FMath::RandRange(bFar ? 0.1 : 0.05, bFar ? 0.5 : 0.3) / Fast;
         }
         float64 Up = Flyer.Speed.Z - (bSaucer ? 2940.0 : 1960.0) * Seconds;
         if (Flyer.bJet)
@@ -363,7 +389,7 @@ namespace TFPracticeFlock
             Up = 0.0;
         Flyer.Speed = FVector(Flat.X, Flat.Y, Up);
         Bot.SetControlRotation(Forward.Rotation());
-        Hover(Body, Flyer.Speed);
+        Hover(Body, Flyer.Speed * Fast);
     }
 
     // ---- The four extra bots ----
@@ -395,9 +421,10 @@ namespace TFPracticeFlock
             Now.Extras.Empty();
             Now.Flyers.Empty();
             Now.Downs.Empty();
+            Now.Order = 0;
             State();
         }
-        bool bWanted = Core.Player.Get() != nullptr && Core.Mode == TFPracticeTracks::Switch;
+        bool bWanted = TFPracticeCore::TrackMode() == TFPracticeTracks::Switch;
         float64 Time = Gameplay::GetTimeSeconds();
         for (int32 Index = 1; Index < Count; Index++)
         {
@@ -415,7 +442,7 @@ namespace TFPracticeFlock
                 if (Spawner != nullptr && Spawner.SpawnRequests.Num() == 0 && (Time >= Core.NextBot || Core.NextBot - Time > 2.0))
                     TFPracticeBots::Ask(GameState, NameOf(Index), TFPracticeTarget::Parking(Index), Time);
             }
-            else if (Core.Player.Get() == nullptr)
+            else if (!TFPracticeCore::IsAnybody())
             {
                 AIBotUtils::DestroyBotController_Server(Bot);
                 Extra.Controller = nullptr;

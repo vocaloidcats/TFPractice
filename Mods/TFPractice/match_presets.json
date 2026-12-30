@@ -9,14 +9,14 @@
   "presets": [
     {
       "id": "tfpractice",
-      "label": "TFPractice (singleplayer)",
+      "label": "TFPractice (1 or 2 players)",
       "scenarioName": "Development",
       "gameMode": "Development",
       "map": "TFPractice",
       "maxSquads": 16,
       "maxSquadSize": 1,
       "fillWithBots": false,
-      "maxPlayers": 1
+      "maxPlayers": 2
     }
   ]
 }

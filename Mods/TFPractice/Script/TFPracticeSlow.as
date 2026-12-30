@@ -44,8 +44,9 @@ namespace TFPracticeSlow
 
     void Update_Server()
     {
-        bool bPlayer = TFPracticeCore::State().Player.Get() != nullptr;
-        Set(Wanted(bPlayer ? TFPracticeCore::State().Mode : 0, TFPracticeCore::Option(TFPracticeSets::Slow)));
+        TArray<FTFPracticePerson>& People = TFPracticeCore::State().People;
+        // Time is the same for everybody, so only for somebody who is alone.
+        Set(Wanted(People.Num() == 1 ? People[0].Mode : 0, TFPracticeCore::Option(TFPracticeSets::Slow)));
     }
 
     // The game slows the mouse down with the time, and the stick twice. The mouse (and gyro) has to
@@ -66,7 +67,7 @@ namespace TFPracticeSlow
     void Update_Client(APlayerController Local)
     {
         UTFPracticeTrainerState Trainer = TFPracticeTrainer::State();
-        bool bReady = Trainer.Settings.Num() >= TFPracticeSets::Count;
+        bool bReady = Trainer.Settings.Num() >= TFPracticeSets::Count && Trainer.Partner.IsEmpty();
         float64 Speed = Wanted(bReady ? Trainer.Mode : 0, bReady ? Trainer.Settings[TFPracticeSets::Slow] : 0);
         bool bWasOn = State().bOn;
         Set(Speed);

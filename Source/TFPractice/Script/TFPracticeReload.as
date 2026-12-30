@@ -38,13 +38,13 @@ class UTFPracticeReloadSubsystem : UScriptWorldSubsystem
         {
             if (World.GetNetMode() == ENetMode::NM_DedicatedServer)
             {
-                bCustom = TFPracticeCore::Option(TFPracticeSets::Reload) == 2;
+                bCustom = TFPracticeCore::Option(TFPracticeSets::Reload) == 2 && !TFPracticeDuel::IsOn();
                 Now.Time = TFPracticeSets::Seconds(TFPracticeCore::Option(TFPracticeSets::ReloadTime));
             }
-            else if (TFPracticeTrainer::State().Settings.Num() >= TFPracticeSets::Count)
+            else if (TFPracticeTrainer::Rules().Num() >= TFPracticeSets::Count)
             {
-                bCustom = TFPracticeTrainer::State().Settings[TFPracticeSets::Reload] == 2;
-                Now.Time = TFPracticeSets::Seconds(TFPracticeTrainer::State().Settings[TFPracticeSets::ReloadTime]);
+                bCustom = TFPracticeTrainer::Rules()[TFPracticeSets::Reload] == 2 && !TFPracticeDuel::IsOn();
+                Now.Time = TFPracticeSets::Seconds(TFPracticeTrainer::Rules()[TFPracticeSets::ReloadTime]);
             }
         }
         Now.bCustom = bCustom;

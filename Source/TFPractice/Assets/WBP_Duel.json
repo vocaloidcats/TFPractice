@@ -1,0 +1,284 @@
+{
+ "kind": "widget",
+ "package": "/TFPractice/WBP_Duel",
+ "parentClass": "/Script/Angelscript.TFPracticeWidget",
+ "root": {
+  "name": "RootCanvas",
+  "class": "/Script/UMG.CanvasPanel",
+  "children": [
+   {
+    "name": "DuelSize",
+    "class": "/Script/UMG.SizeBox",
+    "slot": {
+     "properties": {
+      "bAutoSize": true,
+      "LayoutData": {
+       "Offsets": {
+        "Left": 0,
+        "Top": 68,
+        "Right": 0,
+        "Bottom": 0
+       },
+       "Anchors": {
+        "Minimum": {
+         "X": 0.5,
+         "Y": 0
+        },
+        "Maximum": {
+         "X": 0.5,
+         "Y": 0
+        }
+       },
+       "Alignment": {
+        "X": 0.5,
+        "Y": 0
+       }
+      }
+     }
+    },
+    "properties": {
+     "WidthOverride": 580,
+     "bOverride_WidthOverride": true
+    },
+    "children": [
+     {
+      "name": "Duel",
+      "class": "/Script/UMG.Overlay",
+      "children": [
+       {
+        "name": "DuelBack",
+        "class": "/Script/Angelscript.EmbarkImageWidget",
+        "slot": {
+         "properties": {
+          "HorizontalAlignment": "HAlign_Fill",
+          "VerticalAlignment": "VAlign_Fill"
+         }
+        }
+       },
+       {
+        "name": "DuelList",
+        "class": "/Script/UMG.VerticalBox",
+        "children": [
+         {
+          "name": "DuelScore",
+          "class": "/Script/UMG.HorizontalBox",
+          "children": [
+           {
+            "name": "DuelYouSize",
+            "class": "/Script/UMG.SizeBox",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "WidthOverride": 190,
+             "bOverride_WidthOverride": true
+            },
+            "children": [
+             {
+              "name": "DuelYou",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Right",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ]
+           },
+           {
+            "name": "DuelMineSize",
+            "class": "/Script/UMG.SizeBox",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "WidthOverride": 54,
+             "bOverride_WidthOverride": true
+            },
+            "children": [
+             {
+              "name": "DuelMine",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Center",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ]
+           },
+           {
+            "name": "DuelDash",
+            "class": "/Script/Angelscript.EmbarkTextBlock",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "Text": {
+              "$text": ""
+             },
+             "TextJustification": "Left",
+             "TextOverflowPolicy": "Ellipsis"
+            }
+           },
+           {
+            "name": "DuelTheirsSize",
+            "class": "/Script/UMG.SizeBox",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "WidthOverride": 54,
+             "bOverride_WidthOverride": true
+            },
+            "children": [
+             {
+              "name": "DuelTheirs",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Center",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ]
+           },
+           {
+            "name": "DuelNameSize",
+            "class": "/Script/UMG.SizeBox",
+            "slot": {
+             "properties": {
+              "Size": {
+               "SizeRule": "Automatic",
+               "Value": 1
+              },
+              "Padding": {
+               "Left": 0,
+               "Top": 0,
+               "Right": 0,
+               "Bottom": 0
+              },
+              "HorizontalAlignment": "HAlign_Fill",
+              "VerticalAlignment": "VAlign_Center"
+             }
+            },
+            "properties": {
+             "WidthOverride": 190,
+             "bOverride_WidthOverride": true
+            },
+            "children": [
+             {
+              "name": "DuelName",
+              "class": "/Script/Angelscript.EmbarkTextBlock",
+              "properties": {
+               "Text": {
+                "$text": ""
+               },
+               "TextJustification": "Left",
+               "TextOverflowPolicy": "Ellipsis"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "DuelLine",
+          "class": "/Script/Angelscript.EmbarkTextBlock",
+          "slot": {
+           "properties": {
+            "Padding": {
+             "Left": 0,
+             "Top": 8,
+             "Right": 0,
+             "Bottom": 0
+            }
+           }
+          },
+          "properties": {
+           "Text": {
+            "$text": ""
+           },
+           "TextJustification": "Center",
+           "TextOverflowPolicy": "Ellipsis"
+          }
+         }
+        ],
+        "slot": {
+         "properties": {
+          "Padding": {
+           "Left": 16,
+           "Top": 10,
+           "Right": 16,
+           "Bottom": 12
+          },
+          "HorizontalAlignment": "HAlign_Fill",
+          "VerticalAlignment": "VAlign_Center"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

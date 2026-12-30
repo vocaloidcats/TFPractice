@@ -90,7 +90,7 @@ for i,(lean,row) in enumerate(make_range.RAMPS):
     d["collisionShapes"]={"boxes":[{"center":[-100*c+w*(k+.5),0,200*s*k/n/2],"rotation":[0,0,0],"size":[w,296,200*s*k/n]} for k in range(1,n)]}; dump(f"SM_Wedge{i}",d)
 for i,m in enumerate(make_range.MARKS):
     c,r=i%4,i//4; sign(f"number{m}.glb",4,2,(c/4,r/4,(c+1)/4,(r+1)/4)); mesh(f"SM_Number{m}",f"number{m}.glb","M_Numbers")
-for i in (0,1,3): sign(f"board{i}.glb",8,2,(0,i/4,1,(i+1)/4)); mesh(f"SM_Board{i}",f"board{i}.glb","M_Boards")
+for i in range(4): sign(f"board{i}.glb",8,2,(0,i/4,1,(i+1)/4)); mesh(f"SM_Board{i}",f"board{i}.glb","M_Boards")
 
 # ---- Level: sky and light like in TFDuels, the rest is in make_range.py ----
 m=json.loads(open("TFDuels/Assets/TFDuels.json").read().replace("TFDuels","TFPractice"))
@@ -120,12 +120,18 @@ def keys(rows,extra=()):
     lines=[text("KeysHead","SA20","Y100",slot=below(12))]
     for i in range(rows): lines.append(row(f"KeyLine{i}",[size(f"KeySize{i}",cap(f"Key{i}","",{"HorizontalAlignment":"HAlign_Left"}),64,slot=hs(0)),text(f"Meaning{i}","SO16","W100",slot=hs(0))],below(5)))
     k=box("Keys",col("KeysList",[*lines,*extra]),pad(16,16,20,12),"K50"); k["slot"]={"properties":at(0,0,EDGE,40,0,0)}; return k
-out("WBP_Keys",[keys(6,[rule("KeysRule","W10",1,below(12,7)),text("KeysGun","SO16B","W75",slot=below(4))])])
+out("WBP_Keys",[keys(7,[rule("KeysRule","W10",1,below(12,7)),text("KeysGun","SO16B","W75",slot=below(4))])])
 
 # Right side: your aim, against the bots.
 def fact(i): return box(f"Fact{i}",row(f"FactLine{i}",[text(f"FactName{i}","SO16","W75",("Hits","Headshots","Kills","Damage")[i],slot=hs(1)),text(f"FactValue{i}","SA20","W100","","Right",hs(1))]),pad(0,9),"-","0")
 f=box("Facts",col("FactsList",[text("FactsTitle","SA16","W50","YOUR AIM",slot=below(14)),row("FactsBig",[text("FactsMain","SA48","W100",slot=hs(0,v="VAlign_Bottom")),text("FactsMainName","SO16","W75","accuracy",slot=hs(1,pad(10,0,0,2),"VAlign_Bottom"))],below(12)),rule("FactsRule","W25",1,below(5)),*[fact(i) for i in range(4)]]),pad(20,18,20,10),"K50")
 f=size("FactsSize",f,280,slot=at(1,.44,-EDGE,0,1,.5)); out("WBP_Facts",[f])
+
+# Top middle, only in the room for two: the score and the countdown.
+def points(name,own): return size(name+"Size",text(name,"SA32","Y100" if own else "W100","0","Center"),54,slot=hs(0))
+d=box("Duel",col("DuelList",[row("DuelScore",[size("DuelYouSize",text("DuelYou","SA16","W75","YOU","Right"),190,slot=hs(0)),points("DuelMine",True),text("DuelDash","SA20","W50","-",slot=hs(0)),points("DuelTheirs",False),
+    size("DuelNameSize",text("DuelName","SA16","W75"),190,slot=hs(0))]),text("DuelLine","SO16B","W75","","Center",below(0,8))]),pad(16,10,16,12),"K50")
+d=size("DuelSize",d,580,slot=at(.5,0,0,EDGE,.5,0)); out("WBP_Duel",[d])
 
 # Right side: the scenarios.
 def line(i,name): return box(f"Track{i}",row(f"TrackLine{i}",[text(f"TrackName{i}","SO16","W75",name,slot=hs(1)),text(f"TrackValue{i}","SA20","W100","","Right",hs(0))]),pad(0,9),"-","0")
@@ -157,7 +163,7 @@ bots=col("Page0",[*heading("Bots","MOVING BOTS","Turn on one or more. They do no
         row("Ramps",[button(f"Ramp{i}",s,pad(4,12),hs(1,pad(0,0,0 if i==3 else 4,0),"VAlign_Fill"),style="SA16") for i,s in enumerate(("LIGHT","MEDIUM","HEAVY","MEGA"))],hs(1))]),pad(16,8,8,8),"W5",slot=below(6)),*[opt(i) for i in range(6)],big("StartBots","GO TO THE BOTS")])
 HOW=["Aim at the target at the end of the lane, hold fire and keep the crosshair on it.","Yellow is the way your aim has to move, white is the way it really moves. One dot is one shot.","Aiming and strafing both change the pattern. The drawing follows while you do it."]
 def step(i,s): return row(f"HowLine{i}",[box(f"HowNumber{i}",text(f"HowDigit{i}","SA16","W100",str(i+1),"Center"),pad(9,7),"W10",slot=hs(0,pad(0,0,12,0))),text(f"How{i}","SO16","W75",s,slot=hs(1))],below(8))
-recoil=col("Page1",[*heading("Recoil","RECOIL TRAINER"," "),option(18,"Target","The bot gives controllers aim assist.",["RED DOT","BOT HEAD"]),option(19,"Bullet time","Slows time down while you fire.",["OFF","75%","50%","25%"]),*[opt(i) for i in (6,7,8)],text("HowTitle","SA16","W50","HOW IT WORKS",slot=below(12,16)),*[step(i,s) for i,s in enumerate(HOW)],big("StartRecoil","GO TO THE LANE")])
+recoil=col("Page1",[*heading("Recoil","RECOIL TRAINER"," "),option(18,"Target","The bot gives controllers aim assist.",["RED DOT","BOT HEAD"]),option(19,"Bullet time","While you fire, if you are alone.",["OFF","75%","50%","25%"]),*[opt(i) for i in (6,7,8)],text("HowTitle","SA16","W50","HOW IT WORKS",slot=below(12,16)),*[step(i,s) for i,s in enumerate(HOW)],big("StartRecoil","GO TO THE LANE")])
 cols=[]
 def kind(i): return (guns[i].split()+["Gun"])[2]
 for c,(l,name) in enumerate(zip("LMH",("LIGHT","MEDIUM","HEAVY"))):
@@ -175,11 +181,11 @@ TRACKS=[("HIGHGROUNDTRACK","You stand high up, a Heavy comes at you at sprint sp
     ("CONTROLSWITCH","Five Heavies strafe in the air. Hit one for 0.7 seconds and it moves elsewhere. The head counts double."),
     ("WIGGLESTRAFES","A Medium wiggles left and right in quick, uneven strafes right in front of you."),
     ("GP CLOSE LONG STRAFES","A Medium takes long strafes around you, very close. Here you can walk."),
-    ("AIR CELESTIAL","You stand in the air. Bots with jetpacks fly around below and beside you, one after the other.")]
+    ("AIR CELESTIAL","You stand in the air. Nine bots with jetpacks come one by one. The faster they are down, the more points.")]
 def track(i,name,about): return box(f"TrackCard{i}",row(f"TrackCardLine{i}",[col(f"TrackCardWords{i}",[text(f"TrackCardName{i}","SA20","W100",name),text(f"TrackCardAbout{i}","SO16","W75",about,slot=below(0,6))],hs(1)),
     col(f"TrackBestBox{i}",[text(f"TrackBest{i}","SA20","W100","-","Right"),text(f"TrackBestName{i}","SO16","W50","best","Right",below(0,6))],hs(0,pad(16,0,20,0))),button(f"StartTrack{i}","PLAY",pad(26,10),hs(0),kind="main")]),pad(16,9,9,9),"W5",slot=below(5))
-tracks=col("Page4",[*heading("Tracks","SCENARIOS","60 seconds each. You get points while you hold fire with the crosshair on a target. F7 goes to the next one."),
-    *[track(i,*t) for i,t in enumerate(TRACKS)],option(20,"Recoil","Each has its own best.",["OFF","ON"]),
+tracks=col("Page4",[*heading("Tracks","SCENARIOS","60 seconds each, except Air Celestial. You get points for every moment on target with fire held. F7: next one."),
+    *[track(i,*t) for i,t in enumerate(TRACKS)],option(20,"Recoil","Each has its own best.",["OFF","ON"]),option(26,"Speed","Only runs at 100% are saved.",["50%","75%","100%","125%","150%"]),
     text("TracksThanks","SO16","W50","After the KovaaK's scenarios of the same names. The first four are by wa11p1per and M1dnightWerewolf, WiggleStrafes by thundah,",slot=below(0,10)),
     text("TracksThanks2","SO16","W50","gp close long strafes by sini, razaplaza and mrg, Air CELESTIAL by patys, Whisper, DeA and Tammas. Ammo never runs out here.",slot=below(0,5))])
 def place(i): return box(f"BoardRow{i}",row(f"BoardCells{i}",[size(f"BoardPlaceSize{i}",text(f"BoardPlace{i}","SO16B","W75"),46,slot=hs(0)),text(f"BoardName{i}","SO16B","W100",slot=hs(1)),text(f"BoardWith{i}","SO16","W50",slot=hs(1)),size(f"BoardPointsSize{i}",text(f"BoardPoints{i}","SO16B","W100","","Right"),110,slot=hs(0))]),pad(16,7),"W5" if i%2==0 else "-","0")
@@ -197,6 +203,6 @@ board=ONLINE and col("Page5",[*heading("Board","LEADERBOARD"),option(25,"Take pa
     col("BoardGuns",[button("BoardGunAll","ALL WEAPONS",pad(10,8),below(4,8),"Left",style="SA16"),*grid()]),
     col("BoardList",[text("BoardNote","SO20B","W75",slot=below(12,12)),*[place(i) for i in range(10)],
     button("BoardForget","REMOVE MY SCORES",pad(26,12),{"Padding":pad(0,14,0,0),"HorizontalAlignment":"HAlign_Left"})])])
-out("WBP_Menu",menu("PRACTICE RANGE",[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(4,"SCENARIOS"),*([(5,"LEADERBOARD")] if ONLINE else []),(2,"WEAPON"),(3,"YOU")],[bots,recoil,tracks,*([board] if ONLINE else []),weapons,you]))
+out("WBP_Menu",menu("PRACTICE RANGE",extra=[text("MenuNote","SO16B","Y100",slot=hs(0,pad(0,0,20,0)))],tabs=[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(4,"SCENARIOS"),*([(5,"LEADERBOARD")] if ONLINE else []),(2,"WEAPON"),(3,"YOU")],pages=[bots,recoil,tracks,*([board] if ONLINE else []),weapons,you]))
 if __name__=="__main__":
     finish("TFPractice"); print("made,",len(guns),"guns")

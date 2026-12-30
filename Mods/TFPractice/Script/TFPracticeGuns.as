@@ -107,7 +107,10 @@ namespace TFPracticeSets
     const int32 Ramps = 21;
     // The online leaderboards of the scenarios: 0 = off, nothing is sent, 1 = on.
     const int32 Online = 25;
-    const int32 Count = 26;
+    // How fast everything moves in the scenarios, see PaceOf. Only runs at the normal speed are kept.
+    const int32 Pace = 26;
+    const int32 NormalPace = 2;
+    const int32 Count = 27;
 
     // Name, then the choices. The number behind the name is the choice to start with.
     const FString Texts = "SPEED;1;SLOW|NORMAL|FAST|VERY FAST|CHANGING/HOW MANY BOTS;2;1|2|3|4|5|6/DISTANCE;0;ANY|CLOSE|MEDIUM|FAR/CROUCHING;0;OFF|ON/BOT HEALTH;0;NORMAL|DOUBLE|UNLIMITED/BOT CLASS;1;LIGHT|MEDIUM|HEAVY|RANDOM/START AT;1;5 M|10 M|15 M|20 M|30 M|50 M|75 M|100 M|125 M/RECOIL PATTERN;1;HIDDEN|SHOWN/MOVING DOT;1;OFF|ON/RELOADING;0;NEVER|NORMAL|CUSTOM/YOUR HEALTH;0;UNLIMITED|NORMAL/LIGHT CLASS ABILITY;0;DASH|GRAPPLE|NONE";
@@ -179,6 +182,12 @@ namespace TFPracticeSets
         return 1.0 - 0.25 * float64(Choice);
     }
 
+    // 50, 75, 100, 125 and 150 %.
+    float64 PaceOf(int32 Choice)
+    {
+        return 0.5 + 0.25 * float64(Choice);
+    }
+
     float64 Seconds(int32 Steps)
     {
         return 0.05 * float64(Steps);
@@ -188,10 +197,12 @@ namespace TFPracticeSets
     {
         if (Option == ReloadTime)
             return MostTime;
-        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Mute || Option == Target || Option == Kick || Option >= Ramps)
+        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Mute || Option == Target || Option == Kick || (Option >= Ramps && Option < Pace))
             return 1;
         if (Option == Slow)
             return 3;
+        if (Option == Pace)
+            return 4;
         return Option == Gun ? TFPracticeGuns::Count - 1 : Choices(Option).Num() - 1;
     }
 
@@ -209,8 +220,11 @@ namespace TFPracticeSets
         Values.Add(0);
         Values.Add(0);
         Values.Add(0);
-        for (int32 Option = Ramps; Option < Count; Option++)
-            Values.Add(Option == Online ? 0 : 1);
+        for (int32 Index = 0; Index < 4; Index++)
+            Values.Add(1);
+        // Number 25 is off until the player turns it on.
+        Values.Add(0);
+        Values.Add(NormalPace);
         return Values;
     }
 

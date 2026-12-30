@@ -1,6 +1,6 @@
-# TFPractice 1.10.2
+# TFPractice 1.11.0
 
-Singleplayer aim practice for Project Rediscovered 1.6.6: moving bots, a recoil trainer and seven aim scenarios.
+Aim practice for Project Rediscovered 1.6.6, alone or with a friend: moving bots, a recoil trainer, seven aim scenarios and a small 1v1 room.
 
 ## Download and update
 
@@ -22,10 +22,23 @@ the other one from it.
 
 ## Start
 
-1. In the server settings, choose the preset **TFPractice (singleplayer)**, keep the server private, and start it.
+1. In the server settings, choose the preset **TFPractice (1 or 2 players)**, keep the server private, and start it.
 2. In the game, open the Servers tab and join your own server: `127.0.0.1` with the port the server shows.
 
-The server runs on your own PC and has room for one player. Close it when you are done.
+The server runs on your own PC and has room for two players. Close it when you are done.
+
+## With a friend
+
+Your friend needs the same version of the game and of TFPractice. Easiest: list the server publicly (the launcher's server settings, or `--public` on the command line), and your friend joins it from the server list. **Anybody can take the second place on a public server**, so make it private again when you want to be alone. If your friend cannot connect, forward the server's port (usually 7777, UDP and TCP) in your router.
+
+- You both move freely: one can train recoil while the other shoots bots. In the arena, the bots split up between you.
+- **The settings of whoever was there first count for the bots and for reloading.** Everything else is your own: weapon, recoil trainer, health, sounds and so on.
+- You cannot hurt each other outside the 1v1 room.
+- Only one of you can be in the scenarios at a time. For the other they say TAKEN.
+- Bullet time only works while you are alone, because time is the same for everybody.
+- You each keep your own bests, on your own PC.
+
+**The 1v1 room** is behind the hall: go through the door under the F8 sign, or press F8. As soon as both of you are inside, you start at opposite ends, and after 3 seconds the round begins. Whoever is left standing gets a point, and the next round follows. Everybody uses the weapon they chose; if you change it during a round, you get it in the next one. Health is normal and you have to reload, whatever the menu says. F5 clears the score, and you can leave at any time. For ladders, modifiers and loadouts there are the TFDuels and TFMGE mods.
 
 ## Optional: your own sights (TFDuelsSights)
 
@@ -44,12 +57,13 @@ A trusted mod can do anything your user account can do. It needs this because co
 | F2 | Go to the bots |
 | F3 | Go to the recoil lane |
 | F7 | Go to the scenarios; there, the next scenario |
-| F5 | Clear the numbers (bots), start over (scenarios) |
+| F8 | Go to the 1v1 room (only with a second player) |
+| F5 | Clear the numbers (bots), start over (scenarios), clear the score (1v1 room) |
 | F6 | Next gun (recoil trainer and scenarios) |
 
 ## The range
 
-Everything is in one place and always loaded, so you can walk everywhere. You start in the hall. Straight ahead is the recoil lane, 135 m long, with the distance to the wall written on the floor, the walls and the gates. The opening on the right leads to the bots' arena, 64 by 48 m. F2 and F3 take you there from anywhere. The scenarios have a hall of their own, which you reach with F7 or the menu. A panel in the first hall says what the TFDuels and TFMGE servers cost.
+Everything is in one place and always loaded, so you can walk everywhere. You start in the hall. Straight ahead is the recoil lane, 135 m long, with the distance to the wall written on the floor, the walls and the gates. The opening on the right leads to the bots' arena, 64 by 48 m. F2 and F3 take you there from anywhere. The door in the other wall of the hall leads to the 1v1 room. The scenarios have a hall of their own, which you reach with F7 or the menu. A panel in the first hall says what the TFDuels and TFMGE servers cost.
 
 ## Moving bots
 
@@ -97,17 +111,20 @@ What they are like here:
 - **ControlSwitch**: five Heavies strafe in the air in front of you, as fast as a Heavy sprints in the real game. Hit one for 0.7 seconds and it moves somewhere else. The head counts double.
 - **WiggleStrafes**: a Medium right in front of you strafes left and right, quickly and unevenly.
 - **gp close long strafes**: a Medium takes long strafes around you, very close. This is the only one where you can walk.
-- **Air CELESTIAL**: you stand on a small platform in the air. Bots with jetpacks fly around below and beside you, one after the other.
+- **Air CELESTIAL**: you stand in the air, with nothing under you that could hide a bot. Nine bots with jetpacks fly around below and beside you, one after the other and always in the same order: slow ones, fast ones and at the end the fastest. Each needs 8 seconds on target, the last one 7. The run ends when all nine are down, and your points are what is left of 1000 seconds, as in KovaaK's. (Up to 1.10.2 it was 60 seconds with endless bots, so your best starts over.)
 
-Hold fire to start. A run takes 60 seconds. You get 100 points per second while you hold fire with the crosshair on the target; damage does not matter, so every automatic gun can score the same. Ammo never runs out. **Recoil** under SCENARIOS in the menu is off at first, as in KovaaK's. Your best score is kept for each scenario, weapon and input (mouse or controller), separately with and without recoil. Bests from before 1.10.2 still count as your best of all weapons. The scores are not meant to be compared with those in KovaaK's: the bots have other bodies and the game has its own field of view.
+Hold fire to start. A run takes 60 seconds, except in Air CELESTIAL. You get 100 points per second while you hold fire with the crosshair on the target; damage does not matter, so every automatic gun can score the same. Ammo never runs out. **Recoil** under SCENARIOS in the menu is off at first, as in KovaaK's. Your best score is kept for each scenario, weapon and input (mouse or controller), separately with and without recoil. Bests from before 1.10.2 still count as your best of all weapons. **Speed** in the same place makes everything in the scenarios slower or faster: 50%, 75%, 100%, 125% or 150%. The paths and jumps stay the same, they only take more or less time. **Only runs at 100% are saved** as your best.
+
+The scores are not meant to be compared with those in KovaaK's: the bots have other bodies and the game has its own field of view.
 
 ## Online leaderboard
 
-For each scenario there is a list without recoil and one with it, and both can be narrowed down to one weapon and to mouse or controller. A run in which you used both only counts under all inputs. Runs from before 1.10.2 only count under all weapons and all inputs. The lists are in the menu and on https://duels.froggychair.org. **It is off until you turn it on**: F4 > LEADERBOARD > Take part. While it is off, the mod sends nothing and asks for nothing.
+For each scenario there is a list without recoil and one with it, and both can be narrowed down to one weapon and to mouse or controller. A run in which you used both only counts under all inputs. Runs from before 1.10.2 only count under all weapons and all inputs. Air CELESTIAL starts over with 1.11.0, because its points mean something else now. The lists are in the menu and on https://duels.froggychair.org. **It is off until you turn it on**: F4 > LEADERBOARD > Take part. While it is off, the mod sends nothing and asks for nothing.
 
 While it is on:
 
 - After every finished run, the mod sends your name in the game, your points, the scenario, your weapon, whether you used mouse or controller, how long you held fire, were on the target and were on the head, and a random number that marks your entries as yours. Your name, points, weapon and input are public.
+- Only runs at 100% speed are sent, and only in your own range: if you join a friend's server, your runs there are not sent.
 - Only your best run per list counts. The panel shows your place after a run, the menu shows the ten best, the website the 50 best.
 - If the leaderboard cannot be reached, everything else works as before.
 

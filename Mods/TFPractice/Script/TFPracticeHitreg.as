@@ -1,7 +1,7 @@
 // The server believes what the player saw. The game checks every hit against where the server
 // thinks the target was at that moment, and drops it if the two are more than half a meter apart.
-// Against bots that strafe, dash and fly that throws away good hits. There is only one player here,
-// so nobody can gain anything by cheating. Runs on the server.
+// Against bots that strafe, dash and fly that throws away good hits. Nobody gains anything
+// by cheating against bots. In fights between two players the game checks as usual. Runs on the server.
 
 // Numbers only: this is kept on the class default object.
 class UTFPracticeHitregState : UObject
@@ -35,13 +35,13 @@ namespace TFPracticeHitreg
 
     bool IsPlayer(const ADiscoveryCharacter Shooter)
     {
-        return Shooter != nullptr && System::IsServer() && TFPracticeCore::IsHere(Shooter.GetWorld()) && Shooter.GetController() != nullptr && Shooter.GetController() == TFPracticeCore::State().Player.Get();
+        return Shooter != nullptr && System::IsServer() && TFPracticeCore::IsHere(Shooter.GetWorld()) && TFPracticeCore::IndexOf(Shooter.GetController()) >= 0;
     }
 
     bool IsBot(const AActor Target, const FVector&in SeenAt)
     {
         const ADiscoveryCharacter Bot = Cast<ADiscoveryCharacter>(Target);
-        return Bot != nullptr && !SeenAt.ContainsNaN() && Bot.GetActorLocation().Distance(SeenAt) <= Farthest;
+        return Bot != nullptr && TFPracticeCore::IndexOf(Bot.GetController()) < 0 && !SeenAt.ContainsNaN() && Bot.GetActorLocation().Distance(SeenAt) <= Farthest;
     }
 
     // Where the target was: exactly where the player saw it. Bullets and melee both ask here.
@@ -69,7 +69,7 @@ namespace TFPracticeHitreg
     //@HookPostfix(ProjectileValidation::IsRequestedAimLocationValid_Server)
     void AfterAimLocation(const FAimingValidationRequest&inout Request, bool&inout __result)
     {
-        if (!__result && IsPlayer(Request.Character) && !Request.ClientAimLocation.ContainsNaN() && Request.Character.GetActorLocation().Distance(Request.ClientAimLocation) <= Farthest)
+        if (!__result && IsPlayer(Request.Character) && !TFPracticeDuel::IsIn(Request.Character.GetController()) && !Request.ClientAimLocation.ContainsNaN() && Request.Character.GetActorLocation().Distance(Request.ClientAimLocation) <= Farthest)
             __result = true;
     }
 
@@ -141,7 +141,8 @@ namespace TFPracticeHitreg
         State().Ping = InstigatingCharacter.GetPing_Server();
         for (const FBallisticHitResult& Hit : Hits.BallisticHitResults)
         {
-            if (Cast<ADiscoveryCharacter>(Hit.HitActor) != nullptr)
+            ADiscoveryCharacter Bot = Cast<ADiscoveryCharacter>(Hit.HitActor);
+            if (Bot != nullptr && TFPracticeCore::IndexOf(Bot.GetController()) < 0)
                 State().Seen++;
         }
     }

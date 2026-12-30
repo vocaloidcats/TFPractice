@@ -154,7 +154,7 @@ namespace TFPracticeRamps
         float64 Time = Gameplay::GetTimeSeconds();
         for (int32 Index = 0; Index < Count; Index++)
         {
-            bool bWanted = Core.Player.Get() != nullptr && IsOn(Index);
+            bool bWanted = TFPracticeCore::IsAnybody() && IsOn(Index);
             FTFPracticeJumper& Jumper = Now.Jumpers[Index];
             UpdatePads(Jumper, Index, bWanted);
             AAIBotController Bot = Cast<AAIBotController>(Jumper.Controller.Get());
@@ -255,8 +255,8 @@ namespace TFPracticeRamps
             return;
         }
         TFPracticeBots::KeepHealth(Body);
-        // It waits without a sound while the player trains in the lane or a scenario.
-        bool bWait = TFPracticeCore::State().Mode >= 2;
+        // It waits without a sound while nobody is in the arena or the hall.
+        bool bWait = TFPracticeBots::IsQuiet();
         if (bWait && !Jumper.bWaiting)
         {
             UEmbarkUtils::TeleportActor(Body, WaitSpot(Index), FRotator(0.0, 180.0, 0.0), false, false);
@@ -313,7 +313,7 @@ namespace TFPracticeRamps
         ADiscoveryCharacter Body = TFPracticeCore::BodyOf(__instance);
         if (Index < 0 || Body == nullptr || State().Jumpers[Index].bNeedsSpawn || State().Jumpers[Index].bWaiting)
             return;
-        FVector Look = TFPracticeBots::Focus(TFPracticeCore::BodyOf(TFPracticeCore::State().Player.Get())) - Body.GetActorLocation();
+        FVector Look = TFPracticeBots::Focus(TFPracticeBots::RivalOf(Index)) - Body.GetActorLocation();
         Look.Z = 0.0;
         if (Look.Size() > 100.0)
             __instance.SetControlRotation(Look.Rotation());

@@ -1,8 +1,8 @@
 {
   "formatVersion": 1,
   "id": "TFPractice",
-  "version": "1.10.2",
-  "description": "Singleplayer practice range: movement bots, a recoil trainer for every gun and aim scenarios.",
+  "version": "1.11.0",
+  "description": "Practice range for one or two players: movement bots, a recoil trainer for every gun, aim scenarios and a small 1v1 room.",
   "target": "discovery-12.01-1439418",
   "mounts": [
     {
@@ -115,6 +115,13 @@
     {
       "package": "/TFPractice/Meshes/SM_Board1",
       "objectPath": "/TFPractice/Meshes/SM_Board1.SM_Board1",
+      "class": "/Script/Engine.StaticMesh",
+      "kind": "staticMesh",
+      "override": false
+    },
+    {
+      "package": "/TFPractice/Meshes/SM_Board2",
+      "objectPath": "/TFPractice/Meshes/SM_Board2.SM_Board2",
       "class": "/Script/Engine.StaticMesh",
       "kind": "staticMesh",
       "override": false
@@ -313,6 +320,13 @@
       "override": false
     },
     {
+      "package": "/TFPractice/WBP_Duel",
+      "objectPath": "/TFPractice/WBP_Duel.WBP_Duel_C",
+      "class": "/Script/UMG.WidgetBlueprintGeneratedClass",
+      "kind": "widget",
+      "override": false
+    },
+    {
       "package": "/TFPractice/WBP_Facts",
       "objectPath": "/TFPractice/WBP_Facts.WBP_Facts_C",
       "class": "/Script/UMG.WidgetBlueprintGeneratedClass",
@@ -354,6 +368,7 @@
     "Script/TFPracticeBots.as",
     "Script/TFPracticeCore.as",
     "Script/TFPracticeDestruction.as",
+    "Script/TFPracticeDuel.as",
     "Script/TFPracticeFlock.as",
     "Script/TFPracticeGameMode.as",
     "Script/TFPracticeGuns.as",
@@ -393,13 +408,13 @@
     },
     {
       "path": "Content/Paks/TFPractice_P.ucas",
-      "bytes": 40309231,
-      "sha256": "adc7984cd92312168ee9e9d88f8d59ca35a337d341475df2b2f31d39ee2b44b6"
+      "bytes": 40356198,
+      "sha256": "17b9639205381f84823d2cb50b349a688bcb87d551e38ed01375bfd7e65a3c56"
     },
     {
       "path": "Content/Paks/TFPractice_P.utoc",
-      "bytes": 12112,
-      "sha256": "92995b74cc677a1ad850ebde611461c69924f116b733666b44c8ecc3468cfb04"
+      "bytes": 12304,
+      "sha256": "a69cddd3df5800651a09924262283c11e68a7a9f54812e712e59d7be44f03bfc"
     },
     {
       "path": "Script/TFPracticeBars.as",
@@ -408,18 +423,18 @@
     },
     {
       "path": "Script/TFPracticeBoard.as",
-      "bytes": 12000,
-      "sha256": "487bacb19e31c007e47d55e41fe650282bb8da9fe404faf38c0a9181d7824083"
+      "bytes": 12436,
+      "sha256": "13a19e7ed57ce83ee8ff04ef95e9ee828016ba2fb5900c98f9281c09c6109842"
     },
     {
       "path": "Script/TFPracticeBots.as",
-      "bytes": 26587,
-      "sha256": "18dcbc9cee8dc858af117e8c09672b3b056378416ab6eeb85ed2fabb6c122e3a"
+      "bytes": 27591,
+      "sha256": "f70dbb848317f2839cd6ae86015a5a1de8520a19a902d583b090fbe35dca7018"
     },
     {
       "path": "Script/TFPracticeCore.as",
-      "bytes": 26616,
-      "sha256": "d184ff8d244eaac022c1687ecbc7b6ab46dde1bdce0e113a4e66e6c8b144bcb1"
+      "bytes": 35913,
+      "sha256": "de76075b841c98010d6f588788e1952267fb06c674b87c36033d2c1d853c3d3a"
     },
     {
       "path": "Script/TFPracticeDestruction.as",
@@ -427,9 +442,14 @@
       "sha256": "5a7e30b271a3d59a3b072f404fc102838c0af0b12ccfdd511a2369dd9704278e"
     },
     {
+      "path": "Script/TFPracticeDuel.as",
+      "bytes": 6712,
+      "sha256": "273ee661e32b890dccbf588f4dabfdfa08b040f2babdfcf2616ed1fff2314717"
+    },
+    {
       "path": "Script/TFPracticeFlock.as",
-      "bytes": 20595,
-      "sha256": "8b78d48695ad952313454039bcb0f0f52123a2972f02edad77b055120daaaec5"
+      "bytes": 21967,
+      "sha256": "941b256e6f2cd6124b07bca01c518238d3535a926ddbb02c7f969ef55ff48705"
     },
     {
       "path": "Script/TFPracticeGameMode.as",
@@ -438,13 +458,13 @@
     },
     {
       "path": "Script/TFPracticeGuns.as",
-      "bytes": 9296,
-      "sha256": "7ccacb91e58d2997ef8e79e47d27daf4f4d86071df26492b6e2c010468b0709f"
+      "bytes": 9732,
+      "sha256": "ed96c71a2bd63dbe981bee0711b60d270710fabc47bd86a6434de9e8ce0ff3de"
     },
     {
       "path": "Script/TFPracticeHitreg.as",
-      "bytes": 8673,
-      "sha256": "957862146c68576e7c6fc3e64fcd80b2a90750f2405bcd5fcdf178ac9cc66b6a"
+      "bytes": 8864,
+      "sha256": "bc03adccf9d7067218b8bb87f0f000bd9a15b586f69a3f15946dcf6e6097d0b4"
     },
     {
       "path": "Script/TFPracticeHud.as",
@@ -463,8 +483,8 @@
     },
     {
       "path": "Script/TFPracticeLooks.as",
-      "bytes": 22192,
-      "sha256": "54aa46de42d92407eab4e0561358cfe8a1e38d8c0fb5916441352753a8172fb1"
+      "bytes": 22935,
+      "sha256": "34b3ebd4b5414f58a91521ea28ea358fdb524419c45bd79c9f5cdb6fc0e76d70"
     },
     {
       "path": "Script/TFPracticeMap.as",
@@ -478,23 +498,23 @@
     },
     {
       "path": "Script/TFPracticeMenu.as",
-      "bytes": 30218,
-      "sha256": "bd2a4dbc4715fe7249cc7422c01f477a392a611490d2a6546b3abdf3d2ffd5a0"
+      "bytes": 34245,
+      "sha256": "94064a349898755fa0223c301bd7209ef7fde9967f4e77168ec8c706cc4cb59a"
     },
     {
       "path": "Script/TFPracticeRamps.as",
-      "bytes": 14555,
-      "sha256": "74e352f9238d7dd7b3cbff74e15e47f49e7ee8898c5317c15c13002dc6107704"
+      "bytes": 14507,
+      "sha256": "2c3d8c86a0d07b769394df492a1521c6f672974b4b8135fc9d15f05e202d5306"
     },
     {
       "path": "Script/TFPracticeRecoil.as",
-      "bytes": 3390,
-      "sha256": "1bc9f9958c35ce7265ea99fa54c6b2597c55fc80bdeff28633247ed25b15796c"
+      "bytes": 5714,
+      "sha256": "ebbb8e2b96f6cd4a9633642c2d7e09c71f0e38a45d4f7485c3147175ffbacd0b"
     },
     {
       "path": "Script/TFPracticeReload.as",
-      "bytes": 14662,
-      "sha256": "10b125bc585348ea741f1d3c36474f567373f58298b831d4709dac886ade8599"
+      "bytes": 14689,
+      "sha256": "fd06a26023482d2eb5754b5b8662902d05514248b12fc13fd9e219fd8d47994c"
     },
     {
       "path": "Script/TFPracticeReticle.as",
@@ -503,13 +523,13 @@
     },
     {
       "path": "Script/TFPracticeScore.as",
-      "bytes": 22889,
-      "sha256": "b504855a1585c2f36aa8286d631fa658137233ee49981a039bf10ad663237bd3"
+      "bytes": 26096,
+      "sha256": "f645836e3583a440724cfb0fdc1c0ccb9587ded6e1e2b1e6c009971145409b71"
     },
     {
       "path": "Script/TFPracticeSlow.as",
-      "bytes": 3114,
-      "sha256": "9e7272b1b00585ab2f150628abcf493fb0d11c9dd71fb8fffe65adc3132fc825"
+      "bytes": 3221,
+      "sha256": "810a506853c363afe2ed9244052d4f8b9a0720cc8ae8908e465dbed0fe8844b3"
     },
     {
       "path": "Script/TFPracticeSpawnFx.as",
@@ -518,18 +538,18 @@
     },
     {
       "path": "Script/TFPracticeTarget.as",
-      "bytes": 5815,
-      "sha256": "8c29fc5eafc68aa9550a79a0d78efc1c01f892ec5b05cc5cfaa1bee2fb46e27d"
+      "bytes": 6335,
+      "sha256": "af3ef52641bf0373b49cae9e84538c12d2d9720ac48b724b34d0e7f703773ba3"
     },
     {
       "path": "Script/TFPracticeTracks.as",
-      "bytes": 18083,
-      "sha256": "3c8897bf03728cfa5a33aa0d8cc3c791809864b86135ca4eb59b5b084f27fc97"
+      "bytes": 20636,
+      "sha256": "34d6571a207e2b96ab64e116ff3eb18fc3a185e242aa3da5d5f2cb5d5398654c"
     },
     {
       "path": "Script/TFPracticeTrainer.as",
-      "bytes": 32859,
-      "sha256": "cd6445bccf2e12ad0df9c5a6cb9e8266f254a7cb09e089d7be67a0d3806f0acb"
+      "bytes": 33467,
+      "sha256": "b508c6b2caaedb8d44755d02689bebc5b10cf98378e262cdd5fe0604c1320c0d"
     },
     {
       "path": "Script/TFPracticeVoices.as",
@@ -538,8 +558,8 @@
     },
     {
       "path": "match_presets.json",
-      "bytes": 419,
-      "sha256": "410c03fd19dcbc8e6e06280c0f9914c89ee81676597f8c149d130838595d756d"
+      "bytes": 421,
+      "sha256": "5a49ccbba07c003b6da1508707e81c14dd421783a4c1b491609ec658fdb57353"
     }
   ]
 }

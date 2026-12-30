@@ -41,6 +41,13 @@ class UTFPracticeTrainerState : UObject
     TArray<int32> Settings;
     int32 Mode = 0;
     TWeakObjectPtr<ATFPracticeLink> Link;
+    // The other player, their Mode, and the settings that count for the bots and for reloading if it is not
+    // this player's own, see ATFPracticeLink.
+    FString Partner;
+    int32 PartnerMode = 0;
+    TArray<int32> Shared;
+    // How far the fight is, see TFPracticeDuel.as.
+    int32 Duel = 0;
 }
 
 namespace TFPracticeTrainer
@@ -50,11 +57,17 @@ namespace TFPracticeTrainer
         return Cast<UTFPracticeTrainerState>(UTFPracticeTrainerState.GetDefaultObject());
     }
 
-    // Aiming at a bot's head instead of the red dot.
+    // The settings that count for the bots and for reloading.
+    TArray<int32> Rules()
+    {
+        return State().Shared.Num() >= TFPracticeSets::Count ? State().Shared : State().Settings;
+    }
+
+    // Aiming at a bot's head instead of the red dot. While the other player is in a scenario, the bot is there.
     bool UsesBot()
     {
         UTFPracticeTrainerState Now = State();
-        return Now.Settings.Num() >= TFPracticeSets::Count && Now.Settings[TFPracticeSets::Target] == 1;
+        return !TFPracticeTracks::IsTrack(Now.PartnerMode) && Now.Settings.Num() >= TFPracticeSets::Count && Now.Settings[TFPracticeSets::Target] == 1;
     }
 
     void AddShot(const FBallisticOriginAndDirections&in Shot)

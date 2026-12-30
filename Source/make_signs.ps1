@@ -1,4 +1,3 @@
-# The third board (F4) is not used at the moment.
 # Draws the numbers and the boards of the practice range: Assets/T_Numbers.png and Assets/T_Boards.png.
 # Run it from the TFMods folder. make_range.py says which cell is which.
 Add-Type -AssemblyName System.Drawing
@@ -15,7 +14,7 @@ $b.Save("$out\T_Numbers.png"); $b.Dispose()
 $b,$g=New-Sheet 2048 2048 ([Drawing.Color]::FromArgb(29,26,32))
 $yellow=New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(247,187,43)); $dark=New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(29,26,32)); $white=New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(229,230,232)); $grey=New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(150,150,156))
 $left=New-Object Drawing.StringFormat; $left.Alignment='Near'; $left.LineAlignment='Center'; $left.FormatFlags=$free
-$rows=@(@('F3','RECOIL LANE','Hold fire on the red dot and keep it still. Walk to any distance.'),@('F2','MOVING BOTS','They strafe, dash and jump, and never shoot back.'),@('F4','MENU','Every gun and all options.'),@('M','DISTANCES','The numbers are the metres to the red dot.'))
+$rows=@(@('F3','RECOIL LANE','Hold fire on the red dot and keep it still. Walk to any distance.'),@('F2','MOVING BOTS','They strafe, dash and jump, and never shoot back.'),@('F8','1V1 ROOM','For two players. Once both are inside, the round starts.'),@('M','DISTANCES','The numbers are the metres to the red dot.'))
 $y=0; foreach($r in $rows){
   $g.FillRectangle($yellow,0,$y,470,512); $size=290
   $g.DrawString($r[0],(New-Font2 $size),$dark,(New-Object Drawing.RectangleF 0,($y+44),470,512),$mid)

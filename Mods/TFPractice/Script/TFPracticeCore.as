@@ -1,11 +1,12 @@
-// Practice range for one player. This file runs on the server: what the player is doing, their
-// body and gun, and the numbers of the bot practice. The bots themselves: TFPracticeBots.as.
+// Practice range for one player, or two. This file runs on the server: who is here, what they are doing,
+// their bodies and guns, and the numbers of the bot practice. The bots themselves: TFPracticeBots.as, the
+// room for fights between the two: TFPracticeDuel.as.
 
-// Only sent to the player: key presses and settings go up, what the screen shows comes down.
+// Everybody has their own, and nobody else gets it: key presses and settings go up, what the screen shows comes down.
 class ATFPracticeLink : AActor
 {
-    // Where the player is: 0 = the hall, 1 = the arena with the bots, 2 = the recoil lane, and from
-    // 3 on the scenarios, see TFPracticeTracks.as.
+    // Where the player is: 0 = the hall, 1 = the arena with the bots, 2 = the recoil lane, from 3 on
+    // the scenarios, see TFPracticeTracks.as, and 10 = the room for fights, see TFPracticeDuel.as.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     int32 Mode = 0;
     // Shots, hits, headshots, kills, damage, separated by tabs.
@@ -30,6 +31,21 @@ class ATFPracticeLink : AActor
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     FString Board;
 
+    // The other player: their name, or nothing if there is nobody, and their Mode.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    FString Partner;
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    int32 PartnerMode = 0;
+    // The settings of whoever was here first, for everybody else: there is only one set of bots.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    FString Rules;
+    // Came to somebody else's range.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    bool bGuest = false;
+    // The fight, see TFPracticeDuel::TextFor.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    FString Duel;
+
     default
     {
         SetbReplicates(Value: true);
@@ -48,15 +64,23 @@ class ATFPracticeLink : AActor
     void ServerClear()
     {
         if (System::IsServer())
-            TFPracticeCore::ClearStats();
+            TFPracticeCore::Clear(Cast<AController>(GetOwner()));
     }
 
     // The player shot a bot of a scenario down.
     UFUNCTION(Server, BlueprintCallable)
     void ServerDown(int32 Index, int32 Before)
     {
-        if (System::IsServer() && this == TFPracticeCore::State().Link.Get())
+        if (System::IsServer() && TFPracticeCore::IsInTrack(Cast<AController>(GetOwner())))
             TFPracticeFlock::Down(Index, Before);
+    }
+
+    // Air CELESTIAL starts over with its first bot.
+    UFUNCTION(Server, BlueprintCallable)
+    void ServerFirst()
+    {
+        if (System::IsServer() && TFPracticeCore::IsInTrack(Cast<AController>(GetOwner())))
+            TFPracticeFlock::First();
     }
 
     // A finished run in a scenario, times in hundredths of a second.
@@ -91,16 +115,40 @@ class ATFPracticeLink : AActor
     }
 }
 
-class UTFPracticeCoreState : UObject
+// Somebody in the range. The numbers are those of the bot practice.
+struct FTFPracticePerson
 {
-    FString WorldName;
-    TWeakObjectPtr<AController> Player;
+    TWeakObjectPtr<AController> Controller;
     TWeakObjectPtr<ATFPracticeLink> Link;
     TArray<int32> Settings;
     int32 Mode = 0;
     bool bNeedsSpawn = true;
     // Spawn where they stand instead of at the starting place.
     bool bStay = false;
+    // Chose another gun during a fight, and does not have it yet.
+    bool bGunLater = false;
+    // Somebody else was here before them.
+    bool bGuest = false;
+    int32 Shots = 0;
+    int32 Hits = 0;
+    // When the last melee swing that hit a bot began.
+    float64 HitSwing = -1.0;
+    int32 Heads = 0;
+    int32 Kills = 0;
+    float64 Damage = 0.0;
+    // Fights won.
+    int32 Won = 0;
+}
+
+class UTFPracticeCoreState : UObject
+{
+    FString WorldName;
+    // Whoever was here first comes first. Their settings count for the bots and for reloading.
+    TArray<FTFPracticePerson> People;
+    // The settings while nobody is here.
+    TArray<int32> Nobody;
+    // The class and the styles the bots were made for.
+    FString BotLook;
     TArray<FTFPracticeBot> Bots;
     float64 NextBot = 0.0;
     TArray<TWeakObjectPtr<AActor>> Pads;
@@ -109,15 +157,9 @@ class UTFPracticeCoreState : UObject
     bool bTargetNeedsSpawn = true;
     // It waits in the empty hall, where nobody sees it.
     bool bTargetParked = false;
-    // The mode it was made for.
+    // The mode and the speed it was made for.
     int32 TargetMode = 2;
-    int32 Shots = 0;
-    int32 Hits = 0;
-    // When the last melee swing that hit a bot began.
-    float64 HitSwing = -1.0;
-    int32 Heads = 0;
-    int32 Kills = 0;
-    float64 Damage = 0.0;
+    float64 TargetPace = 1.0;
 }
 
 namespace TFPracticeCore
@@ -146,12 +188,76 @@ namespace TFPracticeCore
         return Controller == nullptr ? nullptr : Cast<ADiscoveryPlayerState>(Controller.GetPlayerState());
     }
 
+    // Which of the people this is, or -1: a bot, or nobody.
+    int32 IndexOf(const AController Controller)
+    {
+        TArray<FTFPracticePerson>& People = State().People;
+        for (int32 Person = 0; Person < People.Num(); Person++)
+        {
+            if (Controller != nullptr && People[Person].Controller.Get() == Controller)
+                return Person;
+        }
+        return -1;
+    }
+
+    bool IsAnybody()
+    {
+        return State().People.Num() > 0;
+    }
+
+    // Who is in a scenario, or -1. There is only one set of bots for them, so only one person at a time.
+    int32 InTrack()
+    {
+        TArray<FTFPracticePerson>& People = State().People;
+        for (int32 Person = 0; Person < People.Num(); Person++)
+        {
+            if (TFPracticeTracks::IsTrack(People[Person].Mode))
+                return Person;
+        }
+        return -1;
+    }
+
+    bool IsInTrack(const AController Controller)
+    {
+        int32 Person = IndexOf(Controller);
+        return Person >= 0 && Person == InTrack();
+    }
+
+    // The scenario somebody is in, or 0.
+    int32 TrackMode()
+    {
+        int32 Person = InTrack();
+        return Person < 0 ? 0 : State().People[Person].Mode;
+    }
+
+    AController TrackPlayer()
+    {
+        int32 Person = InTrack();
+        return Person < 0 ? nullptr : State().People[Person].Controller.Get();
+    }
+
+    // The settings that count for the bots and for reloading.
+    TArray<int32> Rules()
+    {
+        UTFPracticeCoreState Now = State();
+        if (Now.People.Num() > 0)
+            return Now.People[0].Settings;
+        if (Now.Nobody.Num() < TFPracticeSets::Count)
+            Now.Nobody = TFPracticeSets::Defaults();
+        return Now.Nobody;
+    }
+
+    // One of those.
     int32 Option(int32 Index)
     {
         UTFPracticeCoreState Now = State();
-        if (Now.Settings.Num() < TFPracticeSets::Count)
-            Now.Settings = TFPracticeSets::Defaults();
-        return Now.Settings[Index];
+        return Now.People.Num() > 0 ? Now.People[0].Settings[Index] : Rules()[Index];
+    }
+
+    // Somebody's own setting.
+    int32 OptionOf(int32 Person, int32 Index)
+    {
+        return State().People[Person].Settings[Index];
     }
 
     // The red dot is a little bigger than a head. Far away it grows, or nobody could see it.
@@ -160,12 +266,15 @@ namespace TFPracticeCore
         return FMath::Max(13.0, Distance * 0.0026);
     }
 
-    // What there is to do at this place: 0 = the hall, 1 = the arena, 2 = the lane. All scenarios
-    // share a place.
+    // What there is to do at this place: 0 = the hall, 1 = the arena, 2 = the lane, 10 = the room for fights.
+    // All scenarios share a place.
     int32 PlaceOf(const FVector&in Spot, int32 Before)
     {
         if (Spot.Y < TFPracticeTracks::HallFrom)
             return TFPracticeTracks::IsTrack(Before) ? Before : TFPracticeTracks::HighGround;
+        // Behind the hall. Here too the line is the middle of the doorway, with half a metre of play.
+        if (Spot.X < 220.0 && Spot.Y > (Before == TFPracticeDuel::Mode ? 3770.0 : 3870.0))
+            return TFPracticeDuel::Mode;
         // The line to the arena is the middle of the doorway, the one to the lane is where the lane begins.
         int32 Place = Spot.Y > 1600.0 ? 1 : 2;
         float64 Line = Place == 1 ? 220.0 : 0.0;
@@ -174,67 +283,88 @@ namespace TFPracticeCore
         return Spot.X < (Before == Place ? Line - 50.0 : Line + 50.0) ? 0 : Place;
     }
 
-    // Where a player who is taken somewhere arrives. They look along the X axis.
-    FVector SpotOf(int32 Mode)
+    // Where a player who is taken somewhere arrives. They look along the X axis, except in the room for fights.
+    FVector SpotOf(int32 Person, int32 Mode)
     {
-        if (Mode == 1)
-            return FVector(900.0, 4400.0, 120.0);
-        if (Mode == 2)
-            return FVector((Option(TFPracticeSets::Target) == 1 ? TFPracticeTarget::Spot().X : TargetX) - TFPracticeSets::WallDistance(Option(TFPracticeSets::Wall)), 0.0, 120.0);
         if (TFPracticeTracks::IsTrack(Mode))
             return TFPracticeTracks::SpotOf(Mode);
-        return FVector(-1700.0, 1400.0, 120.0);
+        if (Mode == TFPracticeDuel::Mode)
+            return TFPracticeDuel::Spot(TFPracticeDuel::SideOf(Person));
+        FVector Spot(-1700.0, 1400.0, 120.0);
+        if (Mode == 1)
+            Spot = FVector(900.0, 4400.0, 120.0);
+        else if (Mode == 2)
+            Spot = FVector((OptionOf(Person, TFPracticeSets::Target) == 1 ? TFPracticeTarget::Spot().X : TargetX) - TFPracticeSets::WallDistance(OptionOf(Person, TFPracticeSets::Wall)), 0.0, 120.0);
+        // Not into somebody who stands there already.
+        for (int32 Other = 0; Other < State().People.Num(); Other++)
+        {
+            ADiscoveryCharacter Body = Other == Person ? nullptr : BodyOf(State().People[Other].Controller.Get());
+            if (Body != nullptr && FVector2D(Body.GetActorLocation().X - Spot.X, Body.GetActorLocation().Y - Spot.Y).Size() < 150.0)
+                Spot.Y += 200.0;
+        }
+        return Spot;
     }
 
-    void ClearStats()
+    void ClearStats(FTFPracticePerson&inout Person)
     {
-        UTFPracticeCoreState Now = State();
-        Now.Shots = 0;
-        Now.Hits = 0;
-        Now.Heads = 0;
-        Now.Kills = 0;
-        Now.Damage = 0.0;
+        Person.Shots = 0;
+        Person.Hits = 0;
+        Person.Heads = 0;
+        Person.Kills = 0;
+        Person.Damage = 0.0;
+    }
+
+    // F5: the numbers of the bot practice, or in the room for fights the score of both.
+    void Clear(AController From)
+    {
+        int32 Index = IndexOf(From);
+        if (Index < 0)
+            return;
+        TArray<FTFPracticePerson>& People = State().People;
+        ClearStats(People[Index]);
+        if (People[Index].Mode != TFPracticeDuel::Mode)
+            return;
+        for (int32 Person = 0; Person < People.Num(); Person++)
+            People[Person].Won = 0;
     }
 
     void SetMode(AController From, int32 Wanted)
     {
-        UTFPracticeCoreState Now = State();
-        if (From == nullptr || From != Now.Player.Get() || Wanted < 1 || (Wanted > 2 && !TFPracticeTracks::IsTrack(Wanted)))
+        int32 Index = IndexOf(From);
+        bool bTrack = TFPracticeTracks::IsTrack(Wanted);
+        if (Index < 0 || Wanted < 1 || (Wanted > 2 && !bTrack && Wanted != TFPracticeDuel::Mode))
             return;
-        Now.Mode = Wanted;
-        ClearStats();
-        Now.bNeedsSpawn = true;
-        Now.bStay = false;
+        // Somebody else is in there.
+        if (bTrack && InTrack() >= 0 && InTrack() != Index)
+            return;
+        FTFPracticePerson& Person = State().People[Index];
+        Person.Mode = Wanted;
+        ClearStats(Person);
+        Person.bNeedsSpawn = true;
+        Person.bStay = false;
     }
 
     void SetSettings(AController From, const FString&in Text)
     {
-        UTFPracticeCoreState Now = State();
-        if (From == nullptr || From != Now.Player.Get())
+        int32 Index = IndexOf(From);
+        if (Index < 0)
             return;
-        // Fills them in if there are none yet.
-        int32 Gun = Option(TFPracticeSets::Gun);
-        int32 Spec = Option(TFPracticeSets::Spec);
-        int32 Wall = Option(TFPracticeSets::Wall);
-        int32 Class = Option(TFPracticeSets::BotClass);
-        int32 Styles = TFPracticeSets::StyleBits(Now.Settings);
-        if (!TFPracticeSets::Read(Text, Now.Settings))
+        FTFPracticePerson& Person = State().People[Index];
+        int32 Gun = OptionOf(Index, TFPracticeSets::Gun);
+        int32 Spec = OptionOf(Index, TFPracticeSets::Spec);
+        int32 Wall = OptionOf(Index, TFPracticeSets::Wall);
+        int32 Pace = OptionOf(Index, TFPracticeSets::Pace);
+        if (!TFPracticeSets::Read(Text, Person.Settings))
             return;
-        if (Now.Mode == 2 && Wall != Option(TFPracticeSets::Wall))
+        bool bPlace = Person.Mode == 2 && Wall != OptionOf(Index, TFPracticeSets::Wall);
+        // The player's flight in UnderTrack has to begin anew with another speed.
+        if (bPlace || (TFPracticeTracks::IsTrack(Person.Mode) && Pace != OptionOf(Index, TFPracticeSets::Pace)))
         {
-            Now.bNeedsSpawn = true;
-            Now.bStay = false;
+            Person.bNeedsSpawn = true;
+            Person.bStay = false;
         }
-        else if (Gun != Option(TFPracticeSets::Gun) || Spec != Option(TFPracticeSets::Spec))
-        {
-            Now.bStay = Now.bNeedsSpawn ? Now.bStay : true;
-            Now.bNeedsSpawn = true;
-        }
-        if (Class != Option(TFPracticeSets::BotClass) || Styles != TFPracticeSets::StyleBits(Now.Settings))
-        {
-            for (FTFPracticeBot& Bot : Now.Bots)
-                Bot.bNeedsSpawn = true;
-        }
+        else if (Gun != OptionOf(Index, TFPracticeSets::Gun) || Spec != OptionOf(Index, TFPracticeSets::Spec))
+            Person.bGunLater = true;
     }
 
     // ---- Bodies ----
@@ -298,39 +428,55 @@ namespace TFPracticeCore
         Body.AbilitySystem.SetReplicationKeyDirty();
     }
 
-    void UpdatePlayer()
+    void UpdatePlayer(int32 Index)
     {
-        UTFPracticeCoreState Now = State();
-        AController Player = Now.Player.Get();
+        FTFPracticePerson& Person = State().People[Index];
+        AController Player = Person.Controller.Get();
         AAmortizedRespawnSystem Respawns = DiscoveryGAF::GetInstance().GetAmortizedRespawnSystem();
         if (Respawns == nullptr || Respawns.HasRequestForPlayer(Player))
             return;
         ADiscoveryCharacter Body = BodyOf(Player);
-        bool bTrack = TFPracticeTracks::IsTrack(Now.Mode);
-        if (!Now.bNeedsSpawn && (Body == nullptr || (bTrack && TFPracticeTracks::IsAstray(Now.Mode, Body.GetActorLocation()))))
+        bool bTrack = TFPracticeTracks::IsTrack(Person.Mode);
+        if (!Person.bNeedsSpawn && (Body == nullptr || (bTrack && TFPracticeTracks::IsAstray(Person.Mode, Body.GetActorLocation()))))
         {
-            Now.bNeedsSpawn = true;
-            Now.bStay = false;
+            // The round is decided, and the next one brings both back.
+            if (TFPracticeDuel::IsOver(Player))
+                return;
+            Person.bNeedsSpawn = true;
+            Person.bStay = false;
         }
-        if (Now.bNeedsSpawn)
+        // In a fight another gun comes with the next round.
+        if (Person.bGunLater && !Person.bNeedsSpawn && !TFPracticeDuel::IsIn(Player))
         {
-            FTransform Spot(FRotator::ZeroRotator, SpotOf(Now.Mode));
-            if (Now.bStay && Body != nullptr && !bTrack)
+            Person.bNeedsSpawn = true;
+            Person.bStay = true;
+        }
+        if (Person.bNeedsSpawn)
+        {
+            FTransform Spot(Person.Mode == TFPracticeDuel::Mode ? TFPracticeDuel::Look(TFPracticeDuel::SideOf(Index)) : FRotator::ZeroRotator, SpotOf(Index, Person.Mode));
+            if (Person.bStay && Body != nullptr && !bTrack)
                 Spot = FTransform(FRotator(0.0, Player.GetControlRotation().Yaw, 0.0), Body.GetActorLocation());
-            int32 Gun = Option(TFPracticeSets::Gun);
+            int32 Gun = OptionOf(Index, TFPracticeSets::Gun);
             EArchetypeSize Size = TFPracticeGuns::SizeOf(Gun);
             FString Spec = "";
             // In the scenarios nobody moves by themselves.
             if (Size == EArchetypeSize::Light && !bTrack)
-                Spec = Option(TFPracticeSets::Spec) == 0 ? "EvasiveDash" : (Option(TFPracticeSets::Spec) == 1 ? "GrappleHook" : "");
+                Spec = OptionOf(Index, TFPracticeSets::Spec) == 0 ? "EvasiveDash" : (OptionOf(Index, TFPracticeSets::Spec) == 1 ? "GrappleHook" : "");
             Equip(Player, Size, TFPracticeGuns::Parts(Gun)[0], Spec, TFPracticeGuns::IsGadget(Gun));
             if (Respawn(Player, Spot))
-                Now.bNeedsSpawn = false;
+            {
+                Person.bNeedsSpawn = false;
+                Person.bGunLater = false;
+            }
             return;
         }
-        Now.Mode = PlaceOf(Body.GetActorLocation(), Now.Mode);
-        // In the scenarios nobody should have to reload.
-        bool bInfinite = bTrack || Option(TFPracticeSets::Reload) == 0;
+        Person.Mode = PlaceOf(Body.GetActorLocation(), Person.Mode);
+        bool bFight = TFPracticeDuel::IsIn(Player);
+        // What is left of a fight.
+        if (!bFight && OptionOf(Index, TFPracticeSets::OwnHealth) == 0 && Body.HealthComponent.GetHealth() < Body.HealthComponent.GetMaxHealth())
+            Body.HealthComponent.SetHealth(float64(Body.HealthComponent.GetMaxHealth()));
+        // In the scenarios nobody should have to reload, and in a fight everybody.
+        bool bInfinite = bTrack || (!bFight && Option(TFPracticeSets::Reload) == 0);
         if (Body.bInfiniteAmmo != bInfinite)
         {
             Body.bInfiniteAmmo = bInfinite;
@@ -339,39 +485,55 @@ namespace TFPracticeCore
         }
     }
 
-    void UpdateLink()
+    void UpdateLink(int32 Index)
     {
         UTFPracticeCoreState Now = State();
-        APlayerController Player = Cast<APlayerController>(Now.Player.Get());
+        FTFPracticePerson& Person = Now.People[Index];
+        APlayerController Player = Cast<APlayerController>(Person.Controller.Get());
         if (Player == nullptr)
             return;
-        ATFPracticeLink Link = Now.Link.Get();
+        ATFPracticeLink Link = Person.Link.Get();
         if (Link == nullptr)
         {
             Link = SpawnActor(ATFPracticeLink, FVector::ZeroVector, FRotator::ZeroRotator, NAME_None, false, Cast<ULevel>(nullptr), Player, Cast<APawn>(nullptr));
             if (Link == nullptr)
                 return;
             Link.SetOwner(Player);
-            Now.Link = Link;
+            Person.Link = Link;
         }
         FString Stats;
-        Stats.Append(Now.Shots);
+        Stats.Append(Person.Shots);
         Stats += "\t";
-        Stats.Append(Now.Hits);
+        Stats.Append(Person.Hits);
         Stats += "\t";
-        Stats.Append(Now.Heads);
+        Stats.Append(Person.Heads);
         Stats += "\t";
-        Stats.Append(Now.Kills);
+        Stats.Append(Person.Kills);
         Stats += "\t";
-        Stats.Append(FMath::RoundToInt(Now.Damage));
-        APawn Target = BodyOf(Now.Target.Get());
+        Stats.Append(FMath::RoundToInt(Person.Damage));
+        // Only for those it stands there for.
+        APawn Target = TFPracticeTarget::Job() == Person.Mode ? BodyOf(Now.Target.Get()) : nullptr;
         FString Downs = TFPracticeFlock::DownsText();
         APawn Other1 = TFPracticeFlock::InPlay(1);
         APawn Other2 = TFPracticeFlock::InPlay(2);
         APawn Other3 = TFPracticeFlock::InPlay(3);
         APawn Other4 = TFPracticeFlock::InPlay(4);
-        if (Link.Mode == Now.Mode && Link.Stats == Stats && Link.Target == Target && Link.Downs == Downs
-            && Link.Other1 == Other1 && Link.Other2 == Other2 && Link.Other3 == Other3 && Link.Other4 == Other4)
+        FString Partner;
+        int32 PartnerMode = 0;
+        if (Now.People.Num() > 1)
+        {
+            FTFPracticePerson& Other = Now.People[Index == 0 ? 1 : 0];
+            ADiscoveryPlayerState Shown = PlayerOf(Other.Controller.Get());
+            Partner = Shown == nullptr ? FString("") : Shown.GetPlayerName().Left(24);
+            if (Partner.IsEmpty())
+                Partner = "Player 2";
+            PartnerMode = Other.Mode;
+        }
+        FString Shared = Index == 0 ? FString("") : TFPracticeSets::Write(Now.People[0].Settings);
+        FString Duel = TFPracticeDuel::TextFor(Index);
+        if (Link.Mode == Person.Mode && Link.Stats == Stats && Link.Target == Target && Link.Downs == Downs
+            && Link.Other1 == Other1 && Link.Other2 == Other2 && Link.Other3 == Other3 && Link.Other4 == Other4
+            && Link.Partner == Partner && Link.PartnerMode == PartnerMode && Link.Rules == Shared && Link.bGuest == Person.bGuest && Link.Duel == Duel)
             return;
         Link.Other1 = Other1;
         Link.Other2 = Other2;
@@ -379,9 +541,64 @@ namespace TFPracticeCore
         Link.Other4 = Other4;
         Link.Downs = Downs;
         Link.Target = Target;
-        Link.Mode = Now.Mode;
+        Link.Mode = Person.Mode;
         Link.Stats = Stats;
+        Link.Partner = Partner;
+        Link.PartnerMode = PartnerMode;
+        Link.Rules = Shared;
+        Link.bGuest = Person.bGuest;
+        Link.Duel = Duel;
         Link.ForceNetUpdate();
+    }
+
+    // Who came and who left.
+    void UpdatePeople(ADiscoveryGameState GameState)
+    {
+        TArray<FTFPracticePerson>& People = State().People;
+        TArray<AController> Here;
+        for (AController Controller : GameState.Players)
+        {
+            ADiscoveryPlayerState Player = PlayerOf(Controller);
+            if (Player != nullptr && !Player.IsABot() && Player.Squad != nullptr && Player.Squad.ParticipationType == ESquadParticipationType::Playing)
+                Here.Add(Controller);
+        }
+        for (int32 Person = People.Num() - 1; Person >= 0; Person--)
+        {
+            AController Controller = People[Person].Controller.Get();
+            if (Controller != nullptr && Here.Contains(Controller))
+                continue;
+            if (People[Person].Link.Get() != nullptr)
+                People[Person].Link.Get().DestroyActor();
+            People.RemoveAt(Person);
+            // The next one to come starts at 0 : 0.
+            for (FTFPracticePerson& Left : People)
+                Left.Won = 0;
+        }
+        for (AController Controller : Here)
+        {
+            if (IndexOf(Controller) >= 0)
+                continue;
+            FTFPracticePerson Fresh;
+            Fresh.Controller = Controller;
+            Fresh.Settings = TFPracticeSets::Defaults();
+            Fresh.bGuest = People.Num() > 0;
+            People.Add(Fresh);
+        }
+    }
+
+    // Another class or other styles in the menu, or somebody else's menu counts now: they come anew.
+    void UpdateBotLook()
+    {
+        UTFPracticeCoreState Now = State();
+        FString Look;
+        Look.Append(TFPracticeSets::StyleBits(Rules()));
+        Look += " ";
+        Look.Append(Option(TFPracticeSets::BotClass));
+        if (Look == Now.BotLook)
+            return;
+        Now.BotLook = Look;
+        for (FTFPracticeBot& Bot : Now.Bots)
+            Bot.bNeedsSpawn = true;
     }
 
     void Update(ADiscoveryGameState GameState)
@@ -391,46 +608,30 @@ namespace TFPracticeCore
         if (Now.WorldName != WorldName)
         {
             Now.WorldName = WorldName;
-            Now.Player = nullptr;
-            Now.Link = nullptr;
+            Now.People.Empty();
+            TFPracticeDuel::Reset();
             Now.Bots.Empty();
             Now.Pads.Empty();
             Now.Target = nullptr;
             Now.NextBot = 0.0;
         }
-        AController Found = nullptr;
-        for (AController Controller : GameState.Players)
-        {
-            ADiscoveryPlayerState Player = PlayerOf(Controller);
-            if (Found == nullptr && Player != nullptr && !Player.IsABot() && Player.Squad != nullptr && Player.Squad.ParticipationType == ESquadParticipationType::Playing)
-                Found = Controller;
-        }
-        if (Found != Now.Player.Get())
-        {
-            if (Now.Link.Get() != nullptr)
-                Now.Link.Get().DestroyActor();
-            Now.Link = nullptr;
-            Now.Player = Found;
-            Now.Mode = 0;
-            Now.bNeedsSpawn = true;
-            Now.bStay = false;
-            Now.Settings = TFPracticeSets::Defaults();
-            ClearStats();
-        }
+        UpdatePeople(GameState);
+        UpdateBotLook();
+        TFPracticeDuel::Update();
         TFPracticeTarget::Update(GameState);
         TFPracticeFlock::Update(GameState);
         TFPracticeBots::Update(GameState);
         TFPracticeRamps::Update(GameState);
-        Option(0);
-        TFPracticeRamps::ShowBlocks(Now.Settings);
-        TFPracticeTracks::ShowPlatform(Now.Mode);
+        TFPracticeRamps::ShowBlocks(Rules());
+        TFPracticeTracks::UsePlatform(TrackMode());
         TFPracticeSlow::Update_Server();
         TFPracticeBoard::Update();
         TFPracticeHitreg::Report();
-        if (Found == nullptr)
-            return;
-        UpdatePlayer();
-        UpdateLink();
+        for (int32 Person = 0; Person < Now.People.Num(); Person++)
+        {
+            UpdatePlayer(Person);
+            UpdateLink(Person);
+        }
     }
 
     // Replaces the Development mode's own loop.
@@ -472,10 +673,11 @@ namespace TFPracticeCore
             return;
         if (System::IsServer())
         {
-            if (Shooter.GetController() == nullptr || Shooter.GetController() != State().Player.Get())
+            int32 Person = IndexOf(Shooter.GetController());
+            if (Person < 0)
                 return;
-            if (State().Mode == 1)
-                State().Shots += RequestParams.OriginAndDirections.Directions.Num();
+            if (State().People[Person].Mode == 1)
+                State().People[Person].Shots += RequestParams.OriginAndDirections.Directions.Num();
             else
                 TFPracticeSlow::Fired(Shooter);
         }
@@ -498,46 +700,52 @@ namespace TFPracticeCore
     void BeforeHit(const FBallisticServerHitResult&inout ServerHit)
     {
         APawn Shooter = Cast<APawn>(ServerHit.ProjectileData.InstigatorData.GetInstigator());
-        if (Shooter == nullptr || Cast<ADiscoveryCharacter>(ServerHit.HitResult.GetActor()) == nullptr || !IsHere(Shooter.GetWorld()))
+        ADiscoveryCharacter Hit = Cast<ADiscoveryCharacter>(ServerHit.HitResult.GetActor());
+        // Only bots count, not the other player.
+        if (Shooter == nullptr || Hit == nullptr || !IsHere(Shooter.GetWorld()) || IndexOf(Hit.GetController()) >= 0)
             return;
-        UTFPracticeCoreState Now = State();
-        if (Shooter.GetController() != nullptr && Shooter.GetController() == Now.Player.Get())
+        int32 Index = IndexOf(Shooter.GetController());
+        if (Index >= 0)
         {
-            Now.Hits = FMath::Min(Now.Hits + 1, Now.Shots);
+            FTFPracticePerson& Person = State().People[Index];
+            Person.Hits = FMath::Min(Person.Hits + 1, Person.Shots);
             TFPracticeHitreg::State().Counted++;
         }
     }
 
     // A melee swing counts as one shot, and as one hit if it reaches a bot. The kick that comes
-    // with every gun does not count.
-    bool IsPlayerSwing(UItemMeleeSwingComponent Swinging)
+    // with every gun does not count. Whose it is, or -1.
+    int32 SwingOf(UItemMeleeSwingComponent Swinging)
     {
         if (Swinging == nullptr || !System::IsServer() || !IsHere(Swinging.GetWorld()))
-            return false;
+            return -1;
         AItem Item = Cast<AItem>(Swinging.GetOwner());
         if (Item == nullptr || Cast<AQuickMeleeItem>(Item) != nullptr)
-            return false;
+            return -1;
         APawn Holder = Cast<APawn>(Item.GetOwner());
-        return Holder != nullptr && Holder.GetController() != nullptr && Holder.GetController() == State().Player.Get() && State().Mode == 1;
+        int32 Person = Holder == nullptr ? -1 : IndexOf(Holder.GetController());
+        return Person >= 0 && State().People[Person].Mode == 1 ? Person : -1;
     }
 
     //@HookPostfix(UItemMeleeSwingComponent::Swing)
     void AfterSwing(UItemMeleeSwingComponent __instance, float64 ___CurrentSwingStartTime)
     {
         // The game sets the time only if it lets the swing begin.
-        if (___CurrentSwingStartTime == Gameplay::GetTimeSeconds() && IsPlayerSwing(__instance))
-            State().Shots++;
+        int32 Person = ___CurrentSwingStartTime == Gameplay::GetTimeSeconds() ? SwingOf(__instance) : -1;
+        if (Person >= 0)
+            State().People[Person].Shots++;
     }
 
     //@HookPrefix(UItemMeleeSwingComponent::ApplyHit_Server)
     void BeforeMeleeHit(UItemMeleeSwingComponent __instance, const FMeleeHitRequest&inout HitRequest, float64 ___CurrentSwingStartTime)
     {
-        UTFPracticeCoreState Now = State();
-        if (Cast<ADiscoveryCharacter>(HitRequest.Hit.Actor) == nullptr || Now.HitSwing == ___CurrentSwingStartTime || !IsPlayerSwing(__instance))
+        ADiscoveryCharacter Hit = Cast<ADiscoveryCharacter>(HitRequest.Hit.Actor);
+        int32 Index = Hit == nullptr || IndexOf(Hit.GetController()) >= 0 ? -1 : SwingOf(__instance);
+        if (Index < 0 || State().People[Index].HitSwing == ___CurrentSwingStartTime)
             return;
-        Now.HitSwing = ___CurrentSwingStartTime;
+        State().People[Index].HitSwing = ___CurrentSwingStartTime;
         // A hit can be handled just before its swing is counted.
-        Now.Hits++;
+        State().People[Index].Hits++;
     }
 
     //@HookPostfix(UHealthComponent::OnTakeDamageEvent_Server)
@@ -546,16 +754,16 @@ namespace TFPracticeCore
         ADiscoveryCharacter Victim = Cast<ADiscoveryCharacter>(__instance.GetOwner());
         if (Victim == nullptr || !IsHere(Victim.GetWorld()))
             return;
-        UTFPracticeCoreState Now = State();
-        AController Attacker = InstigatorUtilities::GetController(DamageTaken.InstigatorData);
+        int32 Index = IndexOf(InstigatorUtilities::GetController(DamageTaken.InstigatorData));
         float64 Damage = float64(DamageTaken.GetActualDamage());
-        if (Attacker == nullptr || Attacker != Now.Player.Get() || Victim.GetController() == Attacker || TFPracticeTarget::IsTarget(Victim.GetController()) || Damage <= 0.0)
+        if (Index < 0 || IndexOf(Victim.GetController()) >= 0 || TFPracticeTarget::IsTarget(Victim.GetController()) || Damage <= 0.0)
             return;
-        Now.Damage += Damage;
+        FTFPracticePerson& Person = State().People[Index];
+        Person.Damage += Damage;
         if (DamageTaken.AffectedBoneName == n"Head")
-            Now.Heads++;
+            Person.Heads++;
         if (DamageTaken.CurrentHealth <= 0.0f)
-            Now.Kills++;
+            Person.Kills++;
     }
 
     //@HookPrefix(UHealthComponent::ApplyDamage)
@@ -570,8 +778,15 @@ namespace TFPracticeCore
         ADiscoveryCharacter Victim = Cast<ADiscoveryCharacter>(Owner);
         if (Victim == nullptr || Victim.GetController() == nullptr)
             return true;
-        if (Victim.GetController() == State().Player.Get())
-            return Option(TFPracticeSets::OwnHealth) != 0;
+        int32 Person = IndexOf(Victim.GetController());
+        if (Person >= 0)
+        {
+            AController Attacker = InstigatorUtilities::GetController(DamageTaken.InstigatorData);
+            // The two can only hurt each other in a fight, and not before it has begun.
+            if (IndexOf(Attacker) >= 0 && Attacker != Victim.GetController())
+                return TFPracticeDuel::IsLive(Attacker) && TFPracticeDuel::IsLive(Victim.GetController());
+            return TFPracticeDuel::IsIn(Victim.GetController()) ? TFPracticeDuel::IsLive(Victim.GetController()) : OptionOf(Person, TFPracticeSets::OwnHealth) != 0;
+        }
         // Unlimited health: it shows and counts, but never kills. The next tick heals it.
         if (Option(TFPracticeSets::BotHealth) == 2 || TFPracticeTarget::IsTarget(Victim.GetController()))
             DamageTaken.TotalDamageDealt = FMath::Min(DamageTaken.TotalDamageDealt, FMath::Max(0.0f, __instance.GetHealth() - 1.0f));

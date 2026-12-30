@@ -21,9 +21,20 @@ namespace TFPracticeTarget
         return Bot != nullptr && Bot.StateModel != nullptr && !Bot.StateModel.bDestroyRequestExecuted;
     }
 
-    bool IsNeeded(int32 Mode)
+    // Where it is needed, as a Mode: in the scenario somebody is in, or else in the lane if somebody there
+    // wants it. 0 = nowhere.
+    int32 Job()
     {
-        return TFPracticeTracks::NeedsBot(Mode) || (Mode == 2 && TFPracticeCore::Option(TFPracticeSets::Target) == 1);
+        int32 Track = TFPracticeCore::TrackMode();
+        if (Track != 0)
+            return Track;
+        TArray<FTFPracticePerson>& People = TFPracticeCore::State().People;
+        for (int32 Person = 0; Person < People.Num(); Person++)
+        {
+            if (People[Person].Mode == 2 && TFPracticeCore::OptionOf(Person, TFPracticeSets::Target) == 1)
+                return 2;
+        }
+        return 0;
     }
 
     // On a platform behind the wall of the scenario hall, where nobody can see it. Keep in step with
@@ -59,7 +70,7 @@ namespace TFPracticeTarget
         }
         AAIBotController Bot = Cast<AAIBotController>(State.Target.Get());
         // Once made, it stays and waits out of sight: making it again costs frames.
-        bool bWanted = State.Player.Get() != nullptr && (IsNeeded(State.Mode) || Bot != nullptr);
+        bool bWanted = TFPracticeCore::IsAnybody() && (Job() != 0 || Bot != nullptr);
         if (!bWanted)
         {
             if (Bot != nullptr)
@@ -85,7 +96,8 @@ namespace TFPracticeTarget
         if (Respawns == nullptr || Respawns.HasRequestForPlayer(Bot))
             return;
         ADiscoveryCharacter Body = TFPracticeCore::BodyOf(Bot);
-        if (!IsNeeded(State.Mode))
+        int32 Mode = Job();
+        if (Mode == 0)
         {
             if (Body != nullptr && !State.bTargetParked)
             {
@@ -96,8 +108,8 @@ namespace TFPracticeTarget
             }
             return;
         }
-        int32 Mode = State.Mode;
-        if (Body == nullptr || State.bTargetNeedsSpawn || Mode != State.TargetMode)
+        float64 Pace = Mode == 2 ? 1.0 : TFPracticeTracks::Pace();
+        if (Body == nullptr || State.bTargetNeedsSpawn || Mode != State.TargetMode || Pace != State.TargetPace)
         {
             bool bTrack = Mode != 2;
             FVector Place = bTrack ? TFPracticeTracks::BotSpot(Mode) : Spot();
@@ -106,6 +118,7 @@ namespace TFPracticeTarget
             bool bHeavy = bTrack && Mode != TFPracticeTracks::Pad && Mode != TFPracticeTracks::Wiggle && Mode != TFPracticeTracks::Long;
             TFPracticeCore::Equip(Bot, bHeavy ? EArchetypeSize::Heavy : EArchetypeSize::Medium, bHeavy ? "LMG_LewisGun_01" : "AssaultRifle_01", "");
             State.TargetMode = Mode;
+            State.TargetPace = Pace;
             State.bTargetParked = false;
             State.bTargetNeedsSpawn = !TFPracticeCore::Respawn(Bot, FTransform(FRotator(0.0, 180.0, 0.0), Place));
             TFPracticeTracks::Start();
