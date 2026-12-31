@@ -155,12 +155,12 @@ r=size("RecoilSize",r,356,slot=at(1,.44,-EDGE,0,1,.5)); out("WBP_Recoil",[r])
 
 # The menu.
 HINTS=["","","Closer if you hold a melee weapon.","They crouch now and then.","","Only Light bots can dash.","Where F3 takes you. Then walk anywhere.","The yellow dots in the trainer.","Leaves with your first shot.","","",""]
-def opt(i): return option(i,texts[i][0].capitalize(),HINTS[i],texts[i][2].split("|"))
+def opt(i,b=6): return option(i,texts[i][0].capitalize(),HINTS[i],texts[i][2].split("|"),b)
 def big(name,s): return button(name,s,pad(26,17),below(0,16),kind="main",style="SA24")
 bots=col("Page0",[*heading("Bots","MOVING BOTS","Turn on one or more. They do not shoot back, and changes count at once."),
     row("Styles",[button(f"Style{i}",s,pad(8,16),hs(1,pad(0,0,0 if i==len(styles)-1 else 6,0))) for i,s in enumerate(styles)],below(12)),text("StyleNote","SO16","W75",slot=below(18)),
     box("RampLine",row("RampParts",[size("RampWordsSize",col("RampWords",[text("RampName","SO20B","W100","Tilted pads"),text("RampHint","SO16","W50","A bot each, padding back and forth.",slot=below(0,8))]),340,slot=hs(0)),
-        row("Ramps",[button(f"Ramp{i}",s,pad(4,12),hs(1,pad(0,0,0 if i==3 else 4,0),"VAlign_Fill"),style="SA16") for i,s in enumerate(("LIGHT","MEDIUM","HEAVY","MEGA"))],hs(1))]),pad(16,8,8,8),"W5",slot=below(6)),*[opt(i) for i in range(6)],big("StartBots","GO TO THE BOTS")])
+        row("Ramps",[button(f"Ramp{i}",s,pad(4,12),hs(1,pad(0,0,0 if i==3 else 4,0),"VAlign_Fill"),style="SA16") for i,s in enumerate(("LIGHT","MEDIUM","HEAVY","MEGA"))],hs(1))]),pad(16,8,8,8),"W5",slot=below(3)),*[opt(i,3) for i in range(6)],option(27,"Headshots only","Other bullets do no damage.",["OFF","ON"],3),option(28,"Sky fight","Every time you land, you are thrown again.",["OFF","ON"],3),big("StartBots","GO TO THE BOTS")])
 HOW=["Aim at the target at the end of the lane, hold fire and keep the crosshair on it.","Yellow is the way your aim has to move, white is the way it really moves. One dot is one shot.","Aiming and strafing both change the pattern. The drawing follows while you do it."]
 def step(i,s): return row(f"HowLine{i}",[box(f"HowNumber{i}",text(f"HowDigit{i}","SA16","W100",str(i+1),"Center"),pad(9,7),"W10",slot=hs(0,pad(0,0,12,0))),text(f"How{i}","SO16","W75",s,slot=hs(1))],below(8))
 recoil=col("Page1",[*heading("Recoil","RECOIL TRAINER"," "),option(18,"Target","The bot gives controllers aim assist.",["RED DOT","BOT HEAD"]),option(19,"Bullet time","While you fire, if you are alone.",["OFF","75%","50%","25%"]),*[opt(i) for i in (6,7,8)],text("HowTitle","SA16","W50","HOW IT WORKS",slot=below(12,16)),*[step(i,s) for i,s in enumerate(HOW)],big("StartRecoil","GO TO THE LANE")])
@@ -203,6 +203,6 @@ board=ONLINE and col("Page5",[*heading("Board","LEADERBOARD"),option(25,"Take pa
     col("BoardGuns",[button("BoardGunAll","ALL WEAPONS",pad(10,8),below(4,8),"Left",style="SA16"),*grid()]),
     col("BoardList",[text("BoardNote","SO20B","W75",slot=below(12,12)),*[place(i) for i in range(10)],
     button("BoardForget","REMOVE MY SCORES",pad(26,12),{"Padding":pad(0,14,0,0),"HorizontalAlignment":"HAlign_Left"})])])
-out("WBP_Menu",menu("PRACTICE RANGE",extra=[text("MenuNote","SO16B","Y100",slot=hs(0,pad(0,0,20,0)))],tabs=[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(4,"SCENARIOS"),*([(5,"LEADERBOARD")] if ONLINE else []),(2,"WEAPON"),(3,"YOU")],pages=[bots,recoil,tracks,*([board] if ONLINE else []),weapons,you]))
+out("WBP_Menu",menu("PRACTICE RANGE",extra=[text("MenuNote","SO16B","Y100",slot=hs(0,pad(0,0,20,0)))],tabs=[(0,"MOVING BOTS"),(1,"RECOIL TRAINER"),(4,"SCENARIOS"),*([(5,"LEADERBOARD")] if ONLINE else []),(2,"WEAPON"),(3,"YOU")],pages=[bots,recoil,tracks,*([board] if ONLINE else []),weapons,you],top=72))
 if __name__=="__main__":
     finish("TFPractice"); print("made,",len(guns),"guns")

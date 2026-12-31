@@ -127,6 +127,8 @@ struct FTFPracticePerson
     bool bStay = false;
     // Chose another gun during a fight, and does not have it yet.
     bool bGunLater = false;
+    // Sky fight: not thrown again before that, see TFPracticeSky.as.
+    float64 NextThrow = 0.0;
     // Somebody else was here before them.
     bool bGuest = false;
     int32 Shots = 0;
@@ -145,6 +147,8 @@ class UTFPracticeCoreState : UObject
     FString WorldName;
     // Whoever was here first comes first. Their settings count for the bots and for reloading.
     TArray<FTFPracticePerson> People;
+    // The account of whoever came to the empty range last: it is theirs, also if they come back.
+    FString Owner;
     // The settings while nobody is here.
     TArray<int32> Nobody;
     // The class and the styles the bots were made for.
@@ -471,6 +475,7 @@ namespace TFPracticeCore
             return;
         }
         Person.Mode = PlaceOf(Body.GetActorLocation(), Person.Mode);
+        TFPracticeSky::Update(Person, Body, OptionOf(Index, TFPracticeSets::Sky) == 1);
         bool bFight = TFPracticeDuel::IsIn(Player);
         // What is left of a fight.
         if (!bFight && OptionOf(Index, TFPracticeSets::OwnHealth) == 0 && Body.HealthComponent.GetHealth() < Body.HealthComponent.GetMaxHealth())
@@ -581,7 +586,11 @@ namespace TFPracticeCore
             FTFPracticePerson Fresh;
             Fresh.Controller = Controller;
             Fresh.Settings = TFPracticeSets::Defaults();
-            Fresh.bGuest = People.Num() > 0;
+            // After a crash the game keeps somebody here for a while, and they come back next to themselves.
+            FString Account = PersistenceHelper::GetPlayerNetIdString(PlayerOf(Controller));
+            if (People.Num() == 0)
+                State().Owner = Account;
+            Fresh.bGuest = People.Num() > 0 && (Account.IsEmpty() || Account != State().Owner);
             People.Add(Fresh);
         }
     }
@@ -766,6 +775,18 @@ namespace TFPracticeCore
             Person.Kills++;
     }
 
+    // Bullets, arrows and single pellets that hit anything but the head. Melee weapons, fire and explosions have no
+    // headshots in the game, so they are never one.
+    bool IsBodyShot(const FDiscoveryDamageTakenData&in DamageTaken, int32 Gun)
+    {
+        UClass Kind = DamageTaken.DamageExecution.TargetType.Get();
+        // The Cerberus also sets on fire what it hits, and the fire does not know where that was.
+        if (Kind == nullptr)
+            return TFPracticeGuns::NameOf(Gun).StartsWith("Cerberus");
+        return Cast<UDiscoveryHitscanTargetType>(Kind.GetDefaultObject()) != nullptr
+            && DamageTaken.AffectedBoneName != n"Head" && DamageTaken.AffectedBoneName != NAME_None;
+    }
+
     //@HookPrefix(UHealthComponent::ApplyDamage)
     bool BeforeApplyDamage(UHealthComponent __instance, FDiscoveryDamageTakenData&inout DamageTaken)
     {
@@ -786,6 +807,13 @@ namespace TFPracticeCore
             if (IndexOf(Attacker) >= 0 && Attacker != Victim.GetController())
                 return TFPracticeDuel::IsLive(Attacker) && TFPracticeDuel::IsLive(Victim.GetController());
             return TFPracticeDuel::IsIn(Victim.GetController()) ? TFPracticeDuel::IsLive(Victim.GetController()) : OptionOf(Person, TFPracticeSets::OwnHealth) != 0;
+        }
+        // Headshots only, if the menu says so.
+        if (Option(TFPracticeSets::HeadsOnly) == 1)
+        {
+            int32 Shooter = IndexOf(InstigatorUtilities::GetController(DamageTaken.InstigatorData));
+            if (Shooter >= 0 && State().People[Shooter].Mode < 2 && IsBodyShot(DamageTaken, OptionOf(Shooter, TFPracticeSets::Gun)))
+                return false;
         }
         // Unlimited health: it shows and counts, but never kills. The next tick heals it.
         if (Option(TFPracticeSets::BotHealth) == 2 || TFPracticeTarget::IsTarget(Victim.GetController()))

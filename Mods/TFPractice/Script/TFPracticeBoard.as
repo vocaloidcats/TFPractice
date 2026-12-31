@@ -14,6 +14,10 @@ class UTFPracticeBoardState : UObject
     int32 Gun = -1;
     int32 Input = 0;
     float64 Since = 0.0;
+    // The answer, until the next tick takes it.
+    bool bAnswered = false;
+    int32 Code = 0;
+    FString Answer;
     // A finished run that has not arrived yet, and how often it was tried.
     TArray<FEmbarkHttpParameter> Run;
     int32 RunMode = 0;
@@ -33,11 +37,16 @@ class UTFPracticeBoardState : UObject
     int32 Count = 0;
     FString Key;
 
+    // The game calls this outside of any world: there, nobody is the server and it is always 0 o'clock.
+    // So this only keeps the answer, and Update does the rest.
     UFUNCTION()
     void Done(UEmbarkHttpRequestContainer Asked, const bool bOk, const FString&inout Text)
     {
-        if (Asked != nullptr && Asked == Request)
-            TFPracticeBoard::Answered(bOk ? Asked.ResponseCode : 0, Text);
+        if (Asked == nullptr || Asked != Request)
+            return;
+        bAnswered = true;
+        Code = bOk ? Asked.ResponseCode : 0;
+        Answer = Text;
     }
 }
 
@@ -77,14 +86,27 @@ namespace TFPracticeBoard
 
     bool IsOn()
     {
-        return TFPracticeCore::Option(TFPracticeSets::Online) == 1;
+        int32 Person = Owner();
+        return Person >= 0 && TFPracticeCore::OptionOf(Person, TFPracticeSets::Online) == 1;
     }
 
-    // The one of whose range this is. The random number belongs to this PC, so nobody else's runs can go up.
-    ATFPracticeLink Answers()
+    // The one of whose range this is, or -1. The random number belongs to this PC, so nobody else's runs can go
+    // up. Right after coming back they may be here twice for a moment, and then the last one is the real one.
+    int32 Owner()
     {
         TArray<FTFPracticePerson>& People = TFPracticeCore::State().People;
-        return !System::IsServer() || People.Num() == 0 || People[0].bGuest ? nullptr : People[0].Link.Get();
+        for (int32 Person = People.Num() - 1; Person >= 0; Person--)
+        {
+            if (!People[Person].bGuest)
+                return Person;
+        }
+        return -1;
+    }
+
+    ATFPracticeLink Answers()
+    {
+        int32 Person = System::IsServer() ? Owner() : -1;
+        return Person < 0 ? nullptr : TFPracticeCore::State().People[Person].Link.Get();
     }
 
     bool IsFrom(const AActor Link)
@@ -97,9 +119,12 @@ namespace TFPracticeBoard
     // Times in hundredths of a second.
     void AddRun(int32 Mode, bool bRecoil, int32 Gun, int32 Input, int32 Points, int32 Fire, int32 On, int32 Head)
     {
-        ADiscoveryPlayerState Player = TFPracticeCore::IsAnybody() ? TFPracticeCore::PlayerOf(TFPracticeCore::State().People[0].Controller.Get()) : nullptr;
+        int32 Person = Owner();
+        if (Person < 0)
+            return;
+        ADiscoveryPlayerState Player = TFPracticeCore::PlayerOf(TFPracticeCore::State().People[Person].Controller.Get());
         // Only at the normal speed.
-        if (!IsOn() || TFPracticeCore::Option(TFPracticeSets::Pace) != TFPracticeSets::NormalPace || Player == nullptr || !TFPracticeTracks::IsTrack(Mode) || Gun < 0 || Gun >= TFPracticeGuns::Count || Points <= 0)
+        if (!IsOn() || TFPracticeCore::OptionOf(Person, TFPracticeSets::Pace) != TFPracticeSets::NormalPace || Player == nullptr || !TFPracticeTracks::IsTrack(Mode) || Gun < 0 || Gun >= TFPracticeGuns::Count || Points <= 0)
             return;
         UTFPracticeBoardState Now = State();
         Now.Run = Start(Mode, bRecoil, TFPracticeGuns::Parts(Gun)[0], TFPracticeScore::InputName(Input));
@@ -162,9 +187,9 @@ namespace TFPracticeBoard
         }
         if (Now.Request != nullptr)
         {
-            // It never came back.
-            if (Time - Now.Since > 20.0)
-                Answered(0, "");
+            // Without one after this time it never comes.
+            if (Now.bAnswered || Time - Now.Since > 10.0)
+                Answered(Now.bAnswered ? Now.Code : 0, Now.Answer);
             return;
         }
         if (!IsOn())
@@ -202,6 +227,8 @@ namespace TFPracticeBoard
         Now.Gun = Gun;
         Now.Input = Input;
         Now.Since = Time;
+        Now.bAnswered = false;
+        Now.Answer = "";
         Now.Request = HTTP::CreateSimpleHttpRequest(Way, Address + Kind, With);
         if (Now.Request == nullptr)
             return;
@@ -241,6 +268,7 @@ class UTFPracticeBoardView : UObject
 {
     FString Raw;
     FString Kind;
+    // How many answers have come. Counted here, because the server starts at 0 again whenever it is restarted.
     int32 Count = 0;
     int32 Mode = 0;
     bool bRecoil = false;
@@ -290,7 +318,7 @@ namespace TFPracticeBoardView
         Lines[0].ParseIntoArray(Head, "\t", true);
         if (Head.Num() < 7)
             return true;
-        Now.Count = String::Conv_StringToInt(Head[0]);
+        Now.Count++;
         Now.Kind = Head[1];
         Now.Mode = String::Conv_StringToInt(Head[2]);
         Now.bRecoil = Head[3] == "1";

@@ -35,6 +35,10 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
     private bool bBoardGuns = false;
     private bool bAsking = false;
     private int32 AskedAfter = 0;
+    // How often it was asked for, how long ago, and whether nothing ever came back.
+    private int32 Asks = 0;
+    private float Waited = 0.0f;
+    private bool bNoAnswer = false;
     // 1 = clicked once, 2 = asked, 3 = done, 4 = did not work
     private int32 Forgetting = 0;
     private TArray<FString> ButtonNames;
@@ -296,6 +300,10 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             }
             for (int32 Choice = 0; Choice <= TFPracticeSets::Most(TFPracticeSets::Pace); Choice++)
                 AddButton("Pick26_" + Menu.Number(Choice));
+            AddButton("Pick27_0");
+            AddButton("Pick27_1");
+            AddButton("Pick28_0");
+            AddButton("Pick28_1");
             AddButton("Pick25_0");
             AddButton("Pick25_1");
             for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
@@ -327,6 +335,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         Menu.Fade(0.0);
         Menu.ShowArea("MenuRoot", true);
         TakeInput(Local);
+        if (Page == 5)
+            ShowBoard(Local);
     }
 
     private void Close(APlayerController Local)
@@ -440,16 +450,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         {
             Page = After(Name, "Tab");
             bRedraw = true;
-            Forgetting = 0;
             if (Page == 5)
-            {
-                // The one they are playing.
-                BoardTrack = TFPracticeTracks::IsTrack(Link.Mode) ? Link.Mode : BoardTrack;
-                bBoardKick = Settings[TFPracticeSets::Kick] == 1;
-                BoardInput = TFPracticeScore::InputNow(Local);
-                bBoardGuns = false;
-                Ask();
-            }
+                ShowBoard(Local);
             return;
         }
         if (Name.StartsWith("Board"))
@@ -549,25 +551,60 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
 
     // ---- Leaderboard ----
 
+    // Whenever the page comes up, also with F4: what was on it may be old, or belong to another list.
+    private void ShowBoard(APlayerController Local)
+    {
+        // The one they are playing.
+        BoardTrack = TFPracticeTracks::IsTrack(Link.Mode) ? Link.Mode : BoardTrack;
+        bBoardKick = Settings[TFPracticeSets::Kick] == 1;
+        BoardInput = TFPracticeScore::InputNow(Local);
+        bBoardGuns = false;
+        Forgetting = 0;
+        Ask();
+    }
+
     private void Ask()
     {
         bRedraw = true;
+        bNoAnswer = false;
+        Asks = 1;
+        Waited = 0.0f;
         bAsking = Settings[TFPracticeSets::Online] == 1 && !Link.bGuest;
         AskedAfter = TFPracticeBoardView::State().Count;
         if (bAsking)
             Link.ServerLook(BoardTrack, bBoardKick, BoardGun, BoardInput);
     }
 
-    private void UpdateBoard()
+    private void UpdateBoard(float DeltaTime)
     {
-        if (!TFPracticeBoardView::Read(Link.Board))
-            return;
         UTFPracticeBoardView Now = TFPracticeBoardView::State();
-        bRedraw = true;
-        if (Now.Kind == "forget" && Forgetting == 2)
+        if (TFPracticeBoardView::Read(Link.Board))
         {
-            Forgetting = Now.Code == 200 ? 3 : 4;
-            Ask();
+            bRedraw = true;
+            if (Now.Kind == "forget" && Forgetting == 2)
+            {
+                Forgetting = Now.Code == 200 ? 3 : 4;
+                Ask();
+            }
+            // The answer to a run came late and took the place of the list.
+            else if (Now.Kind == "run" && bOpen && Page == 5 && !bAsking)
+                Ask();
+        }
+        if (!bAsking || !bOpen || Page != 5)
+            return;
+        // It should never say Loading for ever.
+        Waited += DeltaTime;
+        if (Waited < 12.0f)
+            return;
+        Waited = 0.0f;
+        bRedraw = true;
+        bAsking = Asks < 2;
+        bNoAnswer = !bAsking;
+        if (bAsking)
+        {
+            Asks++;
+            SendSettings();
+            Link.ServerLook(BoardTrack, bBoardKick, BoardGun, BoardInput);
         }
     }
 
@@ -609,6 +646,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Note = "This is somebody else's range. Your runs only go up from your own.";
         else if (!bOn)
             Note = "Turn it on to see the list. Your name in the game and your points are then public.";
+        else if (bNoAnswer)
+            Note = TFPracticeBoardView::Trouble(0);
         else if (bAsking || !bFits)
             Note = "Loading...";
         else if (!bGood)
@@ -685,6 +724,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 ShowChoice("Ramp" + Menu.Number(Index), TFPracticeSets::RampOn(Settings, Index));
             Menu.Put("RampHint", Settings[TFPracticeSets::Pads] == 1 ? "A bot each, padding back and forth." : "Only there while JUMP PADS is on.");
             ShowOptions(0, 5);
+            ShowOptions(TFPracticeSets::HeadsOnly, TFPracticeSets::Sky);
             Menu.ShowMain("StartBots", "GO TO THE BOTS", Over("StartBots"));
         }
         else if (Page == 1)
@@ -780,7 +820,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             return;
         }
         UpdateSettings(DeltaTime);
-        UpdateBoard();
+        UpdateBoard(DeltaTime);
         // Not before the loading screen is gone: the menu takes the mouse, and the game is still
         // changing screens then.
         if (!bWelcomed && TFPracticeLoading::State().bInside && Cast<ADiscoveryCharacter>(Local.GetControlledPawn()) != nullptr)

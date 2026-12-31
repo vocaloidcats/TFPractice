@@ -1,4 +1,4 @@
-# TFPractice 1.11.0
+# TFPractice 1.11.1
 
 Aim practice for Project Rediscovered 1.6.6, alone or with a friend: moving bots, a recoil trainer, seven aim scenarios and a small 1v1 room.
 
@@ -69,9 +69,17 @@ Everything is in one place and always loaded, so you can walk everywhere. You st
 
 Styles: strafing, dashing and jump pads. Turn on any combination; with more than one, each bot switches between them every few seconds. Only Light bots can dash, so with dashing on at least half of the bots are Light. Strafing and dashing bots also jump where a player would, for example at the end of a dash. You can also set their speed, number, distance, crouching, class and health (including unlimited), and give yourself unlimited health. Reloading can be off, normal, or custom: you set the time yourself, from 0.10 to 5 seconds, and the animation plays at the matching speed. The bow keeps its own time. **Commentators** under YOU mutes the voices that talk about your kills.
 
+**Headshots only**: with this on, bullets, arrows and shotgun pellets only hurt the bots if they hit the head. Melee weapons, fire and explosions cannot make headshots in the game, so they hurt as always. Hits on the body still count in your accuracy. It is off at first, and it does not change the 1v1 room.
+
+**Sky fight**: with this on, you are thrown up in a random direction every time you land, for as long as you are in the arena with the bots. TFDuels has a round modifier of the same name. If two of you are here, each decides for themselves. F2, F3 and F7 take you out of it as always. It is off at first.
+
 **Tilted pads**: four pairs of tilted jump pads across the arena, each with a bot that jumps back and forth between them: a Light, a Medium, a Heavy, and a mega pair that is almost twice as long, with a bot of a random class. The nearer the pair, the flatter and quicker the flight. The pads throw as hard as in the real game. They are only there while the style JUMP PADS is on, and each pair can be turned off in the menu. These bots do not count towards the number of bots, but your hits on them do count.
 
 Every weapon of the game is under WEAPON in the menu, melee and the H+ Infuser too. The H+ Infuser has nothing to reload: after 20 shots it is empty, and one second after your last shot it is full again (in the real game that takes 14 seconds). With Reloading on NEVER it does not run out. With a melee weapon the bots stay close, unless Distance is on MEDIUM or FAR. Each swing counts as one shot in your accuracy.
+
+## Walking while aiming
+
+Rediscovered 1.6.6 does not slow you down while you aim with most of the guns: the server never learns that you are aiming. TFPractice fixes that, so every gun with an aim button walks at the speed of its class: Light 2.5 m/s, Medium 2.0 m/s, Heavy 1.8 m/s and 1.38 m/s with the M134. The Heavy values are those of the real game since update 12.7.0; Rediscovered still has 1.5 m/s. Only this range changes; other modes stay as they are.
 
 ## Recoil trainer
 

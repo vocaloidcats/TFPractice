@@ -49,12 +49,13 @@ def main():
         ("Index < 6; Index++)\n                AddButton(\"Tab\"", "Index < 5; Index++)\n                AddButton(\"Tab\""),
         ("Index < 6; Index++)\n        {\n            FString Tab", "Index < 5; Index++)\n        {\n            FString Tab"),
         ("            AddButton(\"Pick25_0\");", "            for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)\n                AddButton(\"Gun\"", None),
-        ("            Forgetting = 0;\n            if (Page == 5)\n            {\n                // The one they are playing.", "            return;\n", None),
+        ("            if (Page == 5)\n                ShowBoard(Local);\n", ""),
+        ("        if (Page == 5)\n            ShowBoard(Local);\n", ""),
         ("        if (Name.StartsWith(\"Board\"))\n", "        bLastStyle = false;", None),
         ("            if (Page == 5)\n            {\n                Changed();", "        }\n        Changed();", None),
         ("    // ---- Leaderboard ----", "    private bool Over(", None),
         ("        else if (Page == 5)\n            DrawBoard();\n", ""),
-        ("        UpdateBoard();\n", ""))
+        ("        UpdateBoard(DeltaTime);\n", ""))
     about = OUT / "TFPractice" / "mod.json"
     mod = json.loads(about.read_text("utf-8-sig"))
     mod["description"] += " Offline version: without the online leaderboard and its web requests."

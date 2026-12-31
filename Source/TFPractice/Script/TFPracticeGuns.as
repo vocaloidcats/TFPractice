@@ -110,7 +110,11 @@ namespace TFPracticeSets
     // How fast everything moves in the scenarios, see PaceOf. Only runs at the normal speed are kept.
     const int32 Pace = 26;
     const int32 NormalPace = 2;
-    const int32 Count = 27;
+    // 0 = every hit hurts the bots in the arena, 1 = of the bullets only those that hit the head.
+    const int32 HeadsOnly = 27;
+    // 1 = in the arena the player is thrown up again every time they land, see TFPracticeSky.as.
+    const int32 Sky = 28;
+    const int32 Count = 29;
 
     // Name, then the choices. The number behind the name is the choice to start with.
     const FString Texts = "SPEED;1;SLOW|NORMAL|FAST|VERY FAST|CHANGING/HOW MANY BOTS;2;1|2|3|4|5|6/DISTANCE;0;ANY|CLOSE|MEDIUM|FAR/CROUCHING;0;OFF|ON/BOT HEALTH;0;NORMAL|DOUBLE|UNLIMITED/BOT CLASS;1;LIGHT|MEDIUM|HEAVY|RANDOM/START AT;1;5 M|10 M|15 M|20 M|30 M|50 M|75 M|100 M|125 M/RECOIL PATTERN;1;HIDDEN|SHOWN/MOVING DOT;1;OFF|ON/RELOADING;0;NEVER|NORMAL|CUSTOM/YOUR HEALTH;0;UNLIMITED|NORMAL/LIGHT CLASS ABILITY;0;DASH|GRAPPLE|NONE";
@@ -197,7 +201,7 @@ namespace TFPracticeSets
     {
         if (Option == ReloadTime)
             return MostTime;
-        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Mute || Option == Target || Option == Kick || (Option >= Ramps && Option < Pace))
+        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Mute || Option == Target || Option == Kick || Option == HeadsOnly || Option == Sky || (Option >= Ramps && Option < Pace))
             return 1;
         if (Option == Slow)
             return 3;
@@ -225,6 +229,8 @@ namespace TFPracticeSets
         // Number 25 is off until the player turns it on.
         Values.Add(0);
         Values.Add(NormalPace);
+        Values.Add(0);
+        Values.Add(0);
         return Values;
     }
 
