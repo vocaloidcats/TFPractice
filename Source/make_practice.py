@@ -136,8 +136,38 @@ d=size("DuelSize",d,580,slot=at(.5,0,0,EDGE,.5,0)); out("WBP_Duel",[d])
 # Right side: the scenarios.
 def line(i,name): return box(f"Track{i}",row(f"TrackLine{i}",[text(f"TrackName{i}","SO16","W75",name,slot=hs(1)),text(f"TrackValue{i}","SA20","W100","","Right",hs(0))]),pad(0,9),"-","0")
 t=box("Track",col("TrackList",[text("TrackTitle","SA16","W50",slot=below(14)),row("TrackBig",[text("TrackPoints","SA48","W100",slot=hs(0,v="VAlign_Bottom")),text("TrackPointsName","SO16","W75","points",slot=hs(1,pad(10,0,0,2),"VAlign_Bottom"))],below(12)),rule("TrackRule","W25",1,below(5)),
-    *[line(i,n) for i,n in enumerate(("Time left","On target","Of that on the head","Best"))],text("TrackHint","SO16","W75",slot=below(8,8)),*([text("TrackOnline","SO16","Y100",slot=below(8))] if ONLINE else [])]),pad(20,18,20,10),"K50")
+    *[line(i,n) for i,n in enumerate(("Time left","On target","Of that on the head","Best"))],text("TrackHint","SO16","W75",slot=below(8,8))]),pad(20,18,20,10),"K50")
 t=size("TrackSize",t,280,slot=at(1,.44,-EDGE,0,1,.5)); out("WBP_Track",[t])
+
+# Top middle: the high score bar. The script stretches the bar and moves the mark; keep the width in step with TFPracticeRace.as.
+def end(name,ch): return row(name,ch,hs(1))
+r=box("Race",col("RaceList",[row("RaceTop",[end("RaceMine",[text("RacePaceName","SO16","W75","Your pace",slot=hs(0,pad(0,0,10,0))),text("RacePace","SA20","W100","-",slot=hs(1))]),size("RaceLeadSize",text("RaceLead","SA24","Y100","","Center"),130,slot=hs(0)),
+        end("RaceTheirs",[text("RaceName","SO16","W75","","Right",hs(1,pad(0,0,10,0))),text("RaceGoal","SA20","W100","","Right",hs(0))])],below(12)),
+    size("RaceBarSize",node("RaceBar",C,[image("RaceLine","W10","0",slot={"LayoutData":{"Offsets":pad(0,7,688,10),"Alignment":{"X":0,"Y":.5}}}),image("RaceFill","Y100","0",slot={"LayoutData":{"Offsets":pad(0,7,10,10),"Alignment":{"X":0,"Y":.5}}}),
+        image("RaceMark","R100","0",slot={"LayoutData":{"Offsets":pad(0,7,4,18),"Alignment":{"X":.5,"Y":.5}}})]),688,14)]),pad(16,12,16,12),"K50")
+out("WBP_Race",[size("RaceSize",r,720,slot=at(.5,0,0,EDGE,.5,0))])
+
+# After a run: the points over the time, how they came together and the leaderboard. Beside the keys, which stay. The script moves and
+# stretches the dashes of both lines. Keep the size of the drawing in step with TFPracticeResult.as.
+WIDE,HIGH,GRID=456,300,4
+def put(name,color,x,y,w,h,ay=0): return image(name,color,"0",slot={"LayoutData":{"Offsets":pad(x,y,w,h),"Alignment":{"X":0,"Y":ay}}})
+def mark(name,s,x,y,px,py,color="W50"): return text(name,"SO16",color,s,slot={"bAutoSize":True,"LayoutData":{"Offsets":pad(x,y,0,0),"Alignment":{"X":px,"Y":py}}})
+lines=node("PacePlot",C,[put(f"PaceGrid{i}","W25" if i==0 else "W10",0,HIGH-HIGH*i/GRID,WIDE,1) for i in range(GRID+1)]+[put(f"PaceHit{i}","W75",0,0,10,3,.5) for i in range(60)]+[put(f"PaceGoal{i}","R100",0,0,10,3,.5) for i in range(2)]+[put(f"PacePoint{i}","Y100",0,0,10,4,.5) for i in range(60)]
+    +[mark(f"PaceLeft{i}","",-12,HIGH-HIGH*i/GRID,1,.5,"Y100") for i in range(GRID+1)]+[mark(f"PaceRight{i}",f"{25*i}%",WIDE+12,HIGH-HIGH*i/GRID,0,.5,"W75") for i in range(GRID+1)]+[mark(f"PaceTime{i}","",WIDE*i/GRID,HIGH+20,.5,0) for i in range(GRID+1)])
+def swatch(name,color,s): return row(name,[size(name+"DashSize",image(name+"Dash",color),18,4,hs(0,pad(0,0,9,0))),text(name.replace("Key","Name"),"SO16","W100",s,slot=hs(0))],hs(0,pad(0,0,26,0)))
+pace=col("Pace",[text("PaceTitle","SA16","W50","PACE",slot=below(26)),box("PaceSpace",size("PaceSize",lines,WIDE,HIGH),pad(64,10,66,48),"-"),row("PaceKeys",[swatch("PaceKeyLeft","Y100","Points"),swatch("PaceKeyRight","W75","On target, up to then"),swatch("PaceKeyGoal","R100","High score")])],hs(0,v="VAlign_Top"))
+FIELDS=(1.5,1.05,.85,1.1)
+parts=col("Parts",[text("PartsTitle","SA16","W50","SCORE",slot=below(12)),table("PartsHead",FIELDS,pad(12,8),"SO16","W50"),*[table(f"Part{i}",FIELDS,pad(12,11),back="W5",slot=below(3)) for i in range(3)],table("Sum",FIELDS,pad(12,13),"SO20B","Y100",back="W10",slot=below(22)),
+    *[table(f"Fact{i}",(1.1,1.75,.95),pad(12,9),"SO16","W100",slot=below(0)) for i in range(4)]],hs(1,pad(30,0,30,0),"VAlign_Top"))
+now["PartsHeadCell1"]=("T","SO16","W50","SECONDS"); now["PartsHeadCell2"]=("T","SO16","W50","x EACH"); now["PartsHeadCell3"]=("T","SO16","W50","POINTS")
+def rank(i): return box(f"Rank{i}",row(f"RankCells{i}",[size(f"RankPlaceSize{i}",text(f"RankPlace{i}","SO16B","W25",str(i+1)),40,slot=hs(0)),text(f"RankName{i}","SO16B","W25","-",slot=hs(1)),size(f"RankPointsSize{i}",text(f"RankPoints{i}","SO16B","W100","","Right"),90,slot=hs(0))]),pad(12,8),"W5" if i%2==0 else "-","0")
+ranks=[size("RanksSize",col("Ranks",[text("RanksTitle","SA16","W50","LEADERBOARD",slot=below(12)),text("RankNote","SO16B","W75","",slot=below(12,8)),*[rank(i) for i in range(10)]]),400,slot=hs(0,v="VAlign_Top"))] if ONLINE else []
+def action(name,s,k,kind="plain",last=False): return row(name+"Part",[button(name,s,pad(30,15),hs(0,pad(0,0,10,0)),kind=kind),cap(name+"Key",k,hs(0))],hs(0,pad(0,0,0 if last else 34,0)))
+sheet=box("Result",col("ResultList",[row("ResultTop",[col("ResultWords",[text("ResultTitle","SA32","W100",slot=below(14)),text("ResultHow","SO16","W75")],hs(1)),
+        col("ResultScore",[text("ResultPoints","SA48","W100","","Right",below(12)),text("ResultBest","SO16B","W75","","Right")],hs(0))],below(22)),rule("ResultRule","W25",1,below(22)),
+    row("ResultParts",[pace,parts,*ranks],below(26)),row("ResultEnd",[action("Again","PLAY AGAIN","F5","main"),action("Next","NEXT SCENARIO","F7"),action("ToMenu","MENU","F4",last=True)])]),pad(36,30,36,30),"K90",v="VAlign_Top")
+# Clicks beside it must not fire the gun.
+out("WBP_Result",[node("ResultRoot",C,[node("ResultCatch","/Script/UMG.Button",slot=full(),props={"RenderOpacity":0.0,"IsFocusable":False}),size("ResultSize",sheet,1500 if ONLINE else 1160,slot=at(.5,.5,160 if ONLINE else 0,20,.5,.5))],full())])
 
 # Right side: the recoil trainer. The script moves the dots and changes their size.
 IMAGE="/Script/UMG.Image"
@@ -186,9 +216,12 @@ def track(i,name,about): return box(f"TrackCard{i}",row(f"TrackCardLine{i}",[col
     col(f"TrackBestBox{i}",[text(f"TrackBest{i}","SA20","W100","-","Right"),text(f"TrackBestName{i}","SO16","W50","best","Right",below(0,6))],hs(0,pad(16,0,20,0))),button(f"StartTrack{i}","PLAY",pad(26,10),hs(0),kind="main")]),pad(16,9,9,9),"W5",slot=below(5))
 tracks=col("Page4",[*heading("Tracks","SCENARIOS","60 seconds each, except Air Celestial. You get points for every moment on target with fire held. F7: next one."),
     *[track(i,*t) for i,t in enumerate(TRACKS)],option(20,"Recoil","Each has its own best.",["OFF","ON"]),option(26,"Speed","Only runs at 100% are saved.",["50%","75%","100%","125%","150%"]),
+    option(29,"High score bar","Pick players on the leaderboard." if ONLINE else "Your pace next to that of your best.",["OFF","YOUR BEST","PICKED PLAYER"] if ONLINE else ["OFF","YOUR BEST"]),
     text("TracksThanks","SO16","W50","After the KovaaK's scenarios of the same names. The first four are by wa11p1per and M1dnightWerewolf, WiggleStrafes by thundah,",slot=below(0,10)),
     text("TracksThanks2","SO16","W50","gp close long strafes by sini, razaplaza and mrg, Air CELESTIAL by patys, Whisper, DeA and Tammas. Ammo never runs out here.",slot=below(0,5))])
-def place(i): return box(f"BoardRow{i}",row(f"BoardCells{i}",[size(f"BoardPlaceSize{i}",text(f"BoardPlace{i}","SO16B","W75"),46,slot=hs(0)),text(f"BoardName{i}","SO16B","W100",slot=hs(1)),text(f"BoardWith{i}","SO16","W50",slot=hs(1)),size(f"BoardPointsSize{i}",text(f"BoardPoints{i}","SO16B","W100","","Right"),110,slot=hs(0))]),pad(16,7),"W5" if i%2==0 else "-","0")
+def place(i):
+    b=box(f"BoardRow{i}",row(f"BoardCells{i}",[size(f"BoardPlaceSize{i}",text(f"BoardPlace{i}","SO16B","W75"),46,slot=hs(0)),text(f"BoardName{i}","SO16B","W100",slot=hs(1)),text(f"BoardWith{i}","SO16","W50",slot=hs(1)),size(f"BoardPointsSize{i}",text(f"BoardPoints{i}","SO16B","W100","","Right"),110,slot=hs(0))]),pad(16,7),"W5" if i%2==0 else "-","0")
+    b["children"].append(click(f"BoardRow{i}")); return b
 def some(name,line,words,first=0): return row(f"{name}Line{line}",[button(f"{name}{first+i}",s,pad(4,11),hs(1,pad(0,0,0 if i==len(words)-1 else 4,0),"VAlign_Fill"),style="SA16") for i,s in enumerate(words)],below(4))
 # The list of weapons that opens in place of the places.
 def gun_cell(name,k,s=""): return button(name,s,pad(10,8),hs(1,pad(0,0,0 if k==3 else 4,0)),"Left",style="SA16")
@@ -196,7 +229,7 @@ def grid(): return [row(f"BoardGunLine{l}",[gun_cell(f"BoardGun{l*4+k}",k) if l*
 def opener():
     b=box("BoardGunOpen",row("BoardGunWords",[text("BoardGunOpenText","SA16","W100",slot=hs(1)),text("BoardGunSign","SA16","Y100","CHANGE","Right",hs(0))]),pad(16,11),"W10",slot=below(4))
     b["children"].append(click("BoardGunOpen")); return b
-board=ONLINE and col("Page5",[*heading("Board","LEADERBOARD"),option(25,"Take part","Shows your name to everybody.",["OFF","ON"],12),
+board=ONLINE and col("Page5",[*heading("BoardHead","LEADERBOARD","Click a player to race against them with the high score bar. Click again to go back to your own best."),option(25,"Take part","Shows your name to everybody.",["OFF","ON"],12),
     some("BoardTrack",0,[t[0] for t in TRACKS[:4]]),some("BoardTrack",1,[t[0] for t in TRACKS[4:]],4),
     row("BoardHow",[row("BoardInputs",[button(f"BoardInput{i}",s,pad(4,11),hs(1,pad(0,0,4,0),"VAlign_Fill"),style="SA16") for i,s in enumerate(("ALL INPUTS","MOUSE","CONTROLLER"))],hs(3)),
         row("BoardKicks",[button(f"BoardKick{i}",s,pad(4,11),hs(1,pad(0,0,0 if i else 4,0),"VAlign_Fill"),style="SA16") for i,s in enumerate(("NO RECOIL","RECOIL"))],hs(2))],below(4)),opener(),

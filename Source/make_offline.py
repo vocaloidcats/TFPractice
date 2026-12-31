@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "Offline"
 S = OUT / "TFPractice" / "Script"
 # Words that only the leaderboard uses. None of them may be left in any file.
-LEFT = re.compile(r"http|\burl\b|websocket|://|leaderboard|TFPracticeBoard|EmbarkHttp|ServerRun|ServerLook|ServerForget|board-key|NewGuid|\bOnline\b|BoardTrack|BoardGun|BoardList|TrackOnline", re.I)
+LEFT = re.compile(r"http|\burl\b|websocket|://|leaderboard|TFPracticeBoard|TFPracticePick|EmbarkHttp|ServerRun|ServerLook|ServerForget|board-key|NewGuid|\bOnline\b|BoardTrack|BoardGun|BoardList|TrackOnline", re.I)
 
 
 def cut(name, *steps):
@@ -30,19 +30,29 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(HERE / "TFPractice", OUT / "TFPractice")
     (S / "TFPracticeBoard.as").unlink()
+    (S / "TFPracticePick.as").unlink()
     cut("Core",
         ("    // The last answer of the leaderboard,", "    // The other player: their name", None),
         ("    // A finished run in a scenario, times in", "    // See TFPracticeSets::Write.", None),
         ("        TFPracticeBoard::Update();\n", ""))
     cut("Guns",
         ("    // The online leaderboards of the scenarios:", "    // How fast everything moves in the scenarios", None))
+    cut("Guns",
+        ("        if (Option == Race)\n            return 2;", "        if (Option == Race)\n            return 1;"))
+    cut("Race",
+        ("no bar, the own best, or the player picked for this scenario.", "no bar or the own best."),
+        ("    const int32 Picked = 2;\n", ""),
+        ("        // ---- Picked ----", "        // ---- Own ----", None),
+        ("        // ---- Own ----\n", ""))
     cut("Score",
-        ("    // The run was sent, and the last answer", "    // Fire has to be let go once", None),
-        ("        bSent = false;\n", ""),
         ("        SendRun();\n", ""),
-        ("    // ---- Leaderboard ----", "    // ---- Panel ----", None),
-        (" + OnlineText();", ";"),
-        ("        FString Online = OnlineText();\n", "    }\n", None))
+        ("    // ---- Leaderboard ----", "    // ---- Panel ----", None))
+    cut("Result",
+        ("over the time, and the\n// leaderboard. TFPracticeScore.as", "over the time.\n// TFPracticeScore.as"),
+        ("    // The leaderboard was asked for, the run", "    void Empty()", None),
+        ("        bAsked = false;\n        bSent = false;\n", ""),
+        ("        DrawBoard();\n", ""),
+        ("    // ---- Leaderboard ----", "    // ---- Buttons ----", None))
     cut("Menu",
         (", 4 = scenarios, 5 = leaderboard", ", 4 = scenarios"),
         ("    // The leaderboard on the screen, and which", "    private TArray<FString> ButtonNames;", None),

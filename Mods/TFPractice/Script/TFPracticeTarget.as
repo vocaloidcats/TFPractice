@@ -131,8 +131,7 @@ namespace TFPracticeTarget
             UEmbarkUtils::TeleportActor(Body, Mode == 2 ? Spot() : TFPracticeTracks::BotSpot(Mode), FRotator(0.0, 180.0, 0.0), false, false);
             TFPracticeTracks::Start();
         }
-        if (Body.HealthComponent.GetHealth() < Body.HealthComponent.GetMaxHealth())
-            Body.HealthComponent.SetHealth(float64(Body.HealthComponent.GetMaxHealth()));
+        TFPracticeFlock::ShowHealth(Body, 0, Mode);
         if (Mode != 2)
             return;
         // Always towards the hall: turning after the player would move the head.

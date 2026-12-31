@@ -546,27 +546,6 @@
            "TextJustification": "Left",
            "TextOverflowPolicy": "Ellipsis"
           }
-         },
-         {
-          "name": "TrackOnline",
-          "class": "/Script/Angelscript.EmbarkTextBlock",
-          "slot": {
-           "properties": {
-            "Padding": {
-             "Left": 0,
-             "Top": 0,
-             "Right": 0,
-             "Bottom": 8
-            }
-           }
-          },
-          "properties": {
-           "Text": {
-            "$text": ""
-           },
-           "TextJustification": "Left",
-           "TextOverflowPolicy": "Ellipsis"
-          }
          }
         ],
         "slot": {

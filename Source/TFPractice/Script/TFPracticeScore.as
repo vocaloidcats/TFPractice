@@ -227,6 +227,10 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
 {
     private UTFPracticeWidget Panel;
     private FString Shown;
+    // The high score bar.
+    private UTFPracticeWidget Bar;
+    private bool bBar = false;
+    private float64 NextBar = 0.0;
     private int32 Mode = 0;
     private bool bRecoil = false;
     private int32 Gun = 0;
@@ -253,10 +257,9 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
     private float64 Fire = 0.0;
     private float64 OnTarget = 0.0;
     private float64 OnHead = 0.0;
-    private bool bNewBest = false;
-    // The run was sent, and the last answer of the leaderboard before that.
-    private bool bSent = false;
-    private int32 SentAfter = 0;
+    // What the server knows about the life of each bot, in percent, and when it was told last.
+    private TArray<int32> LeftSent;
+    private float64 LeftAt = 0.0;
     // Fire has to be let go once before another run can start.
     private bool bReleased = false;
     private float64 Since = 0.0;
@@ -282,8 +285,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         Fire = 0.0;
         OnTarget = 0.0;
         OnHead = 0.0;
-        bNewBest = false;
-        bSent = false;
+        TFPracticeResult::State().Empty();
         bReleased = false;
         Since = 0.0;
         Jerks = 0;
@@ -366,6 +368,26 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         TFPracticeKit::Hovered();
     }
 
+    // For the health bars, up to 20 times a second.
+    private void TellLeft()
+    {
+        ATFPracticeLink Link = TFPracticeTrainer::State().Link.Get();
+        if (Link == nullptr || (Clock < LeftAt && LeftAt - Clock < 1.0))
+            return;
+        LeftAt = Clock + 0.05;
+        while (LeftSent.Num() < Worn.Num())
+            LeftSent.Add(100);
+        float64 Life = TFPracticeFlock::LifeOf(Mode, Shot);
+        for (int32 Index = 0; Index < Worn.Num(); Index++)
+        {
+            int32 Left = Life <= 0.0 ? 100 : FMath::Clamp(FMath::CeilToInt(100.0 * (1.0 - Worn[Index] / Life)), 1, 100);
+            if (Left == LeftSent[Index])
+                continue;
+            LeftSent[Index] = Left;
+            Link.ServerLeft(Index, Left);
+        }
+    }
+
     // 0 = beside the target, 1 = on it, 2 = on the head. Which: the bot, if there are several.
     private int32 Aim(APlayerController Local, int32&out Which) const
     {
@@ -439,8 +461,8 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
             Input = TFPracticeScore::Both;
         else
             Input = WithPad > WithMouse ? TFPracticeScore::Pad : TFPracticeScore::Mouse;
-        bNewBest = Counts() && TFPracticeScore::Keep(Mode, bRecoil, Gun, Input, FMath::RoundToInt(Total()));
         TFPracticeKit::Pressed();
+        ShowResult();
         SendRun();
         FString Line = "[TFPractice] " + TFPracticeTracks::NameOf(Mode) + ": ";
         Line.Append(FMath::RoundToInt(Total()));
@@ -462,6 +484,37 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         Log(Line);
     }
 
+    // Everything the screen after a run needs, see TFPracticeResult.as.
+    private void ShowResult()
+    {
+        UTFPracticeResult Result = TFPracticeResult::State();
+        Mark();
+        Result.Mode = Mode;
+        Result.bRecoil = bRecoil;
+        Result.Gun = Gun;
+        Result.Input = Input;
+        Result.Pace = Pace;
+        Result.Time = Time;
+        Result.Fire = Fire;
+        Result.OnTarget = OnTarget;
+        Result.OnHead = OnHead;
+        Result.Shot = Shot;
+        Result.Total = FMath::RoundToInt(Total());
+        Result.Goal = Counts() ? TFPracticeRace::GoalOf(Mode, bRecoil, Gun, Input, Result.GoalName) : -1;
+        Result.Before = TFPracticeScore::BestOf(Mode, bRecoil, Gun, Input);
+        Result.bNewBest = Counts() && TFPracticeScore::Keep(Mode, bRecoil, Gun, Input, Result.Total);
+        Result.bShow = true;
+    }
+
+    // A point of both lines on that screen.
+    private void Mark()
+    {
+        UTFPracticeResult Result = TFPracticeResult::State();
+        Result.Times.Add(Time);
+        Result.Points.Add(TFPracticeScore::IsAgainstTime(Mode) ? float64(Shot) : Total());
+        Result.Hits.Add(Fire <= 0.0 ? 0.0 : OnTarget / Fire);
+    }
+
     // ---- Leaderboard ----
 
     private bool IsOnline() const
@@ -481,24 +534,17 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
     private void SendRun()
     {
         ATFPracticeLink Link = TFPracticeTrainer::State().Link.Get();
-        bSent = Counts() && IsOnline() && Link != nullptr && FMath::RoundToInt(Total()) > 0;
-        if (!bSent)
+        UTFPracticeResult Result = TFPracticeResult::State();
+        Result.bAsked = IsOnline() && Link != nullptr;
+        if (!Result.bAsked)
             return;
-        SentAfter = TFPracticeBoardView::State().Count;
-        Link.ServerRun(Mode, bRecoil, Gun, Input, FMath::RoundToInt(Total()), Hundredths(Fire), Hundredths(OnTarget), Hundredths(OnHead));
-    }
-
-    // Under the numbers, after a run.
-    private FString OnlineText() const
-    {
-        if (Stage != 2 || !bSent)
-            return "";
-        UTFPracticeBoardView Now = TFPracticeBoardView::State();
-        if (Now.Count <= SentAfter || Now.Kind != "run" || Now.Mode != Mode || Now.bRecoil != bRecoil)
-            return "Sending your score...";
-        if (Now.Code != 200)
-            return "Could not send your score.";
-        return "Leaderboard: place " + Panel.Number(Now.Place) + " of " + Panel.Number(Now.Total) + (Input == TFPracticeScore::Both ? ", all inputs" : "");
+        Result.AskedAfter = TFPracticeBoardView::State().Count;
+        Result.bSent = Counts() && Result.Total > 0;
+        // The answer to a run is the list it belongs to. A run that does not count still shows that list.
+        if (!Result.bSent)
+            Link.ServerLook(Mode, bRecoil, Gun, Input);
+        else
+            Link.ServerRun(Mode, bRecoil, Gun, Input, FMath::RoundToInt(Total()), Hundredths(Fire), Hundredths(OnTarget), Hundredths(OnHead));
     }
 
     // ---- Panel ----
@@ -522,6 +568,8 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
             Panel.AddToViewport(80);
             Shown = "";
         }
+        // After a run there is a screen of its own.
+        bool bHere = Mode != 0 && !TFPracticeResult::State().bShow;
         bool bUp = TFPracticeScore::IsAgainstTime(Mode);
         int32 Tenths = bUp ? FMath::FloorToInt(Time * 10.0) : FMath::CeilToInt(FMath::Max(0.0, TFPracticeScore::RunSeconds - Time) * 10.0);
         FString Left = Panel.Number(Tenths / 10) + "." + Panel.Number(Tenths % 10) + " s";
@@ -530,19 +578,17 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         if (bUp && Stage != 2)
             Now = (Now + 9) / 10 * 10;
         int32 Best = Mode == 0 ? -1 : TFPracticeScore::BestOf(Mode, bRecoil, Gun, Input);
-        FString Hint = Stage == 0 ? "Hold fire to start." : (Stage == 1 ? "F5 starts over." : (bNewBest ? "New best! Hold fire to go again." : "Hold fire to go again."));
+        FString Hint = Stage == 1 ? "F5 starts over." : "Hold fire to start.";
         FString Speed = Panel.Number(FMath::RoundToInt(100.0 * TFPracticeSets::PaceOf(Pace)), "%");
-        if (Stage == 2 && !Counts())
-            Hint = "Not saved. Hold fire to go again.";
-        FString All = Panel.Number(Mode) + Speed + Left + Panel.Number(Now) + "|" + Panel.Number(Best) + "|" + Percent(OnTarget, Fire) + Percent(OnHead, OnTarget) + Panel.Number(Shot) + Hint + OnlineText();
+        FString All = FString(bHere ? "+" : "-") + Panel.Number(Mode) + Speed + Left + Panel.Number(Now) + "|" + Panel.Number(Best) + "|" + Percent(OnTarget, Fire) + Percent(OnHead, OnTarget) + Panel.Number(Shot) + Hint;
         if (All == Shown)
             return;
         Shown = All;
-        Panel.ShowPart("TrackSize", Mode != 0);
-        if (Mode == 0)
+        Panel.ShowPart("TrackSize", bHere);
+        if (!bHere)
             return;
         Panel.Put("TrackTitle", TFPracticeTracks::NameOf(Mode));
-        Panel.Put("TrackPoints", TFPracticeScore::PointsText(Mode, Now), bNewBest ? "Y100" : "W100");
+        Panel.Put("TrackPoints", TFPracticeScore::PointsText(Mode, Now));
         Panel.Put("TrackName0", bUp ? "Time" : "Time left");
         Panel.Put("TrackValue0", Left);
         Panel.Put("TrackValue1", Percent(OnTarget, Fire));
@@ -551,10 +597,71 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
         Panel.Put("TrackValue2", bUp ? Panel.Number(Shot) + " of " + Panel.Number(TFPracticeFlock::AirBots) : Percent(OnHead, OnTarget));
         Panel.Put("TrackName3", !Counts() ? "Speed, not saved" : (bRecoil ? "Best with recoil" : "Best"));
         Panel.Put("TrackValue3", Counts() ? TFPracticeScore::PointsText(Mode, Best) : Speed);
-        Panel.Put("TrackHint", Hint, bNewBest ? "Y100" : "W75");
-        FString Online = OnlineText();
-        Panel.ShowPart("TrackOnline", !Online.IsEmpty());
-        Panel.Put("TrackOnline", Online);
+        Panel.Put("TrackHint", Hint);
+    }
+
+    // ---- High score bar ----
+
+    // How far the player is: points, or against time bots, with the part of the next one that is done.
+    private float64 Mine() const
+    {
+        if (!TFPracticeScore::IsAgainstTime(Mode))
+            return Total();
+        float64 Life = TFPracticeFlock::LifeOf(Mode, Shot);
+        return float64(Shot) + (Worn.Num() == 0 || Life <= 0.0 ? 0.0 : FMath::Clamp(Worn[0] / Life, 0.0, 1.0));
+    }
+
+    private void DrawBar(APlayerController Local)
+    {
+        // Slower or faster runs cannot be compared with a high score.
+        bool bWanted = Mode != 0 && Counts() && TFPracticeRace::Choice() != TFPracticeRace::Off && !TFPracticeResult::State().bShow;
+        if (bWanted && !System::IsValid(Bar))
+        {
+            UClass Found = FSoftClassPath("/TFPractice/WBP_Race.WBP_Race_C").TryLoadClass();
+            Bar = Found == nullptr ? nullptr : Cast<UTFPracticeWidget>(WidgetBlueprint::CreateWidget(Found, Local));
+            if (Bar == nullptr)
+                return;
+            Bar.Dress("WBP_Race");
+            Bar.AddToViewport(80);
+            bBar = false;
+        }
+        if (!System::IsValid(Bar))
+            return;
+        if (bWanted != bBar)
+        {
+            Bar.ShowPart("RaceSize", bWanted);
+            NextBar = 0.0;
+        }
+        bBar = bWanted;
+        if (!bWanted)
+            return;
+        FString Name;
+        int32 Goal = TFPracticeRace::GoalOf(Mode, bRecoil, Gun, Input, Name);
+        float64 Now = Mine();
+        float64 Then = Goal < 0 ? 0.0 : TFPracticeRace::GoalAt(Mode, Goal, Time);
+        // It grows on once the high score is beaten. Without one, the player's own pace is the end.
+        float64 End = FMath::Max(1.0, FMath::Max(Now, Goal < 0 && Time > 0.0 ? Now / Time * TFPracticeScore::RunSeconds : TFPracticeRace::EndOf(Mode, Goal)));
+        if (Goal < 0 && TFPracticeScore::IsAgainstTime(Mode))
+            End = float64(TFPracticeFlock::AirBots);
+        UWidget Fill = Bar.FindWidget(n"RaceFill");
+        UWidget Mark = Bar.FindWidget(n"RaceMark");
+        if (Fill == nullptr || Mark == nullptr)
+            return;
+        Fill.SetRenderTransformPivot(FVector2D(0.0, 0.5));
+        Fill.SetRenderScale(FVector2D(TFPracticeRace::Wide / TFPracticeResult::Dash * Now / End, 1.0));
+        Mark.SetRenderTranslation(FVector2D(TFPracticeRace::Wide * Then / End, 0.0));
+        // The numbers would only flicker if they changed with every frame.
+        if (Clock < NextBar && NextBar - Clock < 1.0)
+            return;
+        NextBar = Clock + 0.1;
+        float64 Lead = Goal < 0 ? 0.0 : TFPracticeRace::LeadOf(Mode, Goal, Now, Time);
+        bool bAhead = Goal < 0 || Lead >= 0.0;
+        Bar.ShowPart("RaceMark", Goal >= 0);
+        Bar.Paint("RaceFill", bAhead ? "Y100" : "W75");
+        Bar.Put("RacePace", TFPracticeScore::PointsText(Mode, TFPracticeRace::PaceOf(Mode, Now, Time)));
+        Bar.Put("RaceLead", Stage != 1 || Goal < 0 ? FString("") : TFPracticeRace::LeadText(Mode, Lead), bAhead ? "Y100" : "W100");
+        Bar.Put("RaceName", Goal < 0 ? FString("No high score yet") : Name);
+        Bar.Put("RaceGoal", Goal < 0 ? FString("") : TFPracticeScore::PointsText(Mode, Goal));
     }
 
     UFUNCTION(BlueprintOverride, NotBlueprintCallable)
@@ -599,8 +706,10 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
             if (Mode == TFPracticeTracks::Under)
                 WatchFlight(Pawn, Seconds);
             Run(IsFiring(Local, Pawn), On, Which, Device == TFPracticeScore::Pad, Seconds);
+            TellLeft();
         }
         Draw(Local);
+        DrawBar(Local);
     }
 
     private void Run(bool bFiring, int32 On, int32 Which, bool bPad, float64 Seconds)
@@ -614,6 +723,7 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
                 return;
             Again();
             Stage = 1;
+            Mark();
         }
         float64 Limit = TFPracticeScore::IsAgainstTime(Mode) ? TFPracticeScore::AirSeconds : TFPracticeScore::RunSeconds;
         // The last piece only counts as far as the time goes.
@@ -636,6 +746,9 @@ class UTFPracticeScoreSubsystem : UScriptWorldSubsystem
             if (On == 2)
                 OnHead += Piece;
         }
+        // Once a second.
+        if (Time >= float64(TFPracticeResult::State().Times.Num()))
+            Mark();
         if (Time >= Limit || (TFPracticeScore::IsAgainstTime(Mode) && Shot >= TFPracticeFlock::AirBots))
             Finish();
     }

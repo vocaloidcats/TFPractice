@@ -21,6 +21,8 @@ struct FTFPracticeFlyer
     // Air CELESTIAL: whether its jetpack is on, and until when that stays so.
     bool bJet = false;
     float64 JetUntil = 0.0;
+    // How much of its life is left, 1 = all of it. Only to show it, see SetLeft.
+    float64 Left = 1.0;
 }
 
 struct FTFPracticeExtra
@@ -126,7 +128,24 @@ namespace TFPracticeFlock
         if (Mode == TFPracticeTracks::Celestial)
             Now.Order = (Now.Order + 1) % AirBots;
         Now.Flyers[Index].bFresh = true;
+        Now.Flyers[Index].Left = 1.0;
         Now.Flyers[Index].BackAt = Gameplay::GetTimeSeconds() + WaitOf(Mode);
+    }
+
+    // The player's screen counts the hits, so it also says what the health bar has to show.
+    void SetLeft(int32 Index, int32 Percent)
+    {
+        if (Index >= 0 && Index < Count)
+            State().Flyers[Index].Left = FMath::Clamp(float64(Percent) / 100.0, 0.0, 1.0);
+    }
+
+    // The health bar, every tick: the bullets themselves do not change it. A bot that cannot be shot down is always full.
+    void ShowHealth(ADiscoveryCharacter Body, int32 Index, int32 Mode)
+    {
+        float64 Full = float64(Body.HealthComponent.GetMaxHealth());
+        float64 Wanted = LifeOf(Mode) > 0.0 ? FMath::Max(1.0, Full * State().Flyers[Index].Left) : Full;
+        if (FMath::Abs(float64(Body.HealthComponent.GetHealth()) - Wanted) > 0.1)
+            Body.HealthComponent.SetHealth(Wanted);
     }
 
     // The run was broken off, so the first bot has to come again.
@@ -466,8 +485,7 @@ namespace TFPracticeFlock
             Extra.bNeedsSpawn = !TFPracticeCore::Respawn(Bot, FTransform(FRotator(0.0, 180.0, 0.0), TFPracticeTarget::Parking(Index)));
             return;
         }
-        if (Body.HealthComponent.GetHealth() < Body.HealthComponent.GetMaxHealth())
-            Body.HealthComponent.SetHealth(float64(Body.HealthComponent.GetMaxHealth()));
+        ShowHealth(Body, Index, TFPracticeTracks::Switch);
         if (Extra.bParked == !bWanted)
             return;
         Extra.bParked = !bWanted;

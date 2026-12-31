@@ -1,4 +1,4 @@
-# TFPractice 1.11.1
+# TFPractice 1.11.2
 
 Aim practice for Project Rediscovered 1.6.6, alone or with a friend: moving bots, a recoil trainer, seven aim scenarios and a small 1v1 room.
 
@@ -123,6 +123,22 @@ What they are like here:
 
 Hold fire to start. A run takes 60 seconds, except in Air CELESTIAL. You get 100 points per second while you hold fire with the crosshair on the target; damage does not matter, so every automatic gun can score the same. Ammo never runs out. **Recoil** under SCENARIOS in the menu is off at first, as in KovaaK's. Your best score is kept for each scenario, weapon and input (mouse or controller), separately with and without recoil. Bests from before 1.10.2 still count as your best of all weapons. **Speed** in the same place makes everything in the scenarios slower or faster: 50%, 75%, 100%, 125% or 150%. The paths and jumps stay the same, they only take more or less time. **Only runs at 100% are saved** as your best.
 
+The **high score bar** at the top of the screen shows during a run whether you are on the way to a new best:
+
+- **The bar** fills up with your points, and its end is the high score. The **red mark** is where the high score was at this time. The bar is yellow while you are ahead of the mark and white while you are behind.
+- **Left**: your pace, the points you end up with if you go on like this. **Middle**: how far you are ahead or behind. **Right**: the high score.
+- In Air CELESTIAL the bar shows the bots, and the number in the middle is seconds.
+
+The high score is your own best with the same weapon and input. Only final scores are kept, so the mark moves evenly, as if the high score had been made at one steady speed. The bar is only there at 100% speed, and **High score bar** under SCENARIOS in the menu turns it off.
+
+After a run a screen comes up:
+
+- **Pace**: your points over the time in yellow, the high score you raced against in red, and in white how much of your fire was on the target up to then. In Air CELESTIAL yellow is the number of bots down.
+- **Score**: how the points came together. Seconds on the body and on the head, each times what a second is worth, and in UnderTrack what the misses cost you. Below it how long you held fire, how much of that was on the target and on the head, and how many bots you shot down.
+- **PLAY AGAIN** (F5), **NEXT SCENARIO** (F7) or **MENU** (F4). With a controller: the bottom button plays again, the top one goes to the next scenario. The next run only starts once you hold fire again.
+
+In ControlSwitch, gp close long strafes and Air CELESTIAL the health bar of a bot shows how much more it takes until it is down. The bots of the other scenarios cannot be shot down, so theirs stays full.
+
 The scores are not meant to be compared with those in KovaaK's: the bots have other bodies and the game has its own field of view.
 
 ## Online leaderboard
@@ -132,9 +148,12 @@ For each scenario there is a list without recoil and one with it, and both can b
 While it is on:
 
 - After every finished run, the mod sends your name in the game, your points, the scenario, your weapon, whether you used mouse or controller, how long you held fire, were on the target and were on the head, and a random number that marks your entries as yours. Your name, points, weapon and input are public.
+- After a run that does not count, and when you open the page in the menu, it only asks for the list. That sends the random number too, to find your place.
 - Only runs at 100% speed are sent, and only in your own range: if you join a friend's server, your runs there are not sent.
-- Only your best run per list counts. The panel shows your place after a run, the menu shows the ten best, the website the 50 best.
+- Only your best run per list counts. The screen after a run and the menu show the ten best and your place, the website the 50 best.
 - If the leaderboard cannot be reached, everything else works as before.
+
+**Race a player**: click somebody in the list in the menu, and the high score bar races against their score instead of your best. The row turns yellow. Click them again, or click yourself, to go back to your own best. You can pick one player for each scenario, with and without recoil; where you have not picked anybody, it stays your own best. The pick is kept when you close the game, and you can switch between YOUR BEST and PICKED PLAYER under SCENARIOS too. When they get a better score, the bar follows once you see the list again.
 
 **REMOVE MY SCORES** on the same page takes all your entries off. The random number is in `<game folder>\Discovery\Saved\ModData\Server\TFPractice\board-key.txt`. If you delete it or move to another PC, you count as a new player.
 

@@ -75,6 +75,14 @@ class ATFPracticeLink : AActor
             TFPracticeFlock::Down(Index, Before);
     }
 
+    // How much of its life a bot of a scenario has left, in percent.
+    UFUNCTION(Server, BlueprintCallable)
+    void ServerLeft(int32 Index, int32 Percent)
+    {
+        if (System::IsServer() && TFPracticeCore::IsInTrack(Cast<AController>(GetOwner())))
+            TFPracticeFlock::SetLeft(Index, Percent);
+    }
+
     // Air CELESTIAL starts over with its first bot.
     UFUNCTION(Server, BlueprintCallable)
     void ServerFirst()
@@ -815,6 +823,9 @@ namespace TFPracticeCore
             if (Shooter >= 0 && State().People[Shooter].Mode < 2 && IsBodyShot(DamageTaken, OptionOf(Shooter, TFPracticeSets::Gun)))
                 return false;
         }
+        // A target with little left would only take a scratch, and that gives no hit marker. The next tick puts it right.
+        if (TFPracticeTarget::IsTarget(Victim.GetController()) && __instance.GetHealth() <= DamageTaken.TotalDamageDealt + 1.0f)
+            __instance.SetHealth(float64(__instance.GetMaxHealth()));
         // Unlimited health: it shows and counts, but never kills. The next tick heals it.
         if (Option(TFPracticeSets::BotHealth) == 2 || TFPracticeTarget::IsTarget(Victim.GetController()))
             DamageTaken.TotalDamageDealt = FMath::Min(DamageTaken.TotalDamageDealt, FMath::Max(0.0f, __instance.GetHealth() - 1.0f));

@@ -2,6 +2,32 @@
 // right and the menu (F4). Layouts: Assets/WBP_Keys, WBP_Facts and WBP_Menu, made by
 // make_practice.py. What the buttons look like is in TFPracticeKit.as.
 
+// Who has the mouse: the buttons on the screen or the player's view. For the menu and the screen after a run.
+namespace TFPracticeMouse
+{
+    void Take(APlayerController Local, UObject Screen)
+    {
+        Widget::SetInputMode_GameAndUIEx(Local, Cast<UWidget>(nullptr), EMouseLockMode::DoNotLock, false, true);
+        Local.SetbShowMouseCursor(true);
+        ADiscoveryPlayerController Player = Cast<ADiscoveryPlayerController>(Local);
+        if (Player != nullptr && Player.LookMoveInputComponent != nullptr)
+            Player.LookMoveInputComponent.LockLooking(Screen);
+    }
+
+    void GiveBack(APlayerController Local, UObject Screen)
+    {
+        ADiscoveryPlayerController Player = Cast<ADiscoveryPlayerController>(Local);
+        if (Player != nullptr && Player.LookMoveInputComponent != nullptr)
+            Player.LookMoveInputComponent.UnlockLooking(Screen);
+        // The game's own menu or chat may have taken over meanwhile.
+        ADiscoveryHUD Hud = Cast<ADiscoveryHUD>(Local.GetHUD());
+        if (Hud != nullptr && Hud.ScreenRouter != nullptr && Hud.ScreenRouter.GetCurrentMenuPath().IsValid())
+            return;
+        EmbarkWidget::SetInputMode_GameOnly_WithoutForceFocus(Local, true);
+        Local.SetbShowMouseCursor(false);
+    }
+}
+
 class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
 {
     private ATFPracticeLink Link;
@@ -39,6 +65,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
     private int32 Asks = 0;
     private float Waited = 0.0f;
     private bool bNoAnswer = false;
+    // The rows on the screen are those of the last answer.
+    private bool bListed = false;
     // 1 = clicked once, 2 = asked, 3 = done, 4 = did not work
     private int32 Forgetting = 0;
     private TArray<FString> ButtonNames;
@@ -143,6 +171,15 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         // The settings have to be there first.
         SendSettings();
         Link.ServerMode(Mode);
+    }
+
+    void NextTrack()
+    {
+        if (!System::IsValid(Link) || IsTaken())
+            return;
+        if (TFPracticeTracks::IsTrack(Link.Mode))
+            Track = TFPracticeTracks::IsTrack(Link.Mode + 1) ? Link.Mode + 1 : TFPracticeTracks::HighGround;
+        Start(Track);
     }
 
     // ---- Corner and numbers ----
@@ -272,8 +309,20 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         Buttons.Add(Found);
     }
 
-    private void Open(APlayerController Local)
+    bool IsOpen() const
     {
+        return bOpen;
+    }
+
+    // From the screen after a run it goes to the scenarios.
+    void Open(APlayerController Local)
+    {
+        UTFPracticeResultSubsystem Result = UTFPracticeResultSubsystem::Get();
+        if (Result != nullptr && Result.IsOpen())
+        {
+            Page = 4;
+            Result.Leave(Local);
+        }
         if (!System::IsValid(Menu))
         {
             Menu = Make("WBP_Menu", Local, 110);
@@ -304,6 +353,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             AddButton("Pick27_1");
             AddButton("Pick28_0");
             AddButton("Pick28_1");
+            for (int32 Choice = 0; Choice <= TFPracticeSets::Most(TFPracticeSets::Race); Choice++)
+                AddButton("Pick29_" + Menu.Number(Choice));
             AddButton("Pick25_0");
             AddButton("Pick25_1");
             for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
@@ -317,6 +368,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)
                 AddButton("BoardGun" + Menu.Number(Index));
             AddButton("BoardForget");
+            for (int32 Index = 0; Index < TFPracticeBoard::Rows; Index++)
+                AddButton("BoardRow" + Menu.Number(Index));
             for (int32 Index = 0; Index < TFPracticeGuns::Count; Index++)
                 AddButton("Gun" + Menu.Number(Index));
             for (int32 Index = 0; Index < 4; Index++)
@@ -334,7 +387,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         MenuTime = 0.0f;
         Menu.Fade(0.0);
         Menu.ShowArea("MenuRoot", true);
-        TakeInput(Local);
+        TFPracticeMouse::Take(Local, this);
         if (Page == 5)
             ShowBoard(Local);
     }
@@ -346,24 +399,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Menu.ShowArea("MenuRoot", false);
         // Whatever is still to be sent goes now.
         SendIn = 0.0f;
-        ADiscoveryPlayerController Player = Cast<ADiscoveryPlayerController>(Local);
-        if (Player != nullptr && Player.LookMoveInputComponent != nullptr)
-            Player.LookMoveInputComponent.UnlockLooking(this);
-        // The game's own menu or chat may have taken over meanwhile.
-        ADiscoveryHUD Hud = Cast<ADiscoveryHUD>(Local.GetHUD());
-        if (Hud != nullptr && Hud.ScreenRouter != nullptr && Hud.ScreenRouter.GetCurrentMenuPath().IsValid())
-            return;
-        EmbarkWidget::SetInputMode_GameOnly_WithoutForceFocus(Local, true);
-        Local.SetbShowMouseCursor(false);
-    }
-
-    private void TakeInput(APlayerController Local)
-    {
-        Widget::SetInputMode_GameAndUIEx(Local, Cast<UWidget>(nullptr), EMouseLockMode::DoNotLock, false, true);
-        Local.SetbShowMouseCursor(true);
-        ADiscoveryPlayerController Player = Cast<ADiscoveryPlayerController>(Local);
-        if (Player != nullptr && Player.LookMoveInputComponent != nullptr)
-            Player.LookMoveInputComponent.LockLooking(this);
+        TFPracticeMouse::GiveBack(Local, this);
     }
 
     private void UpdateMenu(APlayerController Local, float DeltaTime)
@@ -377,7 +413,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         }
         // The game hides the cursor again when the player gets a new body.
         if (!Local.GetbShowMouseCursor())
-            TakeInput(Local);
+            TFPracticeMouse::Take(Local, this);
         int32 Pressed = -1;
         int32 Over = -1;
         for (int32 Index = 0; Index < Buttons.Num(); Index++)
@@ -456,6 +492,11 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         }
         if (Name.StartsWith("Board"))
         {
+            if (After(Name, "BoardRow") >= 0)
+            {
+                PickRow(After(Name, "BoardRow"));
+                return;
+            }
             if (After(Name, "BoardTrack") >= 0)
                 BoardTrack = TFPracticeTracks::HighGround + After(Name, "BoardTrack");
             else if (After(Name, "BoardKick") >= 0)
@@ -563,6 +604,19 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         Ask();
     }
 
+    // The high score bar races against whoever is clicked. Again, or on oneself: back to the own best.
+    private void PickRow(int32 Row)
+    {
+        UTFPracticeBoardView Now = TFPracticeBoardView::State();
+        if (!bListed || Row >= Now.RowNames.Num())
+            return;
+        bool bOwn = Now.RowMine[Row] || TFPracticePick::IsPicked(Now.Mode, Now.bRecoil, Now.RowNames[Row]);
+        if (!bOwn)
+            TFPracticePick::Pick(Now.Mode, Now.bRecoil, Now.RowNames[Row], Now.RowPoints[Row]);
+        Settings[TFPracticeSets::Race] = bOwn ? TFPracticeRace::Own : TFPracticeRace::Picked;
+        Changed();
+    }
+
     private void Ask()
     {
         bRedraw = true;
@@ -581,6 +635,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         if (TFPracticeBoardView::Read(Link.Board))
         {
             bRedraw = true;
+            TFPracticePick::Refresh();
             if (Now.Kind == "forget" && Forgetting == 2)
             {
                 Forgetting = Now.Code == 200 ? 3 : 4;
@@ -641,6 +696,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         if (bFits && Now.Count > AskedAfter)
             bAsking = false;
         bool bGood = bFits && !bAsking && Now.Code == 200;
+        bListed = bGood;
         FString Note;
         if (Link.bGuest)
             Note = "This is somebody else's range. Your runs only go up from your own.";
@@ -664,6 +720,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             FString Row = Menu.Number(Index);
             bool bThere = bGood && Index < Now.RowNames.Num();
             bool bMine = bThere && Now.RowMine[Index];
+            bool bRaced = bThere && TFPracticePick::IsPicked(Now.Mode, Now.bRecoil, Now.RowNames[Index]);
+            Menu.Paint("BoardRow" + Row + "Back", bRaced ? "Y20" : (bThere && Over("BoardRow" + Row) ? "W25" : (Index % 2 == 0 ? "W5" : "-")), bRaced ? "Y100" : "", "0");
             Menu.Put("BoardPlace" + Row, Menu.Number(Index + 1), bMine ? "Y100" : (bThere ? "W75" : "W25"));
             Menu.Put("BoardName" + Row, bThere ? Now.RowNames[Index] : FString("-"), bMine ? "Y100" : (bThere ? "W100" : "W25"));
             Menu.Put("BoardWith" + Row, bThere ? Now.RowWith[Index] : FString(""), "W50");
@@ -749,6 +807,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         {
             ShowOptions(TFPracticeSets::Kick, TFPracticeSets::Kick);
             ShowOptions(TFPracticeSets::Pace, TFPracticeSets::Pace);
+            ShowOptions(TFPracticeSets::Race, TFPracticeSets::Race);
             for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
             {
                 FString Row = Menu.Number(Index);
@@ -851,12 +910,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Start(TFPracticeDuel::Mode);
         else if ((Link.Mode == 1 || Link.Mode == TFPracticeDuel::Mode) && Local.WasInputKeyJustPressed(EKeys::F5))
             Link.ServerClear();
-        else if (Local.WasInputKeyJustPressed(EKeys::F7) && !IsTaken())
-        {
-            if (TFPracticeTracks::IsTrack(Link.Mode))
-                Track = TFPracticeTracks::IsTrack(Link.Mode + 1) ? Link.Mode + 1 : TFPracticeTracks::HighGround;
-            Start(Track);
-        }
+        else if (Local.WasInputKeyJustPressed(EKeys::F7))
+            NextTrack();
         else if (TFPracticeTracks::IsTrack(Link.Mode) && Local.WasInputKeyJustPressed(EKeys::F5))
         {
             UTFPracticeScoreSubsystem Score = UTFPracticeScoreSubsystem::Get();
