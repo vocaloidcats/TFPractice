@@ -81,6 +81,10 @@ material("Billboard",["float2 At = In.UV0 * float2(512.0, 1024.0);",
     "float3 Lights = SampleTexture_Led(At).rgb / 0.41;","float3 Picture = lerp(Far, Dot * Lights, Near);",
     "Out.BaseColor = Far * 0.15 * (1.0 - Near) + 0.01;","Out.Emissive = Picture * Brightness;","Out.Roughness = 0.5;"],
     twoSided=True,scalars={"Brightness":1.2},textures={**tex("Billboard"),"Led":"/Game/Discovery/Textures/Detail/T_MonitorScreen_Pixel_01.T_MonitorScreen_Pixel_01"})
+# The sign above the loadout station.
+dump("T_Station",{"kind":"texture","package":"/TFPractice/Textures/T_Station","source":"T_Station.png","srgb":True,"generateMips":True})
+material("Station",["float3 Picture = SampleTexture_Station(In.UV0).rgb;","Out.BaseColor = Picture;","Out.Emissive = Picture * 0.35;","Out.Roughness = 0.7;"],twoSided=True,textures=tex("Station"))
+sign("station.glb",2,.5,(0,0,1,1)); mesh("SM_Station","station.glb","M_Station")
 import make_range
 sign("billboard.glb",3.2,3.2*make_range.PICTURE/2048,(0,0,1,make_range.PICTURE/4096),True); mesh("SM_Billboard","billboard.glb","M_Billboard")
 for i,(lean,row) in enumerate(make_range.RAMPS):
@@ -184,7 +188,7 @@ r=box("Recoil",col("RecoilList",[row("RecoilTop",[text("RecoilGun","SA24","W100"
 r=size("RecoilSize",r,356,slot=at(1,.44,-EDGE,0,1,.5)); out("WBP_Recoil",[r])
 
 # The menu.
-HINTS=["","","Closer if you hold a melee weapon.","They crouch now and then.","","Only Light bots can dash.","Where F3 takes you. Then walk anywhere.","The yellow dots in the trainer.","Leaves with your first shot.","","",""]
+HINTS=["","","Closer if you hold a melee weapon.","They crouch now and then.","","Only Light bots can dash.","Where F3 takes you. Then walk anywhere.","The yellow dots in the trainer.","Leaves with your first shot.","","","The loadout station has the others too."]
 def opt(i,b=6): return option(i,texts[i][0].capitalize(),HINTS[i],texts[i][2].split("|"),b)
 def big(name,s): return button(name,s,pad(26,17),below(0,16),kind="main",style="SA24")
 bots=col("Page0",[*heading("Bots","MOVING BOTS","Turn on one or more. They do not shoot back, and changes count at once."),
@@ -199,7 +203,9 @@ def kind(i): return (guns[i].split()+["Gun"])[2]
 for c,(l,name) in enumerate(zip("LMH",("LIGHT","MEDIUM","HEAVY"))):
     mine=[i for i,g in enumerate(guns) if g.split()[1]==l]
     cols.append(col(f"Column{c}",[text(f"Class{c}","SA16","W50",name,slot=below(12))]+[button(f"Gun{i}","",pad(14,9),below(5),"Left",style="SA16") for i in mine if kind(i)=="Gun"]+[w for k in ("Gadget","Melee") if any(kind(i)==k for i in mine) for w in [text(f"{k}{c}","SA16","W50",k.upper(),slot=below(8,8))]+[button(f"Gun{i}","",pad(14,9),below(5),"Left",style="SA16") for i in mine if kind(i)==k]],hs(1,pad(0,0,0 if c==2 else 14,0),"VAlign_Top")))
-weapons=col("Page2",[*heading("Weapons","WEAPON","It also decides your class. F6 in the recoil trainer goes to the next gun."),row("Columns",cols)])
+weapons=col("Page2",[*heading("Weapons","WEAPON","It also decides your class. F6 in the recoil trainer goes to the next gun."),
+    box("LoadoutLine",row("LoadoutParts",[col("LoadoutWords",[text("LoadoutName","SO20B","W100","Full loadout"),text("LoadoutHint","SO16","W50","Sights, abilities and gadgets, in the game's own menu. The station in the hall opens it too.",slot=below(0,8))],hs(1)),button("Loadout","OPEN",pad(26,10),hs(0),kind="main")]),pad(16,9,9,9),"W5",slot=below(16)),
+    row("Columns",cols)])
 STEPS=("- 0.5","- 0.05","+ 0.05","+ 0.5")
 def step_button(i): return button(f"Time{i}",STEPS[i],pad(4,12),hs(1,pad(0,0,0 if i==3 else 4,0),"VAlign_Fill"),style="SA16")
 time=box("TimeLine",row("TimeParts",[size("TimeWordsSize",col("TimeWords",[text("TimeName","SO20B","W100","Reload time"),text("TimeHint","SO16","W50","Hold a button to change it faster.",slot=below(0,8))]),340,slot=hs(0)),

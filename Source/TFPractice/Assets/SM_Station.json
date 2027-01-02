@@ -1,0 +1,13 @@
+{
+ "kind": "staticMesh",
+ "package": "/TFPractice/Meshes/SM_Station",
+ "source": "station.glb",
+ "scale": 100.0,
+ "collision": "none",
+ "materials": [
+  {
+   "$object": "/TFPractice/Materials/M_Station.M_Station",
+   "class": "/Script/Engine.Material"
+  }
+ ]
+}

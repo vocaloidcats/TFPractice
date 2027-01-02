@@ -1,4 +1,4 @@
-# TFPractice 1.11.2
+# TFPractice 1.11.3
 
 Aim practice for Project Rediscovered 1.6.6, alone or with a friend: moving bots, a recoil trainer, seven aim scenarios and a small 1v1 room.
 
@@ -42,7 +42,7 @@ Your friend needs the same version of the game and of TFPractice. Easiest: list 
 
 ## Optional: your own sights (TFDuelsSights)
 
-Without it you only see your own sights on the class you last selected in the game. With it, every gun gets the sights, skins and charms from your own contestant of that class.
+You can pick sights at the loadout station without this mod. This one brings the ones from your account: without it you only see them on the class you last selected in the game. With it, every gun gets the sights, skins and charms from your own contestant of that class. A sight you picked at the station goes first.
 
 1. Close the game and the server, and copy `Optional/TFDuelsSights` into `<game folder>\Discovery\Mods\`.
 2. **Before you start the server**, press **Trust** for TFDuelsSights in the launcher's Mods tab. The server does not start while the mod is on but not trusted.
@@ -65,9 +65,19 @@ A trusted mod can do anything your user account can do. It needs this because co
 
 Everything is in one place and always loaded, so you can walk everywhere. You start in the hall. Straight ahead is the recoil lane, 135 m long, with the distance to the wall written on the floor, the walls and the gates. The opening on the right leads to the bots' arena, 64 by 48 m. F2 and F3 take you there from anywhere. The door in the other wall of the hall leads to the 1v1 room. The scenarios have a hall of their own, which you reach with F7 or the menu. A panel in the first hall says what the TFDuels and TFMGE servers cost.
 
+## Loadout station
+
+The screen under the LOADOUT sign in the hall opens the game's own loadout menu. Pick a weapon, its sight, an ability and gadgets, and close the menu: you get everything at once, on the spot. **OPEN** under WEAPON in the F4 menu does the same from the hall, the arena or the recoil lane.
+
+- The range remembers one loadout for each class and the sight of every weapon, also the next time you play.
+- Choosing another weapon under WEAPON keeps the gadgets and the ability of that class.
+- In the scenarios and in the 1v1 room you keep your sights, but there are no gadgets. In the scenarios there are no abilities either.
+- Nothing you pick here changes the loadouts of your account.
+- A few weapons from special events are in the game's menu but not in the range. If you pick one, you keep the weapon you had.
+
 ## Moving bots
 
-Styles: strafing, dashing and jump pads. Turn on any combination; with more than one, each bot switches between them every few seconds. Only Light bots can dash, so with dashing on at least half of the bots are Light. Strafing and dashing bots also jump where a player would, for example at the end of a dash. You can also set their speed, number, distance, crouching, class and health (including unlimited), and give yourself unlimited health. Reloading can be off, normal, or custom: you set the time yourself, from 0.10 to 5 seconds, and the animation plays at the matching speed. The bow keeps its own time. **Commentators** under YOU mutes the voices that talk about your kills.
+Styles: strafing, dashing, jump pads and simple. Simple bots just walk in long, straight lines, without quick strafes or jumps. Turn on any combination; with more than one, each bot switches between them every few seconds. Only Light bots can dash, so with dashing on at least half of the bots are Light. Strafing and dashing bots also jump where a player would, for example at the end of a dash. You can also set their speed, number, distance, crouching, class and health (including unlimited), and give yourself unlimited health. Reloading can be off, normal, or custom: you set the time yourself, from 0.10 to 5 seconds, and the animation plays at the matching speed. The bow keeps its own time. **Commentators** under YOU mutes the voices that talk about your kills.
 
 **Headshots only**: with this on, bullets, arrows and shotgun pellets only hurt the bots if they hit the head. Melee weapons, fire and explosions cannot make headshots in the game, so they hurt as always. Hits on the body still count in your accuracy. It is off at first, and it does not change the 1v1 room.
 

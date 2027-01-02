@@ -42,6 +42,12 @@ class ATFPracticeLink : AActor
     // Came to somebody else's range.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     bool bGuest = false;
+    // The game's loadout menu may be open, and what was picked in it, see TFPracticeLoadout.as: the weapon, the
+    // ability, then TFPracticeLoadout::Write.
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    bool bLoadout = false;
+    UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+    FString Loadout;
     // The fight, see TFPracticeDuel::TextFor.
     UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
     FString Duel;
@@ -121,6 +127,22 @@ class ATFPracticeLink : AActor
         if (System::IsServer())
             TFPracticeCore::SetSettings(Cast<AController>(GetOwner()), Text);
     }
+
+    // The station, or the button in the menu.
+    UFUNCTION(Server, BlueprintCallable)
+    void ServerLoadout(bool bOpen)
+    {
+        if (System::IsServer())
+            TFPracticeLoadout::Open(Cast<AController>(GetOwner()), bOpen);
+    }
+
+    // What the player picked the last time.
+    UFUNCTION(Server, BlueprintCallable)
+    void ServerRestore(const FString&in Text)
+    {
+        if (System::IsServer())
+            TFPracticeLoadout::Restore(Cast<AController>(GetOwner()), Text);
+    }
 }
 
 // Somebody in the range. The numbers are those of the bot practice.
@@ -135,6 +157,8 @@ struct FTFPracticePerson
     bool bStay = false;
     // Chose another gun during a fight, and does not have it yet.
     bool bGunLater = false;
+    // Picked at the loadout station.
+    FTFPracticeKit Kit;
     // Sky fight: not thrown again before that, see TFPracticeSky.as.
     float64 NextThrow = 0.0;
     // Somebody else was here before them.
@@ -368,6 +392,8 @@ namespace TFPracticeCore
         int32 Pace = OptionOf(Index, TFPracticeSets::Pace);
         if (!TFPracticeSets::Read(Text, Person.Settings))
             return;
+        if (Spec != OptionOf(Index, TFPracticeSets::Spec))
+            TFPracticeLoadout::SetSpec(Person, OptionOf(Index, TFPracticeSets::Spec));
         bool bPlace = Person.Mode == 2 && Wall != OptionOf(Index, TFPracticeSets::Wall);
         // The player's flight in UnderTrack has to begin anew with another speed.
         if (bPlace || (TFPracticeTracks::IsTrack(Person.Mode) && Pace != OptionOf(Index, TFPracticeSets::Pace)))
@@ -381,7 +407,8 @@ namespace TFPracticeCore
 
     // ---- Bodies ----
 
-    void Equip(AController Controller, EArchetypeSize Size, const FString&in Gun, const FString&in Spec, bool bGadget = false)
+    // For the bots. What the players get: TFPracticeLoadout.as.
+    void Equip(AController Controller, EArchetypeSize Size, const FString&in Gun, const FString&in Spec)
     {
         ADiscoveryPlayerState Player = PlayerOf(Controller);
         if (Player == nullptr)
@@ -391,15 +418,10 @@ namespace TFPracticeCore
             Pack = ContestantPackUtils::CreateEmptyContestantPack(Size);
         Pack.SetArchetype(ContestantPackUtils::GetArchetypeAsset(Size));
         Pack.Deck = ContestantPackUtils::CreateEmptyDeck();
-        bool bGiven = false;
         for (FDeckSlot& Slot : Pack.Deck.LoadoutSlots)
         {
-            // There are several slots for gadgets, and one is enough.
-            if (!bGiven && Slot.SlotItemTypes.Contains(bGadget ? EDiscoveryItemType::Gadget : EDiscoveryItemType::Weapon))
-            {
+            if (Slot.SlotItemTypes.Contains(EDiscoveryItemType::Weapon))
                 Slot.ItemCard = TFPracticeGuns::Find(Gun);
-                bGiven = true;
-            }
             else if (Slot.SlotItemTypes.Contains(EDiscoveryItemType::Skill) && !Spec.IsEmpty())
                 Slot.ItemCard = TFPracticeGuns::Find(Spec);
         }
@@ -468,13 +490,8 @@ namespace TFPracticeCore
             FTransform Spot(Person.Mode == TFPracticeDuel::Mode ? TFPracticeDuel::Look(TFPracticeDuel::SideOf(Index)) : FRotator::ZeroRotator, SpotOf(Index, Person.Mode));
             if (Person.bStay && Body != nullptr && !bTrack)
                 Spot = FTransform(FRotator(0.0, Player.GetControlRotation().Yaw, 0.0), Body.GetActorLocation());
-            int32 Gun = OptionOf(Index, TFPracticeSets::Gun);
-            EArchetypeSize Size = TFPracticeGuns::SizeOf(Gun);
-            FString Spec = "";
-            // In the scenarios nobody moves by themselves.
-            if (Size == EArchetypeSize::Light && !bTrack)
-                Spec = OptionOf(Index, TFPracticeSets::Spec) == 0 ? "EvasiveDash" : (OptionOf(Index, TFPracticeSets::Spec) == 1 ? "GrappleHook" : "");
-            Equip(Player, Size, TFPracticeGuns::Parts(Gun)[0], Spec, TFPracticeGuns::IsGadget(Gun));
+            TFPracticeLoadout::SetOpen(Person, false);
+            TFPracticeLoadout::Equip(Person);
             if (Respawn(Player, Spot))
             {
                 Person.bNeedsSpawn = false;
@@ -482,7 +499,11 @@ namespace TFPracticeCore
             }
             return;
         }
+        bool bFought = Person.Mode == TFPracticeDuel::Mode;
         Person.Mode = PlaceOf(Body.GetActorLocation(), Person.Mode);
+        // There are no gadgets in the room for fights. Outside they get them back.
+        if (bFought && Person.Mode != TFPracticeDuel::Mode && TFPracticeLoadout::HasPicked(Person))
+            Person.bGunLater = true;
         TFPracticeSky::Update(Person, Body, OptionOf(Index, TFPracticeSets::Sky) == 1);
         bool bFight = TFPracticeDuel::IsIn(Player);
         // What is left of a fight.
@@ -544,9 +565,18 @@ namespace TFPracticeCore
         }
         FString Shared = Index == 0 ? FString("") : TFPracticeSets::Write(Now.People[0].Settings);
         FString Duel = TFPracticeDuel::TextFor(Index);
+        FString Loadout;
+        if (Person.Kit.Count > 0)
+        {
+            Loadout.Append(OptionOf(Index, TFPracticeSets::Gun));
+            Loadout += "\n";
+            Loadout.Append(OptionOf(Index, TFPracticeSets::Spec));
+            Loadout += "\n" + TFPracticeLoadout::Write(Person.Kit);
+        }
         if (Link.Mode == Person.Mode && Link.Stats == Stats && Link.Target == Target && Link.Downs == Downs
             && Link.Other1 == Other1 && Link.Other2 == Other2 && Link.Other3 == Other3 && Link.Other4 == Other4
-            && Link.Partner == Partner && Link.PartnerMode == PartnerMode && Link.Rules == Shared && Link.bGuest == Person.bGuest && Link.Duel == Duel)
+            && Link.Partner == Partner && Link.PartnerMode == PartnerMode && Link.Rules == Shared && Link.bGuest == Person.bGuest && Link.Duel == Duel
+            && Link.bLoadout == Person.Kit.bOpen && Link.Loadout == Loadout)
             return;
         Link.Other1 = Other1;
         Link.Other2 = Other2;
@@ -561,6 +591,8 @@ namespace TFPracticeCore
         Link.Rules = Shared;
         Link.bGuest = Person.bGuest;
         Link.Duel = Duel;
+        Link.bLoadout = Person.Kit.bOpen;
+        Link.Loadout = Loadout;
         Link.ForceNetUpdate();
     }
 
@@ -594,6 +626,8 @@ namespace TFPracticeCore
             FTFPracticePerson Fresh;
             Fresh.Controller = Controller;
             Fresh.Settings = TFPracticeSets::Defaults();
+            for (int32 Class = 0; Class < 3; Class++)
+                Fresh.Kit.Decks.Add("");
             // After a crash the game keeps somebody here for a while, and they come back next to themselves.
             FString Account = PersistenceHelper::GetPlayerNetIdString(PlayerOf(Controller));
             if (People.Num() == 0)
@@ -633,6 +667,7 @@ namespace TFPracticeCore
             Now.NextBot = 0.0;
         }
         UpdatePeople(GameState);
+        TFPracticeLoadout::Update(GameState, WorldName);
         UpdateBotLook();
         TFPracticeDuel::Update();
         TFPracticeTarget::Update(GameState);
@@ -673,11 +708,11 @@ namespace TFPracticeCore
         return ___GameState == nullptr || !IsHere(___GameState.GetWorld());
     }
 
-    // The menu chooses the gun, so never let the game open its loadout screen.
+    // The range hands out the guns, so the game opens its loadout screen only for TFPracticeLoadout.as.
     //@HookPrefix(UPlayerContestantPackSelectionComponent::SetPlayerPackSelectionMode_Server)
     bool BeforeSetPackSelectionMode(UPlayerContestantPackSelectionComponent __instance, const EContestantPackSelectionMode InMode)
     {
-        return InMode == EContestantPackSelectionMode::None || !IsHere(__instance.GetWorld());
+        return InMode == EContestantPackSelectionMode::None || TFPracticeLoadout::State().bGiving || !IsHere(__instance.GetWorld());
     }
 
     // ---- Shots, hits and damage ----

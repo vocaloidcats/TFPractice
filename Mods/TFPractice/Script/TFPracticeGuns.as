@@ -116,12 +116,14 @@ namespace TFPracticeSets
     const int32 Sky = 28;
     // The high score bar in the scenarios, see TFPracticeRace.as.
     const int32 Race = 29;
-    const int32 Count = 30;
+    // The fourth style of the bots, next to Strafing, Dashing and Pads: they just walk around.
+    const int32 Simple = 30;
+    const int32 Count = 31;
 
     // Name, then the choices. The number behind the name is the choice to start with.
     const FString Texts = "SPEED;1;SLOW|NORMAL|FAST|VERY FAST|CHANGING/HOW MANY BOTS;2;1|2|3|4|5|6/DISTANCE;0;ANY|CLOSE|MEDIUM|FAR/CROUCHING;0;OFF|ON/BOT HEALTH;0;NORMAL|DOUBLE|UNLIMITED/BOT CLASS;1;LIGHT|MEDIUM|HEAVY|RANDOM/START AT;1;5 M|10 M|15 M|20 M|30 M|50 M|75 M|100 M|125 M/RECOIL PATTERN;1;HIDDEN|SHOWN/MOVING DOT;1;OFF|ON/RELOADING;0;NEVER|NORMAL|CUSTOM/YOUR HEALTH;0;UNLIMITED|NORMAL/LIGHT CLASS ABILITY;0;DASH|GRAPPLE|NONE";
-    const FString Styles = "STRAFING|DASHING|JUMP PADS";
-    const int32 StyleCount = 3;
+    const FString Styles = "STRAFING|DASHING|JUMP PADS|SIMPLE";
+    const int32 StyleCount = 4;
 
     TArray<FString> Cells(int32 Option)
     {
@@ -139,10 +141,10 @@ namespace TFPracticeSets
         return Found;
     }
 
-    // The option that turns a style on: 0 = strafing, 1 = dashing, 2 = jump pads.
+    // The option that turns a style on: 0 = strafing, 1 = dashing, 2 = jump pads, 3 = simple.
     int32 StyleOption(int32 Style)
     {
-        return Style == 0 ? Strafing : (Style == 1 ? Dashing : Pads);
+        return Style == 0 ? Strafing : (Style == 1 ? Dashing : (Style == 2 ? Pads : Simple));
     }
 
     // The tilted pads and their bots are only there while JUMP PADS is on.
@@ -151,15 +153,16 @@ namespace TFPracticeSets
         return Values[Pads] == 1 && Values[Ramps + Index] == 1;
     }
 
-    // All styles that are on as one number: 1 for strafing, 2 for dashing, 4 for jump pads.
+    // All styles that are on as one number: 1 for strafing, 2 for dashing, 4 for jump pads, 8 for simple.
     int32 StyleBits(const TArray<int32>&in Values)
     {
-        return Values[Strafing] + 2 * Values[Dashing] + 4 * Values[Pads];
+        return Values[Strafing] + 2 * Values[Dashing] + 4 * Values[Pads] + 8 * Values[Simple];
     }
 
     FString StyleTitle(const TArray<int32>&in Values)
     {
-        if (StyleBits(Values) == 7)
+        // More than two names are too long for the corner.
+        if (Values[Strafing] + Values[Dashing] + Values[Pads] + Values[Simple] > 2)
             return "MIXED";
         TArray<FString> Names;
         Styles.ParseIntoArray(Names, "|", true);
@@ -203,7 +206,7 @@ namespace TFPracticeSets
     {
         if (Option == ReloadTime)
             return MostTime;
-        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Mute || Option == Target || Option == Kick || Option == HeadsOnly || Option == Sky || (Option >= Ramps && Option < Pace))
+        if (Option == Strafing || Option == Dashing || Option == Pads || Option == Simple || Option == Mute || Option == Target || Option == Kick || Option == HeadsOnly || Option == Sky || (Option >= Ramps && Option < Pace))
             return 1;
         if (Option == Race)
             return 2;
@@ -236,6 +239,7 @@ namespace TFPracticeSets
         Values.Add(0);
         Values.Add(0);
         Values.Add(1);
+        Values.Add(0);
         return Values;
     }
 
@@ -266,8 +270,9 @@ namespace TFPracticeSets
         if (Parts.Num() <= Pads)
         {
             int32 Old = String::Conv_StringToInt(Parts[Strafing]);
-            for (int32 Style = 0; Style < StyleCount; Style++)
-                Found[StyleOption(Style)] = Old == Style || Old == StyleCount ? 1 : 0;
+            // There were three of them, and the number after the last one stood for all.
+            for (int32 Style = 0; Style < 3; Style++)
+                Found[StyleOption(Style)] = Old == Style || Old == 3 ? 1 : 0;
         }
         if (StyleBits(Found) == 0)
             Found[Strafing] = 1;

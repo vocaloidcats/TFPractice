@@ -12,6 +12,7 @@ HUB=(-3*G,0,-1200,-1200+6*G)
 ARENA=(440,440+8*G,2000,2000+6*G)          # 440: its walls stand back to back with the hub's
 HALL=(4000,-30000)                         # middle of the scenario hall, so far away that its walls never show from the range
 PIT=(-3*G,0,4040,4040+4*G)                 # the room for fights between two players, behind the hub
+STATION=(-1100,1000)                       # as in TFPracticeLoadout.as
 DOOR=2000                                  # the door between hub and arena is 800 wide from here
 actors=[]
 def put(mesh,x,y,z=0,yaw=0,pitch=0,scale=None,solid=True,name=None):
@@ -167,6 +168,11 @@ def level():
     high=320*PICTURE/2048
     block("Dark",195,1717,72,12,336,high+16); own("SM_Billboard",188.5,1717,80+high/2,0,90,solid=False,name="Billboard")
     own("SM_Board3",800,-1392,300,-90,90,scale=[.8,.8,1],solid=False)
+    # The loadout station between the spawn and the lane. The screen itself is the game's, see TFPracticeLoadout.as.
+    x,y=STATION
+    for s in (-1,1): block("Dark",x+30,y+s*96,0,8,8,222)
+    block("Dark",x+31,y,168,8,208,58); own("SM_Station",x+26,y,197,0,90,solid=False)
+    block("Yellow",x,y,-9,150,220,9.6,False); block("Dark",x,y,-9,138,208,10,False)
     block("Yellow",0,0,-9,16,2400,10,False)
     for i,y in enumerate((-800,800,1600,3200)): sponsor(i+2,-2597,y,-90)
     for i,x in ((6,-2000),(8,-400)): sponsor(i,x,3797,180)

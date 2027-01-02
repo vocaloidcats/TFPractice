@@ -21,3 +21,9 @@ $y=0; foreach($r in $rows){
   $g.DrawString($r[1],(New-Font2 180),$white,(New-Object Drawing.RectangleF 520,($y+80),1528,230),$left)
   $g.DrawString($r[2],(New-Font2 48 'Regular'),$grey,(New-Object Drawing.RectangleF 530,($y+320),1500,120),$left); $y+=512 }
 $b.Save("$out\T_Boards.png"); $b.Dispose()
+# The sign above the loadout station, 2 x 0.5 m.
+$b,$g=New-Sheet 1024 256 ([Drawing.Color]::FromArgb(29,26,32))
+$g.FillRectangle($yellow,0,0,24,256)
+$g.DrawString('LOADOUT',(New-Font2 150),$white,(New-Object Drawing.RectangleF 60,38,960,150),$left)
+$g.DrawString('Weapons, sights, abilities and gadgets',(New-Font2 42 'Regular'),$grey,(New-Object Drawing.RectangleF 86,180,930,60),$left)
+$b.Save("$out\T_Station.png"); $b.Dispose()

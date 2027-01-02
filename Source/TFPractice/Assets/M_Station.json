@@ -1,0 +1,12 @@
+{
+ "kind": "material",
+ "package": "/TFPractice/Materials/M_Station",
+ "domain": "surface",
+ "shadingModel": "defaultLit",
+ "blendMode": "opaque",
+ "twoSided": true,
+ "shader": "M_Station.hlsl",
+ "textures": {
+  "Station": "/TFPractice/Textures/T_Station.T_Station"
+ }
+}

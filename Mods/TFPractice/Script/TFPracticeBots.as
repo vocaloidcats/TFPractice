@@ -5,7 +5,7 @@ struct FTFPracticeBot
     TWeakObjectPtr<AController> Controller;
     bool bNeedsSpawn = true;
     float64 SpawnAt = 0.0;
-    // What it does right now: 0 = strafing, 1 = dashing, 2 = jump pads.
+    // What it does right now: 0 = strafing, 1 = dashing, 2 = jump pads, 3 = simple.
     int32 Style = 0;
     float64 StyleUntil = 0.0;
     EArchetypeSize Size = EArchetypeSize::Medium;
@@ -42,6 +42,9 @@ struct FTFPracticeBot
     float64 HopUntil = 0.0;
     // A break between jumps, so that they never look like spam.
     float64 HopBreak = 0.0;
+    // Where a simple bot walks, or nowhere for a moment, and until when.
+    FVector Walk;
+    float64 WalkUntil = 0.0;
 }
 
 namespace TFPracticeBots
@@ -366,6 +369,25 @@ namespace TFPracticeBots
         Bot.StyleUntil = Now + (Bot.Style == 2 ? FMath::RandRange(4.0, 7.0) : FMath::RandRange(2.0, 4.5));
     }
 
+    // A straight, long walk at an even speed, mostly across the player's view. No quick strafes and no jumps.
+    void PickWalk(FTFPracticeBot&inout Bot, float64 Now, const FVector&in Off, const FVector&in Forward, const FVector&in Right, float64 Range)
+    {
+        if (Bot.Walk.Size() > 0.1 && Chance(0.2))
+        {
+            Bot.Walk = FVector::ZeroVector;
+            Bot.WalkUntil = Now + FMath::RandRange(0.3, 0.9);
+            return;
+        }
+        float64 Depth = Chance(0.5) ? 0.0 : FMath::RandRange(-0.8, 0.8);
+        if (Range < Near() || Range > Far())
+            Depth = Range < Near() ? -0.8 : 0.8;
+        Bot.LastSide = Chance(0.7) ? -Bot.LastSide : Bot.LastSide;
+        Bot.Walk = (Right * Bot.LastSide + Forward * Depth).GetSafeNormal();
+        // Not straight back to the wall it stands at.
+        Bot.Walk = Inside(Off, Bot.Walk, 500.0);
+        Bot.WalkUntil = Now + FMath::RandRange(1.3, 3.2);
+    }
+
     // Real top players' strafes last about 0.3 s with a tail up to 1.5 s. The pace changes every
     // 1 to 2.5 s, and there is a slow drift to one side: plain left-right spam is easy to hit.
     void PickStrafe(FTFPracticeBot&inout Bot, float64 Now, const FVector&in Off, const FVector&in Right)
@@ -562,7 +584,7 @@ namespace TFPracticeBots
             }
         }
         bool bCrouch = false;
-        if (TFPracticeCore::Option(TFPracticeSets::Crouch) == 1 && Bot.Style < 2)
+        if (TFPracticeCore::Option(TFPracticeSets::Crouch) == 1 && Bot.Style != 2)
         {
             if (Now >= Bot.CrouchUntil)
             {
@@ -617,7 +639,16 @@ namespace TFPracticeBots
                 // Launched: on to the next one.
                 Bot.PadUntil = 0.0;
         }
-        if (Bot.Style == 2 || Now > Bot.HopBy)
+        else if (Bot.Style == 3)
+        {
+            if (Now >= Bot.WalkUntil || Bot.WalkUntil - Now > 5.0)
+                PickWalk(Bot, Now, Off, Forward, Right, Range);
+            // It turns round before it gets to a wall, and stays turned round.
+            Bot.Walk = Inside(Off, Bot.Walk, 80.0);
+            if (!bAir)
+                Move = Bot.Walk;
+        }
+        if (Bot.Style >= 2 || Now > Bot.HopBy)
             Bot.Hops = 0;
         // Runs up first: nobody jumps off at full speed from a standstill.
         if (Bot.Hops > 0 && bGround)

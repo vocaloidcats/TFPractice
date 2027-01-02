@@ -39,6 +39,10 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
     private UTFPracticeWidget Duel;
     private FString DuelShown = "none";
     private FString RulesShown = "none";
+    // What was picked at the loadout station, as it came last and as it is in the file.
+    private FString LoadoutSeen;
+    private FString LoadoutKept;
+    private bool bRestored = false;
     private UTFPracticeWidget Menu;
     private bool bOpen = false;
     private bool bRedraw = false;
@@ -115,6 +119,9 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             if (Entry.GetOwner() == Local)
             {
                 Link = Entry;
+                TFPracticeLoadout::Forget_Client();
+                bRestored = false;
+                LoadoutSeen = "";
                 bSend = true;
                 SendIn = 0.0f;
             }
@@ -164,6 +171,34 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         SendIn -= DeltaTime;
         if (bSend && SendIn <= 0.0f)
             SendSettings();
+    }
+
+    // The server says what was picked at the loadout station: the weapon and the ability count here too.
+    private void UpdateLoadout()
+    {
+        if (!bRestored && !bSend)
+        {
+            // After the settings, which say which weapon it is.
+            bRestored = true;
+            if (RD_ModStorage::ReadText("loadout.txt", LoadoutKept) && !LoadoutKept.IsEmpty())
+                Link.ServerRestore(LoadoutKept);
+        }
+        if (Link.Loadout == LoadoutSeen || Link.Loadout.IsEmpty())
+            return;
+        FString Gun;
+        FString Spec;
+        FString Rest;
+        FString Kit;
+        if (!Link.Loadout.Split("\n", Gun, Rest) || !Rest.Split("\n", Spec, Kit))
+            return;
+        LoadoutSeen = Link.Loadout;
+        if (Kit == LoadoutKept)
+            return;
+        LoadoutKept = Kit;
+        RD_ModStorage::WriteText("loadout.txt", Kit);
+        Settings[TFPracticeSets::Gun] = FMath::Clamp(String::Conv_StringToInt(Gun), 0, TFPracticeGuns::Count - 1);
+        Settings[TFPracticeSets::Spec] = FMath::Clamp(String::Conv_StringToInt(Spec), 0, 2);
+        Changed();
     }
 
     private void Start(int32 Mode)
@@ -379,6 +414,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             for (int32 Index = 0; Index < TFPracticeTracks::Count; Index++)
                 AddButton("StartTrack" + Menu.Number(Index));
             AddButton("Reset");
+            AddButton("Loadout");
         }
         bOpen = true;
         bRedraw = true;
@@ -473,6 +509,14 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             Track = TFPracticeTracks::HighGround + After(Name, "StartTrack");
             Start(Track);
             Close(Local);
+            return;
+        }
+        if (Name == "Loadout")
+        {
+            if (!TFPracticeLoadout::IsAllowed(Link.Mode))
+                return;
+            Close(Local);
+            TFPracticeLoadout::Want();
             return;
         }
         if (Name == "StartBots" || Name == "StartRecoil")
@@ -775,6 +819,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 Note = "Strafes and dashes, often with a jump at the end. These bots are always Light.";
             else if (Styles == 4)
                 Note = "They run from jump pad to jump pad. You can use the pads too.";
+            else if (Styles == 8)
+                Note = "They just walk around in long, straight lines. No quick strafes, no jumps.";
             else if (Settings[TFPracticeSets::Dashing] == 1 && Settings[TFPracticeSets::BotClass] != 0)
                 Note += " Only Light bots can dash, so at least half of them are Light.";
             Menu.Put("StyleNote", Note);
@@ -800,6 +846,7 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
                 Menu.Put(Name + "Text", TFPracticeGuns::NameOf(Gun).ToUpper());
                 ShowChoice(Name, Settings[TFPracticeSets::Gun] == Gun);
             }
+            Menu.ShowMain("Loadout", TFPracticeLoadout::IsAllowed(Link.Mode) ? "OPEN" : "NOT IN HERE", Over("Loadout"));
         }
         else if (Page == 5)
             DrawBoard();
@@ -879,6 +926,8 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
             return;
         }
         UpdateSettings(DeltaTime);
+        UpdateLoadout();
+        TFPracticeLoadout::Update_Client(Local, Link, this, float64(DeltaTime));
         UpdateBoard(DeltaTime);
         // Not before the loading screen is gone: the menu takes the mouse, and the game is still
         // changing screens then.
@@ -895,7 +944,9 @@ class UTFPracticeMenuSubsystem : UScriptWorldSubsystem
         if (Local.WasInputKeyJustPressed(EKeys::F4))
         {
             bWelcomed = true;
-            if (bOpen)
+            if (TFPracticeLoadout::CloseMenu())
+                bRedraw = true;
+            else if (bOpen)
                 Close(Local);
             else
                 Open(Local);

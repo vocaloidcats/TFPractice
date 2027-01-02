@@ -1,0 +1,7 @@
+{
+ "kind": "texture",
+ "package": "/TFPractice/Textures/T_Station",
+ "source": "T_Station.png",
+ "srgb": true,
+ "generateMips": true
+}
